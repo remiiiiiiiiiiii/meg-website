@@ -1,0 +1,28 @@
+{
+  "concerts": [
+    {
+      "date": "2026-06-12",
+      "time": "8:00 pm",
+      "title": "Hong Kong Philharmonic: Mahler, Symphony No. 4",
+      "venue": "Hong Kong Cultural Centre Concert Hall",
+      "url": "https://www.hkphil.org",
+      "cta": "Tickets"
+    },
+    {
+      "date": "2026-07-04",
+      "time": "7:30 pm",
+      "title": "Recital with Kristian Chong",
+      "venue": "HKUST Concert Hall · Poulenc, Vine, Boyd, Reinecke",
+      "url": "contact.html",
+      "cta": "Enquire"
+    },
+    {
+      "date": "2026-09-22",
+      "time": "8:00 pm",
+      "title": "Bach Brandenburgs: chamber programme",
+      "venue": "Tsz Shan Monastery · with members of the Hong Kong Philharmonic",
+      "url": "contact.html",
+      "cta": "Enquire"
+    }
+  ]
+}

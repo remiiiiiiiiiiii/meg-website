@@ -1,0 +1,28 @@
+backend:
+  name: github
+  repo: remiiiiiiiiiiiiii/meg-website
+  branch: main
+  auth_type: pkce
+  app_id: REPLACE_WITH_CLIENT_ID
+
+media_folder: assets/img
+public_folder: /assets/img
+
+collections:
+  - name: schedule
+    label: Schedule
+    files:
+      - name: concerts
+        label: Upcoming concerts
+        file: data/concerts.json
+        fields:
+          - name: concerts
+            label: Concerts
+            widget: list
+            fields:
+              - { label: "Title", name: title, widget: string }
+              - { label: "Date", name: date, widget: date, format: "YYYY-MM-DD" }
+              - { label: "Time (e.g. 8:00 pm)", name: time, widget: string }
+              - { label: "Venue", name: venue, widget: string }
+              - { label: "Ticket or enquiry link", name: url, widget: string }
+              - { label: "Button label", name: cta, widget: string, default: "Tickets" }
