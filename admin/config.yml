@@ -2,8 +2,8 @@ backend:
   name: github
   repo: remiiiiiiiiiiiiii/meg-website
   branch: main
-  auth_type: pkce
-  app_id: Ov23liJoQtUs0sSfGdW7
+  base_url: https://meg-website-three.vercel.app
+  auth_endpoint: api/auth
 
 media_folder: assets/img
 public_folder: /assets/img
@@ -21,7 +21,7 @@ collections:
             widget: list
             fields:
               - { label: "Title", name: title, widget: string }
-              - { label: "Date", name: date, widget: date, format: "YYYY-MM-DD" }
+              - { label: "Date", name: date, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD" }
               - { label: "Time (e.g. 8:00 pm)", name: time, widget: string }
               - { label: "Venue", name: venue, widget: string }
               - { label: "Ticket or enquiry link", name: url, widget: string }
