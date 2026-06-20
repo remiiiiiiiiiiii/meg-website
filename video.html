@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Watch · Megan Sterling</title>
+<meta name="description" content="Recordings and performances by Megan Sterling, Principal Flute of the Hong Kong Philharmonic.">
+<meta name="theme-color" content="#F6F2EC">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Fraunces:opsz,ital,wght@9..144,0,300;9..144,0,400;9..144,0,500;9..144,1,300;9..144,1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css?v=41">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="nav" data-nav>
+  <div class="container nav__inner">
+    <a href="index.html" class="wordmark" aria-label="Megan Sterling, home">
+      Megan Sterling
+      <span class="wordmark__sub">Flute</span>
+    </a>
+    <button class="nav__toggle" data-nav-toggle aria-label="Open menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+    </button>
+    <nav>
+      <ul class="nav__links">
+        <li><a href="album.html">Silver Skies</a></li>
+        <li><a href="biography.html">Biography</a></li>
+        <li><a href="schedule.html">Schedule</a></li>
+        <li><a href="listen.html">Listen</a></li>
+        <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="teaching.html">Teaching</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="video-detail section--first">
+    <div class="container">
+      <a class="video-detail__back" href="listen.html">&larr; All recordings</a>
+
+      <div class="video-detail__layout">
+        <!-- YouTube embed -->
+        <div class="video-detail__embed">
+          <div class="video-embed">
+            <iframe id="vd-iframe"
+                    src=""
+                    title=""
+                    frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen></iframe>
+          </div>
+        </div>
+
+        <!-- Credits / info panel -->
+        <aside class="video-detail__info">
+          <span class="video-detail__channel" id="vd-channel"></span>
+          <h1 class="video-detail__title" id="vd-title"></h1>
+          <p class="video-detail__sub" id="vd-sub"></p>
+          <span class="video-detail__duration" id="vd-duration"></span>
+          <div class="video-detail__description" id="vd-description"></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- Carousel of OTHER videos -->
+  <section class="section section--carousel">
+    <div class="container">
+      <div class="section-header" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;max-width:none;margin-bottom:1.75rem;">
+        <div>
+          <span class="eyebrow">More</span>
+          <h2 style="margin-bottom:0;">Other recordings &amp; performances</h2>
+        </div>
+        <div class="vc-controls" aria-label="Video carousel controls">
+          <button class="vc-btn" data-vc-prev aria-label="Previous">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button class="vc-btn" data-vc-next aria-label="Next">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="vc-track" data-vc-track id="vd-carousel">
+      <!-- Populated by video.js -->
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__top">
+      <div>
+        <span class="footer__wordmark">Megan Sterling
+          <small>Principal Flute · Hong Kong Philharmonic</small>
+        </span>
+        <p class="text-muted" style="max-width:340px;margin-top:1rem;">Australian-born flautist based in Hong Kong. Recitalist, chamber musician, teacher.</p>
+        <a class="footer__bio-link" href="biography.html">Full biography →</a>
+      </div>
+      <div class="footer__col">
+        <h4>Site</h4>
+        <ul>
+          <li><a href="album.html">Silver Skies</a></li>
+          <li><a href="biography.html">Biography</a></li>
+          <li><a href="schedule.html">Schedule</a></li>
+          <li><a href="listen.html">Listen</a></li>
+          <li><a href="gallery.html">Gallery</a></li>
+          <li><a href="teaching.html">Teaching</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <h4>Elsewhere</h4>
+        <ul>
+          <li><a href="https://www.instagram.com/flute_mouse_music/" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.facebook.com/flute.mouse.music" rel="noopener">Facebook</a></li>
+          <li><a href="https://www.hkphil.org" rel="noopener">Hong Kong Philharmonic</a></li>
+        </ul>
+      </div>
+    </div>
+    <img class="footer__drawing-2" src="assets/img/drawing-2.png" alt="" aria-hidden="true">
+    <div class="footer__bottom">
+      <span>© <span data-year>2026</span> Megan Sterling. All rights reserved.</span>
+      <span>Hong Kong</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/video.js" defer></script>
+<script src="assets/js/main.js?v=9" defer></script>
+</body>
+</html>

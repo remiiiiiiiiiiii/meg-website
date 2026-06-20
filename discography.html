@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Discography — Megan Sterling</title>
+<meta name="description" content="Recordings by Megan Sterling as Principal Flute of the Hong Kong Philharmonic Orchestra, plus her debut solo album Silver Skies.">
+<meta name="theme-color" content="#F6F2EC">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Fraunces:opsz,ital,wght@9..144,0,300;9..144,0,400;9..144,0,500;9..144,1,300;9..144,1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css?v=41">
+<style>
+  .disc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 2rem 1.5rem;
+    margin-top: 2rem;
+  }
+
+  @media (max-width: 480px) {
+    .disc-grid {
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 1.25rem 1rem;
+    }
+  }
+
+  .disc-card {
+    display: block;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .disc-card__cover {
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    background: var(--paper-warm);
+    overflow: hidden;
+    margin-bottom: 0.75rem;
+    position: relative;
+  }
+
+  .disc-card__cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1),
+                opacity  400ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .disc-card:hover .disc-card__cover img {
+    transform: scale(1.04);
+    opacity: 0.88;
+  }
+
+  .disc-card__overlay {
+    position: absolute;
+    inset: 0;
+    background: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+
+  .disc-card:hover .disc-card__overlay {
+    opacity: 1;
+  }
+
+  .disc-card__overlay svg {
+    width: 32px;
+    height: 32px;
+    color: var(--paper);
+  }
+
+  .disc-card__title {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    line-height: 1.4;
+    margin: 0 0 0.25rem;
+    color: var(--ink);
+  }
+
+  .disc-card__sub {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  /* Featured album (Silver Skies) */
+  .disc-featured {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 3rem;
+    align-items: center;
+    padding: 3rem;
+    background: var(--paper-silver);
+    border: 1px solid var(--rule-silver);
+    margin-bottom: 4rem;
+  }
+
+  @media (max-width: 768px) {
+    .disc-featured {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      padding: 2rem;
+    }
+  }
+
+  .disc-featured__cover {
+    aspect-ratio: 1 / 1;
+    background: linear-gradient(135deg,
+      oklch(88% 0.018 220) 0%,
+      oklch(75% 0.032 60) 60%,
+      oklch(55% 0.065 60) 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .disc-featured__cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .disc-featured__art-title {
+    font-family: var(--font-display);
+    font-size: 2.25rem;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--paper);
+    font-style: italic;
+  }
+
+  .disc-featured__art-note {
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(246, 242, 236, 0.6);
+    margin-top: 0.75rem;
+    display: block;
+  }
+
+  .disc-featured__body h2 {
+    font-size: 2rem;
+    margin: 0 0 0.4rem;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="nav" data-nav>
+  <div class="container nav__inner">
+    <a href="index.html" class="wordmark" aria-label="Megan Sterling, home">
+      Megan Sterling
+      <span class="wordmark__sub">Flute</span>
+    </a>
+    <button class="nav__toggle" data-nav-toggle aria-label="Open menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+    </button>
+    <nav>
+      <ul class="nav__links">
+        <li><a href="album.html">Silver Skies</a></li>
+        <li><a href="biography.html">Biography</a></li>
+        <li><a href="schedule.html">Schedule</a></li>
+        <li><a href="listen.html">Listen</a></li>
+        <li><a href="discography.html">Discography</a></li>
+        <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="teaching.html">Teaching</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="page-header">
+    <div class="container">
+      <span class="eyebrow reveal">Discography</span>
+      <h1 class="reveal">Recordings</h1>
+      <p class="text-muted reveal" style="max-width:620px;margin-top:1rem;">A complete archive of recordings featuring Megan Sterling: her debut solo album and over twenty years of orchestral recordings as Principal Flute of the Hong Kong Philharmonic Orchestra.</p>
+    </div>
+  </section>
+
+  <section class="section section--first">
+    <div class="container">
+
+      <!-- Solo album -->
+      <h2 class="eyebrow reveal" style="margin-bottom:1.5rem;">Solo recordings</h2>
+
+      <div class="disc-featured reveal">
+        <div class="disc-featured__cover">
+          <img src="assets/img/silver-skies-cover.webp"
+               alt="Silver Skies, cover art by Fan Yan"
+               loading="lazy">
+        </div>
+        <div class="disc-featured__body">
+          <span class="eyebrow">Debut album · 2026</span>
+          <h2>Silver Skies</h2>
+          <p style="color:var(--muted);margin:0 0 0.25rem;">Megan Sterling, flute &amp; Kristian Chong, piano</p>
+          <p style="font-size:0.8rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--silver);margin:0 0 1.5rem;">Azure Sky Records · AZ1027</p>
+          <p style="font-size:0.9rem;line-height:1.65;color:var(--muted);margin:0 0 2rem;">Poulenc, Vine &amp; Gaubert Sonatas · Miriam Hyde: 5 Solos · Anne Boyd: Goldfish Through Summer Rain · Frank Martin: Ballade</p>
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+            <a class="btn btn--primary" href="https://bfan.link/silver-skies" rel="noopener" target="_blank">Listen on all platforms</a>
+            <a class="btn" href="https://www.prestomusic.com/classical/products/9868468--silver-skies" rel="noopener" target="_blank">Purchase CD</a>
+          </div>
+        </div>
+      </div>
+
+      <hr class="divider" style="margin-bottom:4rem;">
+
+      <!-- HK Phil archive -->
+      <h2 class="eyebrow reveal" style="margin-bottom:0.5rem;">Hong Kong Philharmonic Orchestra</h2>
+      <p class="text-muted reveal" style="max-width:620px;margin-bottom:2rem;font-size:0.9rem;">Megan Sterling has served as Principal Flute of the Hong Kong Philharmonic since 2002. The recordings below represent a selection of the Orchestra's catalogue from that period. Click any album to listen on Spotify.</p>
+
+      <div class="disc-grid stagger">
+
+        <a class="disc-card reveal" href="https://open.spotify.com/album/4Te5Fuywww9utfE0r4jsj2" target="_blank" rel="noopener">
+          <div class="disc-card__cover">
+            <img src="https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e028baeaa332be91a42e612c85a" alt="Wagner: The Ring – An Orchestral Adventure" loading="lazy">
+            <div class="disc-card__overlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <h3 class="disc-card__title">Wagner: The Ring – An Orchestral Adventure</h3>
+          <span class="disc-card__sub">Hong Kong Philharmonic</span>
+        </a>
+
+        <a class="disc-card reveal" href="https://open.spotify.com/album/4NvsIM1SDenl26i7u8U2Q5" target="_blank" rel="noopener">
+          <div class="disc-card__cover">
+            <img src="https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02f5d432f5fd275ff5ab3c6b28" alt="Wagner: Der fliegende Holländer" loading="lazy">
+            <div class="disc-card__overlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <h3 class="disc-card__title">Wagner: Der fliegende Holländer</h3>
+          <span class="disc-card__sub">Hong Kong Philharmonic</span>
+        </a>
+
+        <a class="disc-card reveal" href="https://open.spotify.com/album/1VePECOuOjOc7KTG95aecN" target="_blank" rel="noopener">
+          <div class="disc-card__cover">
+            <img src="https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02a2e109542f0232afd41eabf2" alt="Rachmaninov: Symphony No. 2 (Live)" loading="lazy">
+            <div class="disc-card__overlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <h3 class="disc-card__title">Rachmaninov: Symphony No. 2 (Live)</h3>
+          <span class="disc-card__sub">Hong Kong Philharmonic</span>
+        </a>
+
+        <a class="disc-card reveal" href="https://open.spotify.com/album/0ZxBNcxIi9OLmMsqncVzCx" target="_blank" rel="noopener">
+          <div class="disc-card__cover">
+            <img src="https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02b8059ebef55a7fbd687abb81" alt="Tchaikovsky: Piano Concerto No. 1 & Symphony No. 6 (Live)" loading="lazy">
+            <div class="disc-card__overlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <h3 class="disc-card__title">Tchaikovsky: Piano Concerto No. 1 &amp; Symphony No. 6 (Live)</h3>
+          <span class="disc-card__sub">Hong Kong Philharmonic</span>
+        </a>
+
+        <a class="disc-card reveal" href="https://open.spotify.com/album/4kAw7USldovVKVNlGwDd0H" target="_blank" rel="noopener">
+          <div class="disc-card__cover">
+            <img src="https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e027f86f62ef48f8cdba72d338a" alt="The Metaverse Symphony" loading="lazy">
+            <div class="disc-card__overlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <h3 class="disc-card__title">The Metaverse Symphony</h3>
+          <span class="disc-card__sub">Hong Kong Philharmonic</span>
+        </a>
+
+        <a class="disc-card reveal" href="https://open.spotify.com/album/0GsjliVFozYdS2UUVQohfX" target="_blank" rel="noopener">
+          <div class="disc-card__cover">
+            <img src="https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e026448575ff115f8f7d75fad79" alt="Shostakovich: Symphonies Nos. 5 & 9" loading="lazy">
+            <div class="disc-card__overlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <h3 class="disc-card__title">Shostakovich: Symphonies Nos. 5 &amp; 9</h3>
+          <span class="disc-card__sub">Hong Kong Philharmonic</span>
+        </a>
+
+        <a class="disc-card reveal" href="https://open.spotify.com/album/1QMnyMivdv8tE4OF3O8Xw5" target="_blank" rel="noopener">
+          <div class="disc-card__cover">
+            <img src="https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e022a199b4f5e48aba04e05c18d" alt="Mahler & Shostakovich: Orchestral Works (Live)" loading="lazy">
+            <div class="disc-card__overlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <h3 class="disc-card__title">Mahler &amp; Shostakovich: Orchestral Works (Live)</h3>
+          <span class="disc-card__sub">Hong Kong Philharmonic</span>
+        </a>
+
+        <a class="disc-card reveal" href="https://open.spotify.com/album/3d360MWkaCwsy81GDrEEvw" target="_blank" rel="noopener">
+          <div class="disc-card__cover">
+            <img src="https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02fb0bbec3a683b7ae5cf3f6a1" alt="Wagner: Der Ring des Nibelungen (Highlights)" loading="lazy">
+            <div class="disc-card__overlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <h3 class="disc-card__title">Wagner: Der Ring des Nibelungen (Highlights)</h3>
+          <span class="disc-card__sub">Hong Kong Philharmonic</span>
+        </a>
+
+        <a class="disc-card reveal" href="https://open.spotify.com/album/2AANKQT2U0LUMGWpuoxAjm" target="_blank" rel="noopener">
+          <div class="disc-card__cover">
+            <img src="https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0283c07cb87499f67db1c1f26d" alt="Wagner: Der Ring des Nibelungen" loading="lazy">
+            <div class="disc-card__overlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <h3 class="disc-card__title">Wagner: Der Ring des Nibelungen</h3>
+          <span class="disc-card__sub">Hong Kong Philharmonic</span>
+        </a>
+
+        <a class="disc-card reveal" href="https://open.spotify.com/album/1pGk7U0RNIkM1MbNNaBzur" target="_blank" rel="noopener">
+          <div class="disc-card__cover">
+            <img src="https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e026312311caed7732952950bbe" alt="Wagner: Götterdämmerung, WWV 86D" loading="lazy">
+            <div class="disc-card__overlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <h3 class="disc-card__title">Wagner: Götterdämmerung, WWV 86D</h3>
+          <span class="disc-card__sub">Hong Kong Philharmonic</span>
+        </a>
+
+        <a class="disc-card reveal" href="https://open.spotify.com/album/1X2JM2JIF76fV9JKn2HlGB" target="_blank" rel="noopener">
+          <div class="disc-card__cover">
+            <img src="https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0204f5c5c51c926a3b9483d7a2" alt="Wagner: Siegfried, WWV 86C" loading="lazy">
+            <div class="disc-card__overlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <h3 class="disc-card__title">Wagner: Siegfried, WWV 86C</h3>
+          <span class="disc-card__sub">Hong Kong Philharmonic</span>
+        </a>
+
+        <a class="disc-card reveal" href="https://open.spotify.com/album/4lGqrvFdEsJ70ZpJCtRuBB" target="_blank" rel="noopener">
+          <div class="disc-card__cover">
+            <img src="https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0214fe90a58d45bcad2ec6afb9" alt="Wagner: Die Walküre, WWV 86B (Live)" loading="lazy">
+            <div class="disc-card__overlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <h3 class="disc-card__title">Wagner: Die Walküre, WWV 86B (Live)</h3>
+          <span class="disc-card__sub">Hong Kong Philharmonic</span>
+        </a>
+
+        <a class="disc-card reveal" href="https://open.spotify.com/album/5edZkdTZLPbJVXx3SOxkV5" target="_blank" rel="noopener">
+          <div class="disc-card__cover">
+            <img src="https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02025e576f41ab4d525a018642" alt="The Intimacy of Creativity: 5 Year Retrospective" loading="lazy">
+            <div class="disc-card__overlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <h3 class="disc-card__title">The Intimacy of Creativity: 5 Year Retrospective</h3>
+          <span class="disc-card__sub">Hong Kong Philharmonic</span>
+        </a>
+
+        <a class="disc-card reveal" href="https://open.spotify.com/album/4bAwWtfPPeQ6R9sEi1I2gS" target="_blank" rel="noopener">
+          <div class="disc-card__cover">
+            <img src="https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e020a3cf109074fbab2a0de2800" alt="Wagner: Das Rheingold, WWV 86A" loading="lazy">
+            <div class="disc-card__overlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <h3 class="disc-card__title">Wagner: Das Rheingold, WWV 86A</h3>
+          <span class="disc-card__sub">Hong Kong Philharmonic</span>
+        </a>
+
+        <a class="disc-card reveal" href="https://open.spotify.com/album/11FNTrUTpGXWNCdVenTZ0l" target="_blank" rel="noopener">
+          <div class="disc-card__cover">
+            <img src="https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e022ac7537ccf3e276aeb35b5b4" alt="B. Sheng: The Blazing Mirage" loading="lazy">
+            <div class="disc-card__overlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <h3 class="disc-card__title">B. Sheng: The Blazing Mirage</h3>
+          <span class="disc-card__sub">Hong Kong Philharmonic</span>
+        </a>
+
+        <a class="disc-card reveal" href="https://open.spotify.com/album/1czF5BWQayFGZ1xOj19L21" target="_blank" rel="noopener">
+          <div class="disc-card__cover">
+            <img src="https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e021c593cf244723e57d5b5ee51" alt="Tan Dun: Symphonic Poem on 3 Notes" loading="lazy">
+            <div class="disc-card__overlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <h3 class="disc-card__title">Tan Dun: Symphonic Poem on 3 Notes / Concerto for Orchestra</h3>
+          <span class="disc-card__sub">Hong Kong Philharmonic</span>
+        </a>
+
+        <a class="disc-card reveal" href="https://open.spotify.com/album/0NPXCDcOor4ThEmXL0RAT9" target="_blank" rel="noopener">
+          <div class="disc-card__cover">
+            <img src="https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e020b07f735a5d484a252964cbe" alt="From Shanghai With Love" loading="lazy">
+            <div class="disc-card__overlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <h3 class="disc-card__title">From Shanghai With Love</h3>
+          <span class="disc-card__sub">Hong Kong Philharmonic</span>
+        </a>
+
+        <a class="disc-card reveal" href="https://open.spotify.com/album/5u4D0wnxtBzUl9Aprjs0Yb" target="_blank" rel="noopener">
+          <div class="disc-card__cover">
+            <img src="https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02abc26a128d5d4071e34734f0" alt="Sheng: China Dreams / Nanking Nanking" loading="lazy">
+            <div class="disc-card__overlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <h3 class="disc-card__title">Sheng: China Dreams / Nanking Nanking</h3>
+          <span class="disc-card__sub">Hong Kong Philharmonic</span>
+        </a>
+
+        <a class="disc-card reveal" href="https://open.spotify.com/album/0SHnqzxCKBtg8iSCxBWtYc" target="_blank" rel="noopener">
+          <div class="disc-card__cover">
+            <img src="https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02b37fe99c15cbd8eb9a5f885d" alt="Respighi: Pines of Rome (Live)" loading="lazy">
+            <div class="disc-card__overlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <h3 class="disc-card__title">Respighi: Pines of Rome (Live)</h3>
+          <span class="disc-card__sub">Hong Kong Philharmonic</span>
+        </a>
+
+        <a class="disc-card reveal" href="https://open.spotify.com/album/6hj0Xorjh34ObgX19O8WZt" target="_blank" rel="noopener">
+          <div class="disc-card__cover">
+            <img src="https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02aef8ec49baebb0423012e2ba" alt="Sibelius: Symphony No. 7 in C major, Op. 105" loading="lazy">
+            <div class="disc-card__overlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <h3 class="disc-card__title">Sibelius: Symphony No. 7 in C major</h3>
+          <span class="disc-card__sub">Hong Kong Philharmonic</span>
+        </a>
+
+        <a class="disc-card reveal" href="https://open.spotify.com/album/37ahgdECOFX4I06f0Srhys" target="_blank" rel="noopener">
+          <div class="disc-card__cover">
+            <img src="https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e020f853f660b8f6f80d1392297" alt="Britten: 4 Sea Interludes, Op. 33a" loading="lazy">
+            <div class="disc-card__overlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <h3 class="disc-card__title">Britten: 4 Sea Interludes, Op. 33a</h3>
+          <span class="disc-card__sub">Hong Kong Philharmonic</span>
+        </a>
+
+        <a class="disc-card reveal" href="https://open.spotify.com/album/4tg5eEznteClUa7pekqqAk" target="_blank" rel="noopener">
+          <div class="disc-card__cover">
+            <img src="https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02803a58bc6f369fce4090cca0" alt="Bernstein: Symphony No. 1 / Concerto for Orchestra" loading="lazy">
+            <div class="disc-card__overlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <h3 class="disc-card__title">Bernstein: Symphony No. 1 / Concerto for Orchestra</h3>
+          <span class="disc-card__sub">Hong Kong Philharmonic</span>
+        </a>
+
+      </div><!-- /.disc-grid -->
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__top">
+      <div>
+        <span class="footer__wordmark">Megan Sterling
+          <small>Principal Flute · Hong Kong Philharmonic</small>
+        </span>
+        <p class="text-muted" style="max-width:340px;margin-top:1rem;">Australian-born flautist based in Hong Kong. Recitalist, chamber musician, teacher.</p>
+        <a class="footer__bio-link" href="biography.html">Full biography →</a>
+      </div>
+      <div class="footer__col">
+        <h4>Site</h4>
+        <ul>
+          <li><a href="album.html">Silver Skies</a></li>
+          <li><a href="biography.html">Biography</a></li>
+          <li><a href="schedule.html">Schedule</a></li>
+          <li><a href="listen.html">Listen</a></li>
+          <li><a href="discography.html">Discography</a></li>
+          <li><a href="gallery.html">Gallery</a></li>
+          <li><a href="teaching.html">Teaching</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <h4>Elsewhere</h4>
+        <ul>
+          <li><a href="https://www.instagram.com/flute_mouse_music/" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.facebook.com/flute.mouse.music" rel="noopener">Facebook</a></li>
+          <li><a href="https://www.hkphil.org" rel="noopener">Hong Kong Philharmonic</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© <span data-year>2026</span> Megan Sterling. All rights reserved.</span>
+      <img class="footer__drawing-2" src="assets/img/drawing-2.png" alt="" aria-hidden="true">
+      <span>Hong Kong</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/main.js?v=9" defer></script>
+</body>
+</html>
