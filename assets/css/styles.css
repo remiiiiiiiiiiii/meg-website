@@ -4,6 +4,22 @@
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P, a soloist site argues little by nature; the argument is the work shown first and the enquiry kept one click away on every page */
 /* Hallmark · swap: hero Corridor to Poster · the material is one superb landscape portrait with calm grey space on the left, and a centred column would hide it */
 /* Hallmark · dropped the theme's WebGL air · a static site Megan edits herself; the paper keeps the grain and the card stock keeps the fibre */
+/* Hallmark · waive 83 · /listen, /video · the pictures are album sleeves and film stills: the catalogue is the content */
+/* Hallmark · waive 77 · /schedule archive, /teaching letter · a heading column sits beside the rows, and the letter is set as a statement in type */
+/* Hallmark · dropped select[name=subject], #subject · the subject is now a set of radio buttons with the same name, so every message still carries it */
+/* Hallmark · dropped [data-audio], [data-audio-play], audio on /listen · none of the three MP3 files exist yet; a play button would play nothing. The markup and script return when a file is added */
+/* Hallmark · dropped "Photo credit to be added." · placeholder, cleared by the brief */
+/* Hallmark · dropped "High-resolution images and credits to be added." · placeholder, cleared by the brief */
+/* Hallmark · dropped "More reviews to be added." · placeholder, cleared by the brief */
+/* Hallmark · dropped the developer note on /contact · placeholder, cleared by the brief */
+/* Hallmark · dropped "Click any image to open full size." · the cursor and the link already say it */
+/* Hallmark · dropped headings on album sleeves and catalogue rows · each is a link with its title; headings there broke the outline */
+/* Hallmark · reworded "Past performances" to "Recent performances" · brief */
+/* Hallmark · reworded "Flute" to "Principal Flute of the Hong Kong Philharmonic since 2002." · hero line; "Flute" stays beside the name in the nav */
+/* Hallmark · reworded "2002 – present" to "Since 2002" · 19 */
+/* Hallmark · reworded "hero.jpg" to "meg-hero.jpg" · same portrait, the uncropped file */
+/* Hallmark · reworded "drawing-2.png" to "drawing-2-small.png" · the same drawing at 320px for the footer */
+/* Hallmark · reworded links ending in arrows to plain labels · 63 */
 @import url("./tokens.css");
 @import url("./base.css");
 
@@ -29,7 +45,7 @@ h1 { line-height: 1.04; }
 h2 { line-height: 1.08; }
 h3 { color: var(--color-ink); font-weight: var(--serif-small); letter-spacing: 0; }
 .lead { color: var(--color-ink-2); }
-.lead a, .prose a, .tile__text a, .booking__note a, .dates__more a, .hang__note a, .press-note a { color: var(--color-ink); text-decoration-color: var(--color-accent); }
+.lead a, .prose a, .tile__text a, .booking__note a, .dates__more a, .hang__note a { color: var(--color-ink); text-decoration-color: var(--color-accent); }
 strong { font-weight: 400; color: var(--color-ink); }
 .caption, figcaption { font-size: var(--text-sm); color: var(--color-muted); line-height: 1.45; }
 .grid12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); }
@@ -216,11 +232,11 @@ html:not(.js) .icon-btn--on-film { display: none; }
 .close__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); border-top: var(--rule-head) solid var(--color-ink); padding-top: var(--space-2xl); }
 .close h2 { grid-column: 1 / span 5; }
 .close__facts { grid-column: 7 / span 6; }
-.close__email { font: var(--statement-weight) var(--text-xl)/1.2 var(--font-display); color: var(--color-ink); text-decoration-color: var(--color-accent); overflow-wrap: anywhere; }
+.close__email { font: var(--statement-weight) clamp(1.125rem, 1.4vw + 0.4rem, 1.5625rem)/1.2 var(--font-display); color: var(--color-ink); text-decoration-color: var(--color-accent); white-space: nowrap; }
 .close__actions { grid-column: 7 / span 6; margin-top: 0; }
 
 /* ------------------------------------------------------------ inner pages: the opening */
-.opening { padding: var(--page-top) 0 var(--space-3xl); }
+.opening { padding: var(--page-top) 0 var(--section-gap-s); }
 .opening__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); align-items: center; }
 .opening__text { grid-column: 1 / span 8; }
 .opening .lead { margin-top: var(--space-lg); }
@@ -247,15 +263,23 @@ html:not(.js) .icon-btn--on-film { display: none; }
 .essay { padding: 0 0 var(--section-gap); }
 .essay__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); border-top: var(--rule-head) solid var(--color-ink); padding-top: var(--space-2xl); }
 .essay h2 { grid-column: 1 / span 5; }
+.essay .record__more { grid-column: 1 / span 5; grid-row: 2; margin-top: 0; align-self: start; }
+.essay .essay__body { grid-row: 1 / span 2; }
 .essay__body { grid-column: 7 / span 6; }
 
 /* ------------------------------------------------------------ biography */
 .bio { padding: var(--page-top) 0 var(--section-gap); }
 .bio__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-2xl); align-items: start; }
-.bio__art { grid-column: 1 / span 5; position: sticky; top: calc(var(--nav-h) + var(--nav-top) + var(--space-xl)); }
-.bio__text { grid-column: 7 / span 6; }
+.bio__art { grid-column: 1 / span 4; }
+.bio__text { grid-column: 6 / span 6; }
 .bio__text .lead { margin-top: var(--space-sm); color: var(--color-muted); }
-.bio__text .prose { margin-top: var(--space-2xl); }
+.bio__text .prose { margin-top: var(--space-xl); }
+.bio-more { padding: 0 0 var(--section-gap); }
+.bio-more__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-2xl); align-items: start; }
+.bio-more__facts { grid-column: 1 / span 4; position: sticky; top: calc(var(--nav-h) + var(--nav-top) + var(--space-xl)); }
+.bio-more__facts a { color: var(--color-ink); text-decoration-color: var(--color-accent); overflow-wrap: anywhere; }
+.bio-more__body { grid-column: 6 / span 6; }
+.bio-more__body p + p { margin-top: var(--space-md); }
 
 /* ------------------------------------------------------------ schedule */
 .dates { padding: 0 0 var(--section-gap); }
@@ -359,7 +383,8 @@ html:not(.js) .rail-ctl { display: none; }
 .review__by { grid-column: 1 / span 4; display: grid; gap: var(--space-2xs); align-content: start; font-size: var(--text-sm); color: var(--color-muted); }
 .review__pub { font: var(--serif-small) var(--text-lg)/1.3 var(--font-display); color: var(--color-ink); }
 .review__body { grid-column: 6 / span 7; }
-.press-note { padding: 0 0 var(--section-gap); }
+.opening__note { margin-top: var(--space-md); }
+.opening__note a { color: var(--color-ink); text-decoration-color: var(--color-accent); }
 
 /* ------------------------------------------------------------ teaching */
 .letter { padding: var(--space-3xl) 0 var(--section-gap); }
@@ -413,6 +438,7 @@ html:not(.js) .rail-ctl { display: none; }
 .watch__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); align-items: start; }
 .watch__screen { grid-column: 1 / span 8; aspect-ratio: 16 / 9; background: var(--color-ink); }
 .watch__screen iframe { display: block; width: 100%; height: 100%; border: 0; }
+.watch__screen iframe:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 .watch__info { grid-column: 9 / span 4; }
 .watch__title { font-size: var(--text-2xl); line-height: 1.15; max-width: none; }
 .watch__sub { margin-top: var(--space-sm); color: var(--color-muted); }
@@ -444,9 +470,9 @@ html:not(.js) .rail-ctl { display: none; }
   .hero__inner { padding-block: calc(var(--nav-h) + var(--space-3xl)) var(--space-2xl); }
   .hero__name { font-size: clamp(3.25rem, 16vw, 6rem); }
 
-  .work__grid, .footer__cols, .statement__figure, .close__grid, .opening__grid, .record__grid, .essay__grid, .bio__grid, .archive__grid, .audio__grid, .solo__grid, .catalogue__head, .hang__wall, .review__grid, .letter__grid, .offer__grid, .enquiry__grid, .watch__grid { grid-template-columns: minmax(0, 1fr); }
-  .work__grid > *, .footer__cols > *, .statement__figure > *, .close__grid > *, .opening__grid > *, .record__grid > *, .essay__grid > *, .bio__grid > *, .archive__grid > *, .audio__grid > *, .solo__grid > *, .catalogue__head > *, .hang__wall > *, .review__grid > *, .letter__grid > *, .offer__grid > *, .enquiry__grid > *, .watch__grid > *, .archive .gigs, .audio .tracks, .audio__note { grid-column: 1 / -1 !important; grid-row: auto !important; }
-  .record__art, .bio__art, .archive h2 { position: static; }
+  .work__grid, .footer__cols, .statement__figure, .close__grid, .opening__grid, .record__grid, .essay__grid, .bio__grid, .bio-more__grid, .archive__grid, .audio__grid, .solo__grid, .catalogue__head, .hang__wall, .review__grid, .letter__grid, .offer__grid, .enquiry__grid, .watch__grid { grid-template-columns: minmax(0, 1fr); }
+  .work__grid > *, .footer__cols > *, .statement__figure > *, .close__grid > *, .opening__grid > *, .record__grid > *, .essay__grid > *, .bio__grid > *, .bio-more__grid > *, .archive__grid > *, .audio__grid > *, .solo__grid > *, .catalogue__head > *, .hang__wall > *, .review__grid > *, .letter__grid > *, .offer__grid > *, .enquiry__grid > *, .watch__grid > *, .archive .gigs, .audio .tracks, .audio__note { grid-column: 1 / -1 !important; grid-row: auto !important; }
+  .record__art, .bio__art, .archive h2, .bio-more__facts { position: static; }
   .record__art, .bio__art { max-width: 32rem; }
   .tile--album { grid-template-columns: minmax(0, 1fr); }
   .tile__body--row { flex-direction: column; align-items: flex-start; }

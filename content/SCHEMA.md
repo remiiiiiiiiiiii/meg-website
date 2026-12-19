@@ -212,7 +212,7 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 | `concerts[].cta` | string | yes | Link text | text | `Enquire` | The word on the link, for example Tickets or Enquire. |
 | `archive_heading` | string | yes | Past section heading | text | `Recent performances` | Heading over concerts that have happened. Past dates from the concert list move here on their own, followed by the archive entries. |
 | `archive[]` | list | no | Past performances (hand-written) | list |  | Shown in the folded "Past performances" section. The date is free text. Row label: `title`. |
-| `archive[].date_text` | string | yes | Date as text | text | `Jan 2018` | Free text, for example Jan 2018 or 2002 – present. |
+| `archive[].date_text` | string | yes | Date as text | text | `Jan 2018` | Free text, for example Jan 2018 or Since 2002. |
 | `archive[].title` | string | yes | Title | text | `Recital with Kristian Chong` |  |
 | `archive[].venue` | string | yes | Venue or detail line | text | `HKUST Concert Hall · Hong Kong` |  |
 | `archive[].url` | link | yes | Link | url | `listen.html` | A web address starting with https://, or a page of this site such as contact.html |

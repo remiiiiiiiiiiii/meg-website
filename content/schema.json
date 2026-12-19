@@ -1117,7 +1117,7 @@
               "type": "string",
               "label": "Date as text",
               "required": true,
-              "help": "Free text, for example Jan 2018 or 2002 – present.",
+              "help": "Free text, for example Jan 2018 or Since 2002.",
               "example": "Jan 2018",
               "widget": "text"
             },

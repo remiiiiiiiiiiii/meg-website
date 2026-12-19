@@ -160,15 +160,6 @@ export function album(ctx) {
         <ol class="tracks ruled" aria-label="Tracklist">
           ${a.tracklist.map((x, i) => `<li><span class="tracks__n">${i + 1}</span><span class="tracks__title">${esc(x.title)}</span><span class="tracks__composer">${esc(x.composer)}</span></li>`).join('\n          ')}
         </ol>
-
-        <div class="record__more">
-          <ul class="platforms" aria-label="Listen on streaming platforms">
-            ${a.streaming.filter((s) => realUrl(s.url)).map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.platform)}</a></li>`).join('\n            ')}
-          </ul>
-          <dl class="facts credits">
-            ${a.credits.map((x) => `<div><dt>${esc(x.role)}</dt><dd>${esc(x.name)}</dd></div>`).join('\n            ')}
-          </dl>
-        </div>
       </div>
     </div>
   </section>
@@ -176,6 +167,15 @@ export function album(ctx) {
   <section class="essay" aria-label="${esc(a.about_eyebrow)}">
     <div class="container essay__grid">
       <h2>${esc(a.about_heading)}</h2>
+      <div class="record__more">
+          <ul class="platforms" aria-label="Listen on streaming platforms">
+            ${a.streaming.filter((s) => realUrl(s.url)).map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.platform)}</a></li>`).join('\n            ')}
+          </ul>
+          <dl class="facts credits">
+            ${a.credits.map((x) => `<div><dt>${esc(x.role)}</dt><dd>${esc(x.name)}</dd></div>`).join('\n            ')}
+          </dl>
+        </div>
+
       <div class="essay__body prose dropcap">
         ${md(a.about_text)}
         <p><a class="link" href="listen.html">${esc(label(a.about_link_label))}</a></p>
@@ -189,6 +189,13 @@ export function album(ctx) {
 // ---------------------------------------------------------------- biography
 export function biography(ctx) {
   const b = ctx.biography;
+  const site = ctx.site;
+  const k = ctx.contact;
+  const a = ctx.album;
+  const html = md(b.body);
+  const cut = html.indexOf('</p>') + 4;
+  const first = html.slice(0, cut);
+  const rest = html.slice(cut);
   const main = `
   <section class="bio" aria-label="${esc(b.eyebrow)}">
     <div class="container bio__grid">
@@ -203,13 +210,26 @@ export function biography(ctx) {
       <div class="bio__text">
         <h1>${esc(b.heading)}</h1>
         ${b.subheading ? `<p class="lead">${esc(b.subheading)}</p>` : ''}
-        <div class="prose dropcap">
-          ${md(b.body)}
+        <div class="prose dropcap bio__first">
+          ${first}
         </div>
         <p class="actions"><a class="btn" href="contact.html">${esc(b.cta_label)}</a></p>
       </div>
     </div>
   </section>
+  ${rest.trim() ? `<section class="bio-more" aria-label="${esc(b.heading)}, continued">
+    <div class="container bio-more__grid">
+      <dl class="facts bio-more__facts">
+        <div><dt>Position</dt><dd>${esc(site.hero.subtitle)}</dd></div>
+        <div><dt>${esc(k.based_in_label || 'Based in')}</dt><dd>${esc(site.location)}</dd></div>
+        <div><dt>Debut album</dt><dd><a href="album.html">${esc(a.title)}</a>, ${esc(longDate(a.release_date))}</dd></div>
+        <div><dt>${esc(k.direct_label || 'Email')}</dt><dd><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></dd></div>
+      </dl>
+      <div class="prose bio-more__body">
+        ${rest}
+      </div>
+    </div>
+  </section>` : ''}
 `;
   return layout(ctx, 'biography', { main });
 }
@@ -388,7 +408,7 @@ export function gallery(ctx) {
 // ---------------------------------------------------------------- press
 export function press(ctx) {
   const p = ctx.press;
-  const main = `${opening({ heading: p.heading, intro: p.intro, name: p.eyebrow })}
+  const main = `${opening({ heading: p.heading, intro: p.intro, name: p.eyebrow, extra: p.footnote ? `<p class="opening__note">${mdi(p.footnote)}</p>` : '' })}
 
   ${p.reviews.map((r) => `<article class="review">
     <div class="container review__grid">
@@ -403,7 +423,6 @@ export function press(ctx) {
     </div>
   </article>`).join('\n\n  ')}
 
-  ${p.footnote ? `<section class="press-note" aria-label="Press enquiries"><div class="container"><p>${mdi(p.footnote)}</p></div></section>` : ''}
 `;
   return layout(ctx, 'press', { main });
 }
