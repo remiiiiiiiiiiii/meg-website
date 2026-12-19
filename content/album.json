@@ -1,0 +1,110 @@
+{
+  "eyebrow": "Debut album",
+  "title": "Silver Skies",
+  "artists": "Megan Sterling, flute & Kristian Chong, piano",
+  "label": "Azure Sky Records",
+  "catalogue_number": "AZ1027",
+  "release_date": "2026-05-29",
+  "cover": "assets/img/silver-skies-cover.webp",
+  "cover_alt": "Silver Skies, debut album by Megan Sterling and Kristian Chong. Cover art by Fan Yan.",
+  "pitch": "Twentieth-century repertoire for flute and piano, recorded with longtime recital partner Kristian Chong. Released on Azure Sky Records.",
+  "repertoire_summary": "Poulenc, Vine & Gaubert Sonatas · Miriam Hyde: 5 Solos · Anne Boyd: Goldfish Through Summer Rain · Frank Martin: Ballade",
+  "listen_label": "Listen on all platforms",
+  "listen_url": "https://bfan.link/silver-skies",
+  "buy_label": "Purchase CD",
+  "buy_url": "https://www.prestomusic.com/classical/products/9868468--silver-skies",
+  "streaming": [
+    {
+      "platform": "Apple Music",
+      "url": "https://bfan.link/silver-skies"
+    },
+    {
+      "platform": "Spotify",
+      "url": "https://bfan.link/silver-skies"
+    },
+    {
+      "platform": "YouTube Music",
+      "url": "https://bfan.link/silver-skies"
+    },
+    {
+      "platform": "Amazon Music",
+      "url": "https://bfan.link/silver-skies"
+    },
+    {
+      "platform": "Tidal",
+      "url": "https://bfan.link/silver-skies"
+    },
+    {
+      "platform": "Deezer",
+      "url": "https://bfan.link/silver-skies"
+    },
+    {
+      "platform": "TikTok",
+      "url": "https://bfan.link/silver-skies"
+    },
+    {
+      "platform": "Pandora",
+      "url": "https://bfan.link/silver-skies"
+    },
+    {
+      "platform": "Vevo",
+      "url": "https://bfan.link/silver-skies"
+    },
+    {
+      "platform": "Beatport",
+      "url": "https://bfan.link/silver-skies"
+    }
+  ],
+  "tracklist": [
+    {
+      "title": "Sonata for Flute & Piano",
+      "composer": "Francis Poulenc"
+    },
+    {
+      "title": "Sonata for Flute & Piano",
+      "composer": "Carl Vine"
+    },
+    {
+      "title": "Sonata for Flute & Piano",
+      "composer": "Philippe Gaubert"
+    },
+    {
+      "title": "5 Solos for Flute & Piano",
+      "composer": "Miriam Hyde"
+    },
+    {
+      "title": "Goldfish Through Summer Rain",
+      "composer": "Anne Boyd"
+    },
+    {
+      "title": "Ballade for Flute & Piano",
+      "composer": "Frank Martin"
+    }
+  ],
+  "credits": [
+    {
+      "role": "Flute",
+      "name": "Megan Sterling"
+    },
+    {
+      "role": "Piano",
+      "name": "Kristian Chong"
+    },
+    {
+      "role": "Label",
+      "name": "Azure Sky Records"
+    },
+    {
+      "role": "Cover art",
+      "name": "Fan Yan"
+    },
+    {
+      "role": "Singles",
+      "name": "May 1 & May 15, 2026"
+    }
+  ],
+  "about_eyebrow": "About the recording",
+  "about_heading": "Eight years in the making",
+  "about_text": "Released through Azure Sky Records, *Silver Skies* brings together a programme of flute and piano sonatas spanning the twentieth century, alongside works by Australian composers Anne Boyd and Miriam Hyde. The album reflects Megan Sterling’s long-standing recital partnership with the pianist Kristian Chong, with whom she has performed across Hong Kong, Australia and internationally.\n\nFrom the architecture of the Poulenc Sonata to the lyrical intimacy of Boyd's *Goldfish Through Summer Rain*, *Silver Skies* is a portrait of a decade of chamber music-making.",
+  "about_link_label": "Hear live recordings →"
+}

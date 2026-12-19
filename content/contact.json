@@ -1,0 +1,28 @@
+{
+  "eyebrow": "Contact",
+  "heading": "Get in touch",
+  "intro": "Performance enquiries, recital bookings, teaching requests and press: please use the form below or write directly.",
+  "direct_label": "Direct",
+  "bookings_label": "Bookings",
+  "bookings_text": "Performance & recital enquiries via the form, or directly.",
+  "based_in_label": "Based in",
+  "elsewhere_label": "Elsewhere",
+  "elsewhere": [
+    {
+      "label": "YouTube",
+      "url": "https://www.youtube.com/"
+    },
+    {
+      "label": "Facebook",
+      "url": "https://www.facebook.com/"
+    }
+  ],
+  "note": "Email address is a placeholder. Please confirm the preferred contact address before launch.",
+  "subjects": [
+    "General enquiry",
+    "Performance / booking",
+    "Teaching",
+    "Press"
+  ],
+  "form_confirmation": "Thank you. Your message has been received. Megan will be in touch shortly."
+}

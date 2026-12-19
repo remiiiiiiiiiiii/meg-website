@@ -1,0 +1,130 @@
+{
+  "name": "Megan Sterling",
+  "instrument": "Flute",
+  "role": "Principal Flute · Hong Kong Philharmonic",
+  "location": "Hong Kong",
+  "email": "hello@sterlingflute.com",
+  "hero": {
+    "image": "assets/img/hero.jpg",
+    "alt": "Megan Sterling performing on flute",
+    "title": "Megan Sterling",
+    "subtitle": "Flute"
+  },
+  "nav": [
+    {
+      "label": "Silver Skies",
+      "page": "album"
+    },
+    {
+      "label": "Biography",
+      "page": "biography"
+    },
+    {
+      "label": "Schedule",
+      "page": "schedule"
+    },
+    {
+      "label": "Listen",
+      "page": "listen"
+    },
+    {
+      "label": "Gallery",
+      "page": "gallery"
+    },
+    {
+      "label": "Teaching",
+      "page": "teaching"
+    },
+    {
+      "label": "Contact",
+      "page": "contact"
+    }
+  ],
+  "socials": [
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/flute_mouse_music/"
+    },
+    {
+      "label": "Facebook",
+      "url": "https://www.facebook.com/flute.mouse.music"
+    }
+  ],
+  "related_links": [
+    {
+      "label": "Hong Kong Philharmonic",
+      "url": "https://www.hkphil.org"
+    }
+  ],
+  "footer_blurb": "Australian-born flautist based in Hong Kong. Recitalist, chamber musician, teacher.",
+  "footer_bio_link": "Full biography →",
+  "copyright_text": "Megan Sterling. All rights reserved.",
+  "pages": {
+    "home": {
+      "title": "Megan Sterling · Principal Flute, Hong Kong Philharmonic",
+      "description": "Megan Sterling, Australian-born Principal Flute of the Hong Kong Philharmonic since 2002. Debut album 'Silver Skies' out May 29, 2026 on Azure Sky Records.",
+      "og_title": "Megan Sterling · Flute",
+      "og_description": "Debut album 'Silver Skies' out May 29, 2026. Principal Flute, Hong Kong Philharmonic."
+    },
+    "album": {
+      "title": "Silver Skies · Megan Sterling & Kristian Chong",
+      "description": "Silver Skies, debut album by Megan Sterling (flute) and Kristian Chong (piano). Out May 29, 2026 on Azure Sky Records. Featuring works by Poulenc, Vine, Gaubert, Hyde, Boyd and Martin.",
+      "og_title": "Silver Skies · Megan Sterling",
+      "og_description": "Debut album out May 29, 2026 on Azure Sky Records. Poulenc, Vine, Gaubert, Hyde, Boyd, Martin."
+    },
+    "biography": {
+      "title": "Biography · Megan Sterling",
+      "description": "Megan Sterling, Principal Flute of the Hong Kong Philharmonic since 2002. First Prize, Budapest International Flute Competition 2003. Founding member of the Australian World Orchestra.",
+      "og_title": "",
+      "og_description": ""
+    },
+    "schedule": {
+      "title": "Schedule — Megan Sterling",
+      "description": "Upcoming concerts, recitals and chamber performances by Megan Sterling, Principal Flute of the Hong Kong Philharmonic.",
+      "og_title": "",
+      "og_description": ""
+    },
+    "listen": {
+      "title": "Listen · Megan Sterling",
+      "description": "Recordings, recital videos and chamber performances by Megan Sterling, flute. Includes the Hong Kong Philharmonic catalogue and the debut album Silver Skies.",
+      "og_title": "",
+      "og_description": ""
+    },
+    "discography": {
+      "title": "Discography — Megan Sterling",
+      "description": "Recordings by Megan Sterling as Principal Flute of the Hong Kong Philharmonic Orchestra, plus her debut solo album Silver Skies.",
+      "og_title": "",
+      "og_description": ""
+    },
+    "video": {
+      "title": "Watch · Megan Sterling",
+      "description": "Recordings and performances by Megan Sterling, Principal Flute of the Hong Kong Philharmonic.",
+      "og_title": "",
+      "og_description": ""
+    },
+    "gallery": {
+      "title": "Gallery — Megan Sterling",
+      "description": "Performance and portrait photography of flautist Megan Sterling.",
+      "og_title": "",
+      "og_description": ""
+    },
+    "press": {
+      "title": "Press — Megan Sterling",
+      "description": "Press reviews and quotes for Megan Sterling, Principal Flute of the Hong Kong Philharmonic.",
+      "og_title": "",
+      "og_description": ""
+    },
+    "teaching": {
+      "title": "Teaching — Megan Sterling",
+      "description": "Flute lessons, masterclasses and adjudication with Megan Sterling, Principal Flute of the Hong Kong Philharmonic.",
+      "og_title": "",
+      "og_description": ""
+    },
+    "contact": {
+      "title": "Contact — Megan Sterling",
+      "description": "Contact Megan Sterling for performance bookings, recital enquiries, teaching and press.",
+      "og_title": "",
+      "og_description": ""
+    }
+  }
+}

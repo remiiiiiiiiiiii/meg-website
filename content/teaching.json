@@ -1,0 +1,24 @@
+{
+  "eyebrow": "Teaching",
+  "heading": "Studying with Megan",
+  "intro": "Lessons, masterclasses and adjudication for serious flute students at secondary, tertiary and professional levels.",
+  "lead": "I am very happy to meet you. Whether you are preparing for an audition, a competition, or simply seeking to deepen your relationship with the instrument, I welcome students who are ready to work seriously and with curiosity.",
+  "about": "I have held teaching positions at all of the leading tertiary institutions offering music study in Hong Kong, and have given guest masterclasses at universities and conservatories across Australia and New Zealand. My students have gone on to win competitions and to study at major international tertiary programmes.",
+  "offerings_heading": "Offerings",
+  "offerings": [
+    {
+      "title": "Individual lessons",
+      "detail": "Secondary & tertiary level"
+    },
+    {
+      "title": "Masterclasses",
+      "detail": "Schools, festivals, conservatories"
+    },
+    {
+      "title": "Adjudication",
+      "detail": "Competitions & auditions"
+    }
+  ],
+  "how": "I work in person in Hong Kong and online for international students. Lessons can be one-off (for audition preparation, repertoire coaching or technical work) or ongoing. Please reach out with a short note about where you are studying, your level, and what you are hoping to work on. I’ll respond personally with availability and details.",
+  "cta_label": "Enquire about lessons"
+}

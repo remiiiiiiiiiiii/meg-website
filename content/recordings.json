@@ -1,0 +1,171 @@
+{
+  "listen": {
+    "eyebrow": "Listen",
+    "heading": "Recordings & performances",
+    "intro": "A curated selection of recital, chamber and orchestral work, from the standard repertoire to contemporary music written for the flute. For Megan’s debut album, see [*Silver Skies*](album.html)."
+  },
+  "streaming_links": [
+    {
+      "label": "YouTube",
+      "url": "https://www.youtube.com/channel/UCod2UL-FTe4dFYDLx5lksRA"
+    },
+    {
+      "label": "Apple Music Classical",
+      "url": "#"
+    },
+    {
+      "label": "Spotify",
+      "url": "#"
+    },
+    {
+      "label": "IDAGIO",
+      "url": "#"
+    }
+  ],
+  "audio_eyebrow": "Audio",
+  "audio_heading": "Selected recordings",
+  "audio_intro": "Three selections featuring pianist Kristian Chong and Megan’s solo flute work.",
+  "audio_footnote": "More audio coming soon.",
+  "audio": [
+    {
+      "title": "Poulenc: Sonata for Flute & Piano, Mvt. I (Allegro malinconico)",
+      "detail": "with Kristian Chong, piano",
+      "file": "assets/audio/poulenc-mvt1.mp3"
+    },
+    {
+      "title": "Anne Boyd: Goldfish Through Summer Rain",
+      "detail": "solo flute",
+      "file": "assets/audio/boyd-goldfish.mp3"
+    },
+    {
+      "title": "Carl Vine: Sonata for Flute & Piano, Mvt. III",
+      "detail": "with Kristian Chong, piano",
+      "file": "assets/audio/vine-mvt3.mp3"
+    }
+  ],
+  "orchestral_eyebrow": "Discography",
+  "orchestral_heading": "Hong Kong Philharmonic",
+  "orchestral_intro": "Megan Sterling has served as Principal Flute of the Hong Kong Philharmonic since 2002. A selection of the Orchestra’s recorded catalogue from that period is below. Click any album to listen on Spotify.",
+  "orchestral_credit": "Hong Kong Philharmonic",
+  "orchestral": [
+    {
+      "title": "Wagner: The Ring, An Orchestral Adventure",
+      "url": "https://open.spotify.com/album/4Te5Fuywww9utfE0r4jsj2",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e028baeaa332be91a42e612c85a"
+    },
+    {
+      "title": "Wagner: Der fliegende Holländer",
+      "url": "https://open.spotify.com/album/4NvsIM1SDenl26i7u8U2Q5",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02f5d432f5fd275ff5ab3c6b28"
+    },
+    {
+      "title": "Rachmaninov: Symphony No. 2 (Live)",
+      "url": "https://open.spotify.com/album/1VePECOuOjOc7KTG95aecN",
+      "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02a2e109542f0232afd41eabf2"
+    },
+    {
+      "title": "Tchaikovsky: Piano Concerto No. 1 & Symphony No. 6 (Live)",
+      "url": "https://open.spotify.com/album/0ZxBNcxIi9OLmMsqncVzCx",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02b8059ebef55a7fbd687abb81"
+    },
+    {
+      "title": "The Metaverse Symphony",
+      "url": "https://open.spotify.com/album/4kAw7USldovVKVNlGwDd0H",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e027f86f62ef48f8cdba72d338a"
+    },
+    {
+      "title": "Shostakovich: Symphonies Nos. 5 & 9",
+      "url": "https://open.spotify.com/album/0GsjliVFozYdS2UUVQohfX",
+      "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e026448575ff115f8f7d75fad79"
+    },
+    {
+      "title": "Mahler & Shostakovich: Orchestral Works (Live)",
+      "url": "https://open.spotify.com/album/1QMnyMivdv8tE4OF3O8Xw5",
+      "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e022a199b4f5e48aba04e05c18d"
+    },
+    {
+      "title": "Wagner: Der Ring des Nibelungen (Highlights)",
+      "url": "https://open.spotify.com/album/3d360MWkaCwsy81GDrEEvw",
+      "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02fb0bbec3a683b7ae5cf3f6a1"
+    },
+    {
+      "title": "Wagner: Der Ring des Nibelungen",
+      "url": "https://open.spotify.com/album/2AANKQT2U0LUMGWpuoxAjm",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0283c07cb87499f67db1c1f26d"
+    },
+    {
+      "title": "Wagner: Götterdämmerung, WWV 86D",
+      "url": "https://open.spotify.com/album/1pGk7U0RNIkM1MbNNaBzur",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e026312311caed7732952950bbe"
+    },
+    {
+      "title": "Wagner: Siegfried, WWV 86C",
+      "url": "https://open.spotify.com/album/1X2JM2JIF76fV9JKn2HlGB",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0204f5c5c51c926a3b9483d7a2"
+    },
+    {
+      "title": "Wagner: Die Walküre, WWV 86B (Live)",
+      "url": "https://open.spotify.com/album/4lGqrvFdEsJ70ZpJCtRuBB",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0214fe90a58d45bcad2ec6afb9"
+    },
+    {
+      "title": "The Intimacy of Creativity: 5 Year Retrospective",
+      "url": "https://open.spotify.com/album/5edZkdTZLPbJVXx3SOxkV5",
+      "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02025e576f41ab4d525a018642"
+    },
+    {
+      "title": "Wagner: Das Rheingold, WWV 86A",
+      "url": "https://open.spotify.com/album/4bAwWtfPPeQ6R9sEi1I2gS",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e020a3cf109074fbab2a0de2800"
+    },
+    {
+      "title": "B. Sheng: The Blazing Mirage",
+      "url": "https://open.spotify.com/album/11FNTrUTpGXWNCdVenTZ0l",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e022ac7537ccf3e276aeb35b5b4"
+    },
+    {
+      "title": "Tan Dun: Symphonic Poem on 3 Notes / Concerto for Orchestra",
+      "url": "https://open.spotify.com/album/1czF5BWQayFGZ1xOj19L21",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e021c593cf244723e57d5b5ee51"
+    },
+    {
+      "title": "From Shanghai With Love",
+      "url": "https://open.spotify.com/album/0NPXCDcOor4ThEmXL0RAT9",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e020b07f735a5d484a252964cbe"
+    },
+    {
+      "title": "Sheng: China Dreams / Nanking Nanking",
+      "url": "https://open.spotify.com/album/5u4D0wnxtBzUl9Aprjs0Yb",
+      "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02abc26a128d5d4071e34734f0"
+    },
+    {
+      "title": "Respighi: Pines of Rome (Live)",
+      "url": "https://open.spotify.com/album/0SHnqzxCKBtg8iSCxBWtYc",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02b37fe99c15cbd8eb9a5f885d"
+    },
+    {
+      "title": "Sibelius: Symphony No. 7 in C major",
+      "url": "https://open.spotify.com/album/6hj0Xorjh34ObgX19O8WZt",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02aef8ec49baebb0423012e2ba"
+    },
+    {
+      "title": "Britten: 4 Sea Interludes, Op. 33a",
+      "url": "https://open.spotify.com/album/37ahgdECOFX4I06f0Srhys",
+      "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e020f853f660b8f6f80d1392297"
+    },
+    {
+      "title": "Bernstein: Symphony No. 1 / Concerto for Orchestra",
+      "url": "https://open.spotify.com/album/4tg5eEznteClUa7pekqqAk",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02803a58bc6f369fce4090cca0"
+    }
+  ],
+  "discography_page": {
+    "eyebrow": "Discography",
+    "heading": "Recordings",
+    "intro": "A complete archive of recordings featuring Megan Sterling: her debut solo album and over twenty years of orchestral recordings as Principal Flute of the Hong Kong Philharmonic Orchestra.",
+    "solo_heading": "Solo recordings",
+    "solo_eyebrow": "Debut album · 2026",
+    "orchestral_heading": "Hong Kong Philharmonic Orchestra",
+    "orchestral_intro": "Megan Sterling has served as Principal Flute of the Hong Kong Philharmonic since 2002. The recordings below represent a selection of the Orchestra's catalogue from that period. Click any album to listen on Spotify."
+  }
+}

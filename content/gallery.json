@@ -1,0 +1,38 @@
+{
+  "eyebrow": "Gallery",
+  "heading": "In performance",
+  "intro": "A small selection of performance and portrait photography. High-resolution images and credits to be added.",
+  "footnote": "Click any image to open full size. For more imagery, please [contact directly →](contact.html)",
+  "images": [
+    {
+      "src": "assets/img/gallery-04.jpg",
+      "alt": "Megan Sterling, portrait with flute, pink dress",
+      "caption": "",
+      "credit": ""
+    },
+    {
+      "src": "assets/img/gallery-09.jpg",
+      "alt": "Megan Sterling, HK Cultural Centre lobby, dark red dress",
+      "caption": "",
+      "credit": ""
+    },
+    {
+      "src": "assets/img/gallery-10.jpg",
+      "alt": "Megan Sterling, playing flute in concert hall",
+      "caption": "",
+      "credit": ""
+    },
+    {
+      "src": "assets/img/gallery-13.jpg",
+      "alt": "Megan Sterling, playing flute backstage, black and white",
+      "caption": "",
+      "credit": ""
+    },
+    {
+      "src": "assets/img/gallery-15.jpg",
+      "alt": "Megan Sterling, studio portrait, black dress with silver detail",
+      "caption": "",
+      "credit": ""
+    }
+  ]
+}

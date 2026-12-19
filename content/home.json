@@ -1,0 +1,21 @@
+{
+  "intro_lead": "Australian flautist Megan Sterling has enjoyed a distinguished three-decade career collaborating with top international conductors and soloists.",
+  "intro_continued": "Appointed Principal Flute of the Hong Kong Philharmonic Orchestra in 2002, she has appeared as soloist with the HKPhil on multiple occasions and with other orchestras worldwide.",
+  "intro_link_label": "Full biography →",
+  "album_label": "Debut album",
+  "album_listen_label": "Listen on all platforms",
+  "album_link_label": "Full tracklist & credits →",
+  "schedule_label": "Schedule",
+  "schedule_link_label": "Full schedule →",
+  "schedule_empty": "No upcoming concerts at this time.",
+  "listen_label": "Listen & Watch",
+  "listen_pitch": "Recital, chamber, and orchestral performances spanning two decades, in audio and on film.",
+  "listen_button_label": "Browse recordings & videos",
+  "listen_video": "assets/video/meg-previews.mp4",
+  "listen_poster": "assets/img/listen-poster.jpg",
+  "closing_quote": {
+    "text": "What brilliance Sterling brings to her craft, and what skill and sensitivity in Chong’s superlative, intelligent pianism.",
+    "author": "Peter Burdon",
+    "source": "The Advertiser, Elder Hall, August 2013"
+  }
+}

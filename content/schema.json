@@ -1,0 +1,2204 @@
+{
+  "version": 1,
+  "note": "Source of truth for content/*.json. content/SCHEMA.md is generated from this file by scripts/schema-md.mjs.",
+  "types": {
+    "string": "one line of plain text",
+    "text": "several lines of plain text",
+    "markdown": "several paragraphs of Markdown",
+    "inline-markdown": "one line of Markdown (links and italics only)",
+    "date": "YYYY-MM-DD",
+    "time": "h:mm am/pm",
+    "link": "https:// address, mailto:, #, or a page of this site (contact.html)",
+    "email": "email address",
+    "image": "path under assets/img/ (uploads go to assets/img/uploads/) or, where allowRemote is true, an https:// address",
+    "file": "path under assets/audio/ or assets/video/",
+    "select": "one value from options",
+    "list": "ordered list of items, each with the fields listed",
+    "object": "group of fields",
+    "stringlist": "ordered list of plain strings"
+  },
+  "files": {
+    "site": {
+      "title": "Site-wide settings",
+      "kind": "object",
+      "description": "Name, contact email, navigation, social links, footer, the hero photo on the home page, and the search/sharing text for every page.",
+      "fields": [
+        {
+          "key": "name",
+          "type": "string",
+          "label": "Name",
+          "required": true,
+          "help": "Shown in the header, footer and browser titles.",
+          "example": "Megan Sterling",
+          "widget": "text"
+        },
+        {
+          "key": "instrument",
+          "type": "string",
+          "label": "Instrument line",
+          "required": true,
+          "help": "Small word under the name in the header.",
+          "example": "Flute",
+          "widget": "text"
+        },
+        {
+          "key": "role",
+          "type": "string",
+          "label": "Role line",
+          "required": true,
+          "help": "Shown in the footer under the name.",
+          "example": "Principal Flute · Hong Kong Philharmonic",
+          "widget": "text"
+        },
+        {
+          "key": "location",
+          "type": "string",
+          "label": "Based in",
+          "required": true,
+          "help": "Shown in the footer and on the contact page.",
+          "example": "Hong Kong",
+          "widget": "text"
+        },
+        {
+          "key": "email",
+          "type": "email",
+          "label": "Contact email",
+          "required": true,
+          "help": "Shown on the contact page as a mailto link. The old site marked this address as a placeholder to confirm.",
+          "example": "hello@sterlingflute.com",
+          "widget": "email"
+        },
+        {
+          "key": "hero",
+          "type": "object",
+          "label": "Home page hero photo",
+          "required": true,
+          "help": "The large photo at the top of the home page and the text on top of it.",
+          "fields": [
+            {
+              "key": "image",
+              "type": "image",
+              "label": "Photo",
+              "required": true,
+              "help": "Wide landscape photo, at least 2000 px wide.",
+              "example": "assets/img/hero.jpg",
+              "widget": "image"
+            },
+            {
+              "key": "alt",
+              "type": "string",
+              "label": "Photo description",
+              "required": true,
+              "help": "Read aloud by screen readers. Describe what is in the photo.",
+              "example": "Megan Sterling performing on flute",
+              "widget": "text"
+            },
+            {
+              "key": "title",
+              "type": "string",
+              "label": "Big text on the photo",
+              "required": true,
+              "example": "Megan Sterling",
+              "widget": "text"
+            },
+            {
+              "key": "subtitle",
+              "type": "string",
+              "label": "Small text on the photo",
+              "required": false,
+              "example": "Flute",
+              "widget": "text"
+            }
+          ],
+          "widget": "group"
+        },
+        {
+          "key": "nav",
+          "type": "list",
+          "label": "Menu",
+          "required": true,
+          "help": "The links in the top menu and the footer, in this order. Drag to reorder.",
+          "fields": [
+            {
+              "key": "label",
+              "type": "string",
+              "label": "Menu word",
+              "required": true,
+              "example": "Biography",
+              "widget": "text"
+            },
+            {
+              "key": "page",
+              "type": "select",
+              "label": "Goes to page",
+              "required": true,
+              "example": "biography",
+              "options": [
+                "album",
+                "biography",
+                "schedule",
+                "listen",
+                "gallery",
+                "press",
+                "teaching",
+                "contact",
+                "discography"
+              ],
+              "widget": "select"
+            }
+          ],
+          "itemLabel": "label",
+          "minItems": 1,
+          "widget": "list"
+        },
+        {
+          "key": "socials",
+          "type": "list",
+          "label": "Social links",
+          "required": false,
+          "help": "Shown in the footer under \"Elsewhere\".",
+          "fields": [
+            {
+              "key": "label",
+              "type": "string",
+              "label": "Name",
+              "required": true,
+              "example": "Instagram",
+              "widget": "text"
+            },
+            {
+              "key": "url",
+              "type": "link",
+              "label": "Web address",
+              "required": true,
+              "help": "A web address starting with https://, or a page of this site such as contact.html",
+              "example": "https://www.instagram.com/flute_mouse_music/",
+              "widget": "url"
+            }
+          ],
+          "itemLabel": "label",
+          "widget": "list"
+        },
+        {
+          "key": "related_links",
+          "type": "list",
+          "label": "Other footer links",
+          "required": false,
+          "help": "Shown after the social links in the footer.",
+          "fields": [
+            {
+              "key": "label",
+              "type": "string",
+              "label": "Name",
+              "required": true,
+              "example": "Hong Kong Philharmonic",
+              "widget": "text"
+            },
+            {
+              "key": "url",
+              "type": "link",
+              "label": "Web address",
+              "required": true,
+              "help": "A web address starting with https://, or a page of this site such as contact.html",
+              "example": "https://www.hkphil.org",
+              "widget": "url"
+            }
+          ],
+          "itemLabel": "label",
+          "widget": "list"
+        },
+        {
+          "key": "footer_blurb",
+          "type": "string",
+          "label": "Footer sentence",
+          "required": true,
+          "example": "Australian-born flautist based in Hong Kong. Recitalist, chamber musician, teacher.",
+          "widget": "text"
+        },
+        {
+          "key": "footer_bio_link",
+          "type": "string",
+          "label": "Footer biography link text",
+          "required": false,
+          "help": "Link to the biography page under the footer sentence. The biography page itself does not show it.",
+          "example": "Full biography →",
+          "widget": "text"
+        },
+        {
+          "key": "copyright_text",
+          "type": "string",
+          "label": "Copyright text",
+          "required": true,
+          "help": "The year is added automatically in front of it.",
+          "example": "Megan Sterling. All rights reserved.",
+          "widget": "text"
+        },
+        {
+          "key": "pages",
+          "type": "object",
+          "label": "Search and sharing text per page",
+          "required": true,
+          "help": "One block per page. Keys are fixed: home, album, biography, schedule, listen, discography, video, gallery, press, teaching, contact.",
+          "fields": [
+            {
+              "key": "home",
+              "type": "object",
+              "label": "Home page",
+              "required": true,
+              "fields": [
+                {
+                  "key": "title",
+                  "type": "string",
+                  "label": "Browser tab / search title",
+                  "required": true,
+                  "help": "Shown in the browser tab and on Google. About 60 characters.",
+                  "example": "home",
+                  "widget": "text"
+                },
+                {
+                  "key": "description",
+                  "type": "string",
+                  "label": "Search description",
+                  "required": true,
+                  "help": "One or two sentences shown under the title on Google. About 150 characters.",
+                  "example": "Megan Sterling, Principal Flute of the Hong Kong Philharmonic.",
+                  "widget": "text"
+                },
+                {
+                  "key": "og_title",
+                  "type": "string",
+                  "label": "Sharing title (optional)",
+                  "required": false,
+                  "help": "Title shown when the page is shared on social media. Leave empty to use the search title.",
+                  "example": "Megan Sterling · Flute",
+                  "widget": "text"
+                },
+                {
+                  "key": "og_description",
+                  "type": "string",
+                  "label": "Sharing description (optional)",
+                  "required": false,
+                  "help": "Text shown when the page is shared. Leave empty to use the search description.",
+                  "example": "",
+                  "widget": "text"
+                }
+              ],
+              "widget": "group"
+            },
+            {
+              "key": "album",
+              "type": "object",
+              "label": "Album page",
+              "required": true,
+              "fields": [
+                {
+                  "key": "title",
+                  "type": "string",
+                  "label": "Browser tab / search title",
+                  "required": true,
+                  "help": "Shown in the browser tab and on Google. About 60 characters.",
+                  "example": "album",
+                  "widget": "text"
+                },
+                {
+                  "key": "description",
+                  "type": "string",
+                  "label": "Search description",
+                  "required": true,
+                  "help": "One or two sentences shown under the title on Google. About 150 characters.",
+                  "example": "Megan Sterling, Principal Flute of the Hong Kong Philharmonic.",
+                  "widget": "text"
+                },
+                {
+                  "key": "og_title",
+                  "type": "string",
+                  "label": "Sharing title (optional)",
+                  "required": false,
+                  "help": "Title shown when the page is shared on social media. Leave empty to use the search title.",
+                  "example": "Megan Sterling · Flute",
+                  "widget": "text"
+                },
+                {
+                  "key": "og_description",
+                  "type": "string",
+                  "label": "Sharing description (optional)",
+                  "required": false,
+                  "help": "Text shown when the page is shared. Leave empty to use the search description.",
+                  "example": "",
+                  "widget": "text"
+                }
+              ],
+              "widget": "group"
+            },
+            {
+              "key": "biography",
+              "type": "object",
+              "label": "Biography page",
+              "required": true,
+              "fields": [
+                {
+                  "key": "title",
+                  "type": "string",
+                  "label": "Browser tab / search title",
+                  "required": true,
+                  "help": "Shown in the browser tab and on Google. About 60 characters.",
+                  "example": "biography",
+                  "widget": "text"
+                },
+                {
+                  "key": "description",
+                  "type": "string",
+                  "label": "Search description",
+                  "required": true,
+                  "help": "One or two sentences shown under the title on Google. About 150 characters.",
+                  "example": "Megan Sterling, Principal Flute of the Hong Kong Philharmonic.",
+                  "widget": "text"
+                },
+                {
+                  "key": "og_title",
+                  "type": "string",
+                  "label": "Sharing title (optional)",
+                  "required": false,
+                  "help": "Title shown when the page is shared on social media. Leave empty to use the search title.",
+                  "example": "Megan Sterling · Flute",
+                  "widget": "text"
+                },
+                {
+                  "key": "og_description",
+                  "type": "string",
+                  "label": "Sharing description (optional)",
+                  "required": false,
+                  "help": "Text shown when the page is shared. Leave empty to use the search description.",
+                  "example": "",
+                  "widget": "text"
+                }
+              ],
+              "widget": "group"
+            },
+            {
+              "key": "schedule",
+              "type": "object",
+              "label": "Schedule page",
+              "required": true,
+              "fields": [
+                {
+                  "key": "title",
+                  "type": "string",
+                  "label": "Browser tab / search title",
+                  "required": true,
+                  "help": "Shown in the browser tab and on Google. About 60 characters.",
+                  "example": "schedule",
+                  "widget": "text"
+                },
+                {
+                  "key": "description",
+                  "type": "string",
+                  "label": "Search description",
+                  "required": true,
+                  "help": "One or two sentences shown under the title on Google. About 150 characters.",
+                  "example": "Megan Sterling, Principal Flute of the Hong Kong Philharmonic.",
+                  "widget": "text"
+                },
+                {
+                  "key": "og_title",
+                  "type": "string",
+                  "label": "Sharing title (optional)",
+                  "required": false,
+                  "help": "Title shown when the page is shared on social media. Leave empty to use the search title.",
+                  "example": "Megan Sterling · Flute",
+                  "widget": "text"
+                },
+                {
+                  "key": "og_description",
+                  "type": "string",
+                  "label": "Sharing description (optional)",
+                  "required": false,
+                  "help": "Text shown when the page is shared. Leave empty to use the search description.",
+                  "example": "",
+                  "widget": "text"
+                }
+              ],
+              "widget": "group"
+            },
+            {
+              "key": "listen",
+              "type": "object",
+              "label": "Listen page",
+              "required": true,
+              "fields": [
+                {
+                  "key": "title",
+                  "type": "string",
+                  "label": "Browser tab / search title",
+                  "required": true,
+                  "help": "Shown in the browser tab and on Google. About 60 characters.",
+                  "example": "listen",
+                  "widget": "text"
+                },
+                {
+                  "key": "description",
+                  "type": "string",
+                  "label": "Search description",
+                  "required": true,
+                  "help": "One or two sentences shown under the title on Google. About 150 characters.",
+                  "example": "Megan Sterling, Principal Flute of the Hong Kong Philharmonic.",
+                  "widget": "text"
+                },
+                {
+                  "key": "og_title",
+                  "type": "string",
+                  "label": "Sharing title (optional)",
+                  "required": false,
+                  "help": "Title shown when the page is shared on social media. Leave empty to use the search title.",
+                  "example": "Megan Sterling · Flute",
+                  "widget": "text"
+                },
+                {
+                  "key": "og_description",
+                  "type": "string",
+                  "label": "Sharing description (optional)",
+                  "required": false,
+                  "help": "Text shown when the page is shared. Leave empty to use the search description.",
+                  "example": "",
+                  "widget": "text"
+                }
+              ],
+              "widget": "group"
+            },
+            {
+              "key": "discography",
+              "type": "object",
+              "label": "Discography page",
+              "required": true,
+              "fields": [
+                {
+                  "key": "title",
+                  "type": "string",
+                  "label": "Browser tab / search title",
+                  "required": true,
+                  "help": "Shown in the browser tab and on Google. About 60 characters.",
+                  "example": "discography",
+                  "widget": "text"
+                },
+                {
+                  "key": "description",
+                  "type": "string",
+                  "label": "Search description",
+                  "required": true,
+                  "help": "One or two sentences shown under the title on Google. About 150 characters.",
+                  "example": "Megan Sterling, Principal Flute of the Hong Kong Philharmonic.",
+                  "widget": "text"
+                },
+                {
+                  "key": "og_title",
+                  "type": "string",
+                  "label": "Sharing title (optional)",
+                  "required": false,
+                  "help": "Title shown when the page is shared on social media. Leave empty to use the search title.",
+                  "example": "Megan Sterling · Flute",
+                  "widget": "text"
+                },
+                {
+                  "key": "og_description",
+                  "type": "string",
+                  "label": "Sharing description (optional)",
+                  "required": false,
+                  "help": "Text shown when the page is shared. Leave empty to use the search description.",
+                  "example": "",
+                  "widget": "text"
+                }
+              ],
+              "widget": "group"
+            },
+            {
+              "key": "video",
+              "type": "object",
+              "label": "Video page",
+              "required": true,
+              "fields": [
+                {
+                  "key": "title",
+                  "type": "string",
+                  "label": "Browser tab / search title",
+                  "required": true,
+                  "help": "Shown in the browser tab and on Google. About 60 characters.",
+                  "example": "video",
+                  "widget": "text"
+                },
+                {
+                  "key": "description",
+                  "type": "string",
+                  "label": "Search description",
+                  "required": true,
+                  "help": "One or two sentences shown under the title on Google. About 150 characters.",
+                  "example": "Megan Sterling, Principal Flute of the Hong Kong Philharmonic.",
+                  "widget": "text"
+                },
+                {
+                  "key": "og_title",
+                  "type": "string",
+                  "label": "Sharing title (optional)",
+                  "required": false,
+                  "help": "Title shown when the page is shared on social media. Leave empty to use the search title.",
+                  "example": "Megan Sterling · Flute",
+                  "widget": "text"
+                },
+                {
+                  "key": "og_description",
+                  "type": "string",
+                  "label": "Sharing description (optional)",
+                  "required": false,
+                  "help": "Text shown when the page is shared. Leave empty to use the search description.",
+                  "example": "",
+                  "widget": "text"
+                }
+              ],
+              "widget": "group"
+            },
+            {
+              "key": "gallery",
+              "type": "object",
+              "label": "Gallery page",
+              "required": true,
+              "fields": [
+                {
+                  "key": "title",
+                  "type": "string",
+                  "label": "Browser tab / search title",
+                  "required": true,
+                  "help": "Shown in the browser tab and on Google. About 60 characters.",
+                  "example": "gallery",
+                  "widget": "text"
+                },
+                {
+                  "key": "description",
+                  "type": "string",
+                  "label": "Search description",
+                  "required": true,
+                  "help": "One or two sentences shown under the title on Google. About 150 characters.",
+                  "example": "Megan Sterling, Principal Flute of the Hong Kong Philharmonic.",
+                  "widget": "text"
+                },
+                {
+                  "key": "og_title",
+                  "type": "string",
+                  "label": "Sharing title (optional)",
+                  "required": false,
+                  "help": "Title shown when the page is shared on social media. Leave empty to use the search title.",
+                  "example": "Megan Sterling · Flute",
+                  "widget": "text"
+                },
+                {
+                  "key": "og_description",
+                  "type": "string",
+                  "label": "Sharing description (optional)",
+                  "required": false,
+                  "help": "Text shown when the page is shared. Leave empty to use the search description.",
+                  "example": "",
+                  "widget": "text"
+                }
+              ],
+              "widget": "group"
+            },
+            {
+              "key": "press",
+              "type": "object",
+              "label": "Press page",
+              "required": true,
+              "fields": [
+                {
+                  "key": "title",
+                  "type": "string",
+                  "label": "Browser tab / search title",
+                  "required": true,
+                  "help": "Shown in the browser tab and on Google. About 60 characters.",
+                  "example": "press",
+                  "widget": "text"
+                },
+                {
+                  "key": "description",
+                  "type": "string",
+                  "label": "Search description",
+                  "required": true,
+                  "help": "One or two sentences shown under the title on Google. About 150 characters.",
+                  "example": "Megan Sterling, Principal Flute of the Hong Kong Philharmonic.",
+                  "widget": "text"
+                },
+                {
+                  "key": "og_title",
+                  "type": "string",
+                  "label": "Sharing title (optional)",
+                  "required": false,
+                  "help": "Title shown when the page is shared on social media. Leave empty to use the search title.",
+                  "example": "Megan Sterling · Flute",
+                  "widget": "text"
+                },
+                {
+                  "key": "og_description",
+                  "type": "string",
+                  "label": "Sharing description (optional)",
+                  "required": false,
+                  "help": "Text shown when the page is shared. Leave empty to use the search description.",
+                  "example": "",
+                  "widget": "text"
+                }
+              ],
+              "widget": "group"
+            },
+            {
+              "key": "teaching",
+              "type": "object",
+              "label": "Teaching page",
+              "required": true,
+              "fields": [
+                {
+                  "key": "title",
+                  "type": "string",
+                  "label": "Browser tab / search title",
+                  "required": true,
+                  "help": "Shown in the browser tab and on Google. About 60 characters.",
+                  "example": "teaching",
+                  "widget": "text"
+                },
+                {
+                  "key": "description",
+                  "type": "string",
+                  "label": "Search description",
+                  "required": true,
+                  "help": "One or two sentences shown under the title on Google. About 150 characters.",
+                  "example": "Megan Sterling, Principal Flute of the Hong Kong Philharmonic.",
+                  "widget": "text"
+                },
+                {
+                  "key": "og_title",
+                  "type": "string",
+                  "label": "Sharing title (optional)",
+                  "required": false,
+                  "help": "Title shown when the page is shared on social media. Leave empty to use the search title.",
+                  "example": "Megan Sterling · Flute",
+                  "widget": "text"
+                },
+                {
+                  "key": "og_description",
+                  "type": "string",
+                  "label": "Sharing description (optional)",
+                  "required": false,
+                  "help": "Text shown when the page is shared. Leave empty to use the search description.",
+                  "example": "",
+                  "widget": "text"
+                }
+              ],
+              "widget": "group"
+            },
+            {
+              "key": "contact",
+              "type": "object",
+              "label": "Contact page",
+              "required": true,
+              "fields": [
+                {
+                  "key": "title",
+                  "type": "string",
+                  "label": "Browser tab / search title",
+                  "required": true,
+                  "help": "Shown in the browser tab and on Google. About 60 characters.",
+                  "example": "contact",
+                  "widget": "text"
+                },
+                {
+                  "key": "description",
+                  "type": "string",
+                  "label": "Search description",
+                  "required": true,
+                  "help": "One or two sentences shown under the title on Google. About 150 characters.",
+                  "example": "Megan Sterling, Principal Flute of the Hong Kong Philharmonic.",
+                  "widget": "text"
+                },
+                {
+                  "key": "og_title",
+                  "type": "string",
+                  "label": "Sharing title (optional)",
+                  "required": false,
+                  "help": "Title shown when the page is shared on social media. Leave empty to use the search title.",
+                  "example": "Megan Sterling · Flute",
+                  "widget": "text"
+                },
+                {
+                  "key": "og_description",
+                  "type": "string",
+                  "label": "Sharing description (optional)",
+                  "required": false,
+                  "help": "Text shown when the page is shared. Leave empty to use the search description.",
+                  "example": "",
+                  "widget": "text"
+                }
+              ],
+              "widget": "group"
+            }
+          ],
+          "widget": "group"
+        }
+      ]
+    },
+    "home": {
+      "title": "Home page",
+      "kind": "object",
+      "description": "Text on the home page below the hero photo. The album card comes from album.json and the schedule from concerts.json.",
+      "fields": [
+        {
+          "key": "intro_lead",
+          "type": "string",
+          "label": "Opening sentence",
+          "required": true,
+          "example": "Australian flautist Megan Sterling has enjoyed a distinguished three-decade career collaborating with top international conductors and soloists.",
+          "widget": "text"
+        },
+        {
+          "key": "intro_continued",
+          "type": "string",
+          "label": "Second sentence",
+          "required": true,
+          "example": "Appointed Principal Flute of the Hong Kong Philharmonic Orchestra in 2002, ...",
+          "widget": "text"
+        },
+        {
+          "key": "intro_link_label",
+          "type": "string",
+          "label": "Biography link text",
+          "required": true,
+          "example": "Full biography →",
+          "widget": "text"
+        },
+        {
+          "key": "album_label",
+          "type": "string",
+          "label": "Album card label",
+          "required": true,
+          "example": "Debut album",
+          "widget": "text"
+        },
+        {
+          "key": "album_listen_label",
+          "type": "string",
+          "label": "Album card button text",
+          "required": true,
+          "example": "Listen on all platforms",
+          "widget": "text"
+        },
+        {
+          "key": "album_link_label",
+          "type": "string",
+          "label": "Album card link text",
+          "required": true,
+          "example": "Full tracklist & credits →",
+          "widget": "text"
+        },
+        {
+          "key": "schedule_label",
+          "type": "string",
+          "label": "Schedule heading",
+          "required": true,
+          "example": "Schedule",
+          "widget": "text"
+        },
+        {
+          "key": "schedule_link_label",
+          "type": "string",
+          "label": "Schedule link text",
+          "required": true,
+          "example": "Full schedule →",
+          "widget": "text"
+        },
+        {
+          "key": "schedule_empty",
+          "type": "string",
+          "label": "Text when no concerts are coming up",
+          "required": true,
+          "example": "No upcoming concerts at this time.",
+          "widget": "text"
+        },
+        {
+          "key": "listen_label",
+          "type": "string",
+          "label": "Listen band label",
+          "required": true,
+          "example": "Listen & Watch",
+          "widget": "text"
+        },
+        {
+          "key": "listen_pitch",
+          "type": "string",
+          "label": "Listen band sentence",
+          "required": true,
+          "example": "Recital, chamber, and orchestral performances spanning two decades, in audio and on film.",
+          "widget": "text"
+        },
+        {
+          "key": "listen_button_label",
+          "type": "string",
+          "label": "Listen band button text",
+          "required": true,
+          "example": "Browse recordings & videos",
+          "widget": "text"
+        },
+        {
+          "key": "listen_video",
+          "type": "file",
+          "label": "Listen band background video",
+          "required": true,
+          "help": "MP4 file. Loops silently behind the text. The current file is 26 MB.",
+          "example": "assets/video/meg-previews.mp4",
+          "widget": "file"
+        },
+        {
+          "key": "listen_poster",
+          "type": "image",
+          "label": "Listen band still image",
+          "required": true,
+          "help": "Shown while the video loads and on phones.",
+          "example": "assets/img/listen-poster.jpg",
+          "widget": "image"
+        },
+        {
+          "key": "closing_quote",
+          "type": "object",
+          "label": "Quote at the bottom of the page",
+          "required": true,
+          "help": "Typed here separately from the Press page, so it can be shorter or different.",
+          "fields": [
+            {
+              "key": "text",
+              "type": "string",
+              "label": "Quote",
+              "required": true,
+              "example": "What brilliance Sterling brings to her craft, ...",
+              "widget": "text"
+            },
+            {
+              "key": "author",
+              "type": "string",
+              "label": "Who said it",
+              "required": true,
+              "example": "Peter Burdon",
+              "widget": "text"
+            },
+            {
+              "key": "source",
+              "type": "string",
+              "label": "Where and when",
+              "required": true,
+              "example": "The Advertiser, Elder Hall, August 2013",
+              "widget": "text"
+            }
+          ],
+          "widget": "group"
+        }
+      ]
+    },
+    "concerts": {
+      "title": "Schedule (concerts)",
+      "kind": "object",
+      "description": "Concerts for the Schedule page and the home page. The site shows only concerts dated today or later, soonest first; past ones drop off by themselves. \"archive\" is a hand-written list of past performances shown in a folded section.",
+      "fields": [
+        {
+          "key": "eyebrow",
+          "type": "string",
+          "label": "Small heading",
+          "required": true,
+          "example": "Schedule",
+          "widget": "text"
+        },
+        {
+          "key": "heading",
+          "type": "string",
+          "label": "Page heading",
+          "required": true,
+          "example": "Performances",
+          "widget": "text"
+        },
+        {
+          "key": "intro",
+          "type": "inline-markdown",
+          "label": "Intro sentence",
+          "required": true,
+          "help": "One line. Links as [text](https://...) are allowed.",
+          "example": "Concerts, recitals and chamber appearances. For the full Hong Kong Philharmonic season visit [hkphil.org](https://www.hkphil.org).",
+          "widget": "text"
+        },
+        {
+          "key": "empty_message",
+          "type": "string",
+          "label": "Text when nothing is coming up",
+          "required": true,
+          "example": "No upcoming concerts at this time.",
+          "widget": "text"
+        },
+        {
+          "key": "more_dates_message",
+          "type": "inline-markdown",
+          "label": "Text under the list when concerts exist",
+          "required": true,
+          "example": "Further dates to be announced. [Subscribe](contact.html) for updates.",
+          "widget": "text"
+        },
+        {
+          "key": "booking_label",
+          "type": "string",
+          "label": "Booking button text",
+          "required": true,
+          "example": "Booking enquiries",
+          "widget": "text"
+        },
+        {
+          "key": "concerts",
+          "type": "list",
+          "label": "Concerts",
+          "required": false,
+          "help": "Add, edit or delete concerts. Order does not matter, the site sorts by date.",
+          "fields": [
+            {
+              "key": "date",
+              "type": "date",
+              "label": "Date",
+              "required": true,
+              "help": "Stored as YYYY-MM-DD.",
+              "example": "2026-07-04",
+              "widget": "date"
+            },
+            {
+              "key": "time",
+              "type": "time",
+              "label": "Start time",
+              "required": true,
+              "help": "Stored as h:mm am/pm, for example 7:30 pm.",
+              "example": "7:30 pm",
+              "pattern": "^\\d{1,2}:\\d{2} (am|pm)$",
+              "widget": "time"
+            },
+            {
+              "key": "title",
+              "type": "string",
+              "label": "Title",
+              "required": true,
+              "example": "Recital with Kristian Chong",
+              "widget": "text"
+            },
+            {
+              "key": "venue",
+              "type": "string",
+              "label": "Venue",
+              "required": true,
+              "example": "HKUST Concert Hall",
+              "widget": "text"
+            },
+            {
+              "key": "details",
+              "type": "string",
+              "label": "Programme or extra detail",
+              "required": false,
+              "help": "Shown after the venue. Leave empty if none.",
+              "example": "Poulenc, Vine, Boyd, Reinecke",
+              "widget": "text"
+            },
+            {
+              "key": "url",
+              "type": "link",
+              "label": "Link",
+              "required": true,
+              "help": "Ticket page (https://...) or contact.html to make people enquire. A web address starting with https://, or a page of this site such as contact.html",
+              "example": "contact.html",
+              "widget": "url"
+            },
+            {
+              "key": "cta",
+              "type": "string",
+              "label": "Link text",
+              "required": true,
+              "help": "The word on the link, for example Tickets or Enquire.",
+              "example": "Enquire",
+              "widget": "text"
+            }
+          ],
+          "itemLabel": "title",
+          "widget": "list"
+        },
+        {
+          "key": "archive_heading",
+          "type": "string",
+          "label": "Past section heading",
+          "required": true,
+          "example": "Past performances",
+          "widget": "text"
+        },
+        {
+          "key": "archive",
+          "type": "list",
+          "label": "Past performances (hand-written)",
+          "required": false,
+          "help": "Shown in the folded \"Past performances\" section. The date is free text.",
+          "fields": [
+            {
+              "key": "date_text",
+              "type": "string",
+              "label": "Date as text",
+              "required": true,
+              "help": "Free text, for example Jan 2018 or 2002 – present.",
+              "example": "Jan 2018",
+              "widget": "text"
+            },
+            {
+              "key": "title",
+              "type": "string",
+              "label": "Title",
+              "required": true,
+              "example": "Recital with Kristian Chong",
+              "widget": "text"
+            },
+            {
+              "key": "venue",
+              "type": "string",
+              "label": "Venue or detail line",
+              "required": true,
+              "example": "HKUST Concert Hall · Hong Kong",
+              "widget": "text"
+            },
+            {
+              "key": "url",
+              "type": "link",
+              "label": "Link",
+              "required": true,
+              "help": "A web address starting with https://, or a page of this site such as contact.html",
+              "example": "listen.html",
+              "widget": "url"
+            },
+            {
+              "key": "cta",
+              "type": "string",
+              "label": "Link text",
+              "required": true,
+              "example": "Listen",
+              "widget": "text"
+            }
+          ],
+          "itemLabel": "title",
+          "widget": "list"
+        }
+      ]
+    },
+    "gallery": {
+      "title": "Gallery",
+      "kind": "object",
+      "description": "Photos on the Gallery page. The first photo loads first, so put the strongest one at the top. Drag to reorder.",
+      "fields": [
+        {
+          "key": "eyebrow",
+          "type": "string",
+          "label": "Small heading",
+          "required": true,
+          "example": "Gallery",
+          "widget": "text"
+        },
+        {
+          "key": "heading",
+          "type": "string",
+          "label": "Page heading",
+          "required": true,
+          "example": "In performance",
+          "widget": "text"
+        },
+        {
+          "key": "intro",
+          "type": "string",
+          "label": "Intro sentence",
+          "required": false,
+          "example": "A small selection of performance and portrait photography. High-resolution images and credits to be added.",
+          "widget": "text"
+        },
+        {
+          "key": "footnote",
+          "type": "inline-markdown",
+          "label": "Line under the photos",
+          "required": false,
+          "example": "Click any image to open full size. For more imagery, please [contact directly →](contact.html)",
+          "widget": "text"
+        },
+        {
+          "key": "images",
+          "type": "list",
+          "label": "Photos",
+          "required": true,
+          "help": "Add, remove and reorder photos.",
+          "fields": [
+            {
+              "key": "src",
+              "type": "image",
+              "label": "Photo",
+              "required": true,
+              "help": "The browser shrinks uploads to 2400 px wide before saving.",
+              "example": "assets/img/gallery-04.jpg",
+              "widget": "image"
+            },
+            {
+              "key": "alt",
+              "type": "string",
+              "label": "Photo description",
+              "required": true,
+              "help": "Describe what is in the photo, for people who cannot see it.",
+              "example": "Megan Sterling, portrait with flute, pink dress",
+              "widget": "text"
+            },
+            {
+              "key": "caption",
+              "type": "string",
+              "label": "Caption (optional)",
+              "required": false,
+              "example": "",
+              "widget": "text"
+            },
+            {
+              "key": "credit",
+              "type": "string",
+              "label": "Photographer credit (optional)",
+              "required": false,
+              "example": "",
+              "widget": "text"
+            }
+          ],
+          "itemLabel": "alt",
+          "widget": "list"
+        }
+      ]
+    },
+    "biography": {
+      "title": "Biography",
+      "kind": "object",
+      "description": "The biography page.",
+      "fields": [
+        {
+          "key": "eyebrow",
+          "type": "string",
+          "label": "Small heading",
+          "required": true,
+          "example": "Biography",
+          "widget": "text"
+        },
+        {
+          "key": "heading",
+          "type": "string",
+          "label": "Page heading",
+          "required": true,
+          "example": "Megan Sterling",
+          "widget": "text"
+        },
+        {
+          "key": "subheading",
+          "type": "string",
+          "label": "Line under the heading",
+          "required": false,
+          "example": "Flute",
+          "widget": "text"
+        },
+        {
+          "key": "portrait",
+          "type": "image",
+          "label": "Portrait photo",
+          "required": true,
+          "example": "assets/img/bio-portrait.jpg",
+          "widget": "image"
+        },
+        {
+          "key": "portrait_alt",
+          "type": "string",
+          "label": "Portrait description",
+          "required": true,
+          "example": "Megan Sterling, portrait",
+          "widget": "text"
+        },
+        {
+          "key": "portrait_credit",
+          "type": "string",
+          "label": "Caption under the portrait",
+          "required": false,
+          "help": "Currently a placeholder on the live site.",
+          "example": "Photo credit to be added.",
+          "widget": "text"
+        },
+        {
+          "key": "body",
+          "type": "markdown",
+          "label": "Biography text",
+          "required": true,
+          "help": "Paragraphs separated by a blank line. Markdown allowed: *italic*, **bold**, [link](url).",
+          "example": "Australian flautist Megan Sterling has enjoyed ...\\n\\nAppointed Principal Flute ...",
+          "widget": "markdown"
+        },
+        {
+          "key": "cta_label",
+          "type": "string",
+          "label": "Button text",
+          "required": true,
+          "help": "Links to the contact page.",
+          "example": "Booking enquiries",
+          "widget": "text"
+        }
+      ]
+    },
+    "teaching": {
+      "title": "Teaching",
+      "kind": "object",
+      "description": "The teaching page.",
+      "fields": [
+        {
+          "key": "eyebrow",
+          "type": "string",
+          "label": "Small heading",
+          "required": true,
+          "example": "Teaching",
+          "widget": "text"
+        },
+        {
+          "key": "heading",
+          "type": "string",
+          "label": "Page heading",
+          "required": true,
+          "example": "Studying with Megan",
+          "widget": "text"
+        },
+        {
+          "key": "intro",
+          "type": "string",
+          "label": "Intro sentence",
+          "required": true,
+          "example": "Lessons, masterclasses and adjudication for serious flute students at secondary, tertiary and professional levels.",
+          "widget": "text"
+        },
+        {
+          "key": "lead",
+          "type": "text",
+          "label": "Opening paragraph (large)",
+          "required": true,
+          "help": "Plain text, shown in larger type.",
+          "example": "I am very happy to meet you. ...",
+          "widget": "textarea"
+        },
+        {
+          "key": "about",
+          "type": "markdown",
+          "label": "Teaching background",
+          "required": true,
+          "example": "I have held teaching positions at ...",
+          "widget": "markdown"
+        },
+        {
+          "key": "offerings_heading",
+          "type": "string",
+          "label": "Offerings box heading",
+          "required": true,
+          "example": "Offerings",
+          "widget": "text"
+        },
+        {
+          "key": "offerings",
+          "type": "list",
+          "label": "Offerings",
+          "required": true,
+          "fields": [
+            {
+              "key": "title",
+              "type": "string",
+              "label": "Offering",
+              "required": true,
+              "example": "Individual lessons",
+              "widget": "text"
+            },
+            {
+              "key": "detail",
+              "type": "string",
+              "label": "Detail",
+              "required": false,
+              "example": "Secondary & tertiary level",
+              "widget": "text"
+            }
+          ],
+          "itemLabel": "title",
+          "widget": "list"
+        },
+        {
+          "key": "how",
+          "type": "markdown",
+          "label": "How lessons work",
+          "required": true,
+          "example": "I work in person in Hong Kong and online ...",
+          "widget": "markdown"
+        },
+        {
+          "key": "cta_label",
+          "type": "string",
+          "label": "Button text",
+          "required": true,
+          "help": "Links to the contact page.",
+          "example": "Enquire about lessons",
+          "widget": "text"
+        }
+      ]
+    },
+    "press": {
+      "title": "Press",
+      "kind": "object",
+      "description": "Reviews and press quotes.",
+      "fields": [
+        {
+          "key": "eyebrow",
+          "type": "string",
+          "label": "Small heading",
+          "required": true,
+          "example": "Press",
+          "widget": "text"
+        },
+        {
+          "key": "heading",
+          "type": "string",
+          "label": "Page heading",
+          "required": true,
+          "example": "Reviews & press",
+          "widget": "text"
+        },
+        {
+          "key": "intro",
+          "type": "string",
+          "label": "Intro sentence",
+          "required": false,
+          "example": "A selection of critical notices from concerts, recitals and recordings.",
+          "widget": "text"
+        },
+        {
+          "key": "reviews",
+          "type": "list",
+          "label": "Reviews",
+          "required": true,
+          "help": "Newest first is up to you. Drag to reorder.",
+          "fields": [
+            {
+              "key": "publication",
+              "type": "string",
+              "label": "Publication",
+              "required": true,
+              "example": "The Advertiser",
+              "widget": "text"
+            },
+            {
+              "key": "reviewer",
+              "type": "string",
+              "label": "Reviewer",
+              "required": false,
+              "example": "Peter Burdon",
+              "widget": "text"
+            },
+            {
+              "key": "venue",
+              "type": "string",
+              "label": "Venue",
+              "required": false,
+              "example": "Elder Hall, University of Adelaide",
+              "widget": "text"
+            },
+            {
+              "key": "date_text",
+              "type": "string",
+              "label": "Date as text",
+              "required": false,
+              "help": "Free text, for example August 2013.",
+              "example": "August 2013",
+              "widget": "text"
+            },
+            {
+              "key": "quote",
+              "type": "text",
+              "label": "Pull quote",
+              "required": true,
+              "help": "Without quotation marks, the site adds them.",
+              "example": "What brilliance Sterling brings to her craft, ...",
+              "widget": "textarea"
+            },
+            {
+              "key": "review",
+              "type": "markdown",
+              "label": "Review text (optional)",
+              "required": false,
+              "help": "The longer extract under the quote. Blank line between paragraphs.",
+              "example": "The musical pairing of ...",
+              "widget": "markdown"
+            }
+          ],
+          "itemLabel": "publication",
+          "widget": "list"
+        },
+        {
+          "key": "footnote",
+          "type": "inline-markdown",
+          "label": "Line under the reviews",
+          "required": false,
+          "example": "More reviews to be added. Contact [Megan](contact.html) for press enquiries.",
+          "widget": "text"
+        }
+      ]
+    },
+    "contact": {
+      "title": "Contact page",
+      "kind": "object",
+      "description": "Text on the contact page. The email address and location come from site.json.",
+      "fields": [
+        {
+          "key": "eyebrow",
+          "type": "string",
+          "label": "Small heading",
+          "required": true,
+          "example": "Contact",
+          "widget": "text"
+        },
+        {
+          "key": "heading",
+          "type": "string",
+          "label": "Page heading",
+          "required": true,
+          "example": "Get in touch",
+          "widget": "text"
+        },
+        {
+          "key": "intro",
+          "type": "string",
+          "label": "Intro sentence",
+          "required": true,
+          "example": "Performance enquiries, recital bookings, teaching requests and press: please use the form below or write directly.",
+          "widget": "text"
+        },
+        {
+          "key": "direct_label",
+          "type": "string",
+          "label": "Label for the email",
+          "required": true,
+          "example": "Direct",
+          "widget": "text"
+        },
+        {
+          "key": "bookings_label",
+          "type": "string",
+          "label": "Label for bookings",
+          "required": true,
+          "example": "Bookings",
+          "widget": "text"
+        },
+        {
+          "key": "bookings_text",
+          "type": "string",
+          "label": "Bookings text",
+          "required": true,
+          "example": "Performance & recital enquiries via the form, or directly.",
+          "widget": "text"
+        },
+        {
+          "key": "based_in_label",
+          "type": "string",
+          "label": "Label for location",
+          "required": true,
+          "example": "Based in",
+          "widget": "text"
+        },
+        {
+          "key": "elsewhere_label",
+          "type": "string",
+          "label": "Label for social links",
+          "required": true,
+          "example": "Elsewhere",
+          "widget": "text"
+        },
+        {
+          "key": "elsewhere",
+          "type": "list",
+          "label": "Social links",
+          "required": false,
+          "fields": [
+            {
+              "key": "label",
+              "type": "string",
+              "label": "Name",
+              "required": true,
+              "example": "YouTube",
+              "widget": "text"
+            },
+            {
+              "key": "url",
+              "type": "link",
+              "label": "Web address",
+              "required": true,
+              "help": "A web address starting with https://, or a page of this site such as contact.html",
+              "example": "https://www.youtube.com/",
+              "widget": "url"
+            }
+          ],
+          "itemLabel": "label",
+          "widget": "list"
+        },
+        {
+          "key": "note",
+          "type": "string",
+          "label": "Note under the details (optional)",
+          "required": false,
+          "help": "Currently a developer note visible on the live page. Clear it to hide it.",
+          "example": "Email address is a placeholder. Please confirm the preferred contact address before launch.",
+          "widget": "text"
+        },
+        {
+          "key": "subjects",
+          "type": "stringlist",
+          "label": "Subject choices in the form",
+          "required": true,
+          "example": [
+            "General enquiry",
+            "Performance / booking",
+            "Teaching",
+            "Press"
+          ],
+          "minItems": 1,
+          "widget": "tags"
+        },
+        {
+          "key": "form_confirmation",
+          "type": "string",
+          "label": "Message after sending",
+          "required": true,
+          "example": "Thank you. Your message has been received. Megan will be in touch shortly.",
+          "widget": "text"
+        }
+      ]
+    },
+    "album": {
+      "title": "Album: Silver Skies",
+      "kind": "object",
+      "description": "The Silver Skies album page, plus the album card on the home page and the solo-album block on the discography page.",
+      "fields": [
+        {
+          "key": "eyebrow",
+          "type": "string",
+          "label": "Small heading",
+          "required": true,
+          "example": "Debut album",
+          "widget": "text"
+        },
+        {
+          "key": "title",
+          "type": "string",
+          "label": "Album title",
+          "required": true,
+          "example": "Silver Skies",
+          "widget": "text"
+        },
+        {
+          "key": "artists",
+          "type": "string",
+          "label": "Artists line",
+          "required": true,
+          "example": "Megan Sterling, flute & Kristian Chong, piano",
+          "widget": "text"
+        },
+        {
+          "key": "label",
+          "type": "string",
+          "label": "Record label",
+          "required": true,
+          "example": "Azure Sky Records",
+          "widget": "text"
+        },
+        {
+          "key": "catalogue_number",
+          "type": "string",
+          "label": "Catalogue number",
+          "required": false,
+          "example": "AZ1027",
+          "widget": "text"
+        },
+        {
+          "key": "release_date",
+          "type": "date",
+          "label": "Release date",
+          "required": true,
+          "help": "Shown as May 29, 2026.",
+          "example": "2026-05-29",
+          "widget": "date"
+        },
+        {
+          "key": "cover",
+          "type": "image",
+          "label": "Cover image",
+          "required": true,
+          "example": "assets/img/silver-skies-cover.webp",
+          "widget": "image"
+        },
+        {
+          "key": "cover_alt",
+          "type": "string",
+          "label": "Cover description",
+          "required": true,
+          "example": "Silver Skies, debut album by Megan Sterling and Kristian Chong. Cover art by Fan Yan.",
+          "widget": "text"
+        },
+        {
+          "key": "pitch",
+          "type": "string",
+          "label": "Short description (home page card)",
+          "required": true,
+          "example": "Twentieth-century repertoire for flute and piano, ...",
+          "widget": "text"
+        },
+        {
+          "key": "repertoire_summary",
+          "type": "string",
+          "label": "Repertoire summary line (discography page)",
+          "required": false,
+          "example": "Poulenc, Vine & Gaubert Sonatas · Miriam Hyde: 5 Solos · ...",
+          "widget": "text"
+        },
+        {
+          "key": "listen_label",
+          "type": "string",
+          "label": "Listen button text",
+          "required": true,
+          "example": "Listen on all platforms",
+          "widget": "text"
+        },
+        {
+          "key": "listen_url",
+          "type": "link",
+          "label": "Listen link",
+          "required": true,
+          "help": "A web address starting with https://, or a page of this site such as contact.html",
+          "example": "https://bfan.link/silver-skies",
+          "widget": "url"
+        },
+        {
+          "key": "buy_label",
+          "type": "string",
+          "label": "Buy button text",
+          "required": true,
+          "example": "Purchase CD",
+          "widget": "text"
+        },
+        {
+          "key": "buy_url",
+          "type": "link",
+          "label": "Buy link",
+          "required": true,
+          "help": "A web address starting with https://, or a page of this site such as contact.html",
+          "example": "https://www.prestomusic.com/classical/products/9868468--silver-skies",
+          "widget": "url"
+        },
+        {
+          "key": "streaming",
+          "type": "list",
+          "label": "Streaming platforms",
+          "required": false,
+          "help": "Buttons under the album title.",
+          "fields": [
+            {
+              "key": "platform",
+              "type": "string",
+              "label": "Platform",
+              "required": true,
+              "example": "Spotify",
+              "widget": "text"
+            },
+            {
+              "key": "url",
+              "type": "link",
+              "label": "Link",
+              "required": true,
+              "help": "A web address starting with https://, or a page of this site such as contact.html",
+              "example": "https://bfan.link/silver-skies",
+              "widget": "url"
+            }
+          ],
+          "itemLabel": "platform",
+          "widget": "list"
+        },
+        {
+          "key": "tracklist",
+          "type": "list",
+          "label": "Tracklist",
+          "required": true,
+          "help": "In album order. Drag to reorder.",
+          "fields": [
+            {
+              "key": "title",
+              "type": "string",
+              "label": "Work",
+              "required": true,
+              "example": "Sonata for Flute & Piano",
+              "widget": "text"
+            },
+            {
+              "key": "composer",
+              "type": "string",
+              "label": "Composer",
+              "required": true,
+              "example": "Francis Poulenc",
+              "widget": "text"
+            }
+          ],
+          "itemLabel": "title",
+          "widget": "list"
+        },
+        {
+          "key": "credits",
+          "type": "list",
+          "label": "Credits",
+          "required": false,
+          "fields": [
+            {
+              "key": "role",
+              "type": "string",
+              "label": "Role",
+              "required": true,
+              "example": "Cover art",
+              "widget": "text"
+            },
+            {
+              "key": "name",
+              "type": "string",
+              "label": "Name",
+              "required": true,
+              "example": "Fan Yan",
+              "widget": "text"
+            }
+          ],
+          "itemLabel": "role",
+          "widget": "list"
+        },
+        {
+          "key": "about_eyebrow",
+          "type": "string",
+          "label": "About section small heading",
+          "required": true,
+          "example": "About the recording",
+          "widget": "text"
+        },
+        {
+          "key": "about_heading",
+          "type": "string",
+          "label": "About section heading",
+          "required": true,
+          "example": "Eight years in the making",
+          "widget": "text"
+        },
+        {
+          "key": "about_text",
+          "type": "markdown",
+          "label": "About section text",
+          "required": true,
+          "help": "Blank line between paragraphs. *Italics* for titles.",
+          "example": "Released through Azure Sky Records, *Silver Skies* brings together ...",
+          "widget": "markdown"
+        },
+        {
+          "key": "about_link_label",
+          "type": "string",
+          "label": "About section link text",
+          "required": true,
+          "help": "Links to the Listen page.",
+          "example": "Hear live recordings →",
+          "widget": "text"
+        }
+      ]
+    },
+    "recordings": {
+      "title": "Recordings (Listen and Discography pages)",
+      "kind": "object",
+      "description": "Audio, streaming links and the Hong Kong Philharmonic catalogue for the Listen page, and the heading text of the Discography page. The solo album block on the discography page comes from album.json; videos from videos.json.",
+      "fields": [
+        {
+          "key": "listen",
+          "type": "object",
+          "label": "Listen page heading",
+          "required": true,
+          "fields": [
+            {
+              "key": "eyebrow",
+              "type": "string",
+              "label": "Small heading",
+              "required": true,
+              "example": "Listen",
+              "widget": "text"
+            },
+            {
+              "key": "heading",
+              "type": "string",
+              "label": "Page heading",
+              "required": true,
+              "example": "Recordings & performances",
+              "widget": "text"
+            },
+            {
+              "key": "intro",
+              "type": "inline-markdown",
+              "label": "Intro",
+              "required": true,
+              "example": "A curated selection of ... For Megan’s debut album, see [*Silver Skies*](album.html).",
+              "widget": "text"
+            }
+          ],
+          "widget": "group"
+        },
+        {
+          "key": "streaming_links",
+          "type": "list",
+          "label": "Streaming profile links",
+          "required": false,
+          "help": "Shown under the Listen intro. Entries with the address # are placeholders that go nowhere yet.",
+          "fields": [
+            {
+              "key": "label",
+              "type": "string",
+              "label": "Name",
+              "required": true,
+              "example": "YouTube",
+              "widget": "text"
+            },
+            {
+              "key": "url",
+              "type": "link",
+              "label": "Web address",
+              "required": true,
+              "help": "A web address starting with https://, or a page of this site such as contact.html, or # for not yet available",
+              "example": "https://www.youtube.com/channel/UCod2UL-FTe4dFYDLx5lksRA",
+              "widget": "url"
+            }
+          ],
+          "itemLabel": "label",
+          "widget": "list"
+        },
+        {
+          "key": "audio_eyebrow",
+          "type": "string",
+          "label": "Audio small heading",
+          "required": true,
+          "example": "Audio",
+          "widget": "text"
+        },
+        {
+          "key": "audio_heading",
+          "type": "string",
+          "label": "Audio heading",
+          "required": true,
+          "example": "Selected recordings",
+          "widget": "text"
+        },
+        {
+          "key": "audio_intro",
+          "type": "string",
+          "label": "Audio intro",
+          "required": false,
+          "example": "Three selections featuring pianist Kristian Chong and Megan’s solo flute work.",
+          "widget": "text"
+        },
+        {
+          "key": "audio_footnote",
+          "type": "string",
+          "label": "Line under the audio list",
+          "required": false,
+          "example": "More audio coming soon.",
+          "widget": "text"
+        },
+        {
+          "key": "audio",
+          "type": "list",
+          "label": "Audio tracks",
+          "required": false,
+          "help": "MP3 files that play on the page.",
+          "fields": [
+            {
+              "key": "title",
+              "type": "string",
+              "label": "Title",
+              "required": true,
+              "example": "Anne Boyd: Goldfish Through Summer Rain",
+              "widget": "text"
+            },
+            {
+              "key": "detail",
+              "type": "string",
+              "label": "Detail",
+              "required": false,
+              "example": "solo flute",
+              "widget": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "label": "MP3 file",
+              "required": true,
+              "help": "Upload an MP3. The three files named in the current content are not in the repository yet.",
+              "example": "assets/audio/boyd-goldfish.mp3",
+              "widget": "file"
+            }
+          ],
+          "itemLabel": "title",
+          "widget": "list"
+        },
+        {
+          "key": "orchestral_eyebrow",
+          "type": "string",
+          "label": "Catalogue small heading",
+          "required": true,
+          "example": "Discography",
+          "widget": "text"
+        },
+        {
+          "key": "orchestral_heading",
+          "type": "string",
+          "label": "Catalogue heading",
+          "required": true,
+          "example": "Hong Kong Philharmonic",
+          "widget": "text"
+        },
+        {
+          "key": "orchestral_intro",
+          "type": "string",
+          "label": "Catalogue intro",
+          "required": true,
+          "example": "Megan Sterling has served as Principal Flute of the Hong Kong Philharmonic since 2002. ...",
+          "widget": "text"
+        },
+        {
+          "key": "orchestral_credit",
+          "type": "string",
+          "label": "Line under every album",
+          "required": true,
+          "example": "Hong Kong Philharmonic",
+          "widget": "text"
+        },
+        {
+          "key": "orchestral",
+          "type": "list",
+          "label": "Hong Kong Philharmonic albums",
+          "required": true,
+          "help": "Each links to the album on Spotify.",
+          "fields": [
+            {
+              "key": "title",
+              "type": "string",
+              "label": "Album title",
+              "required": true,
+              "example": "Wagner: Das Rheingold, WWV 86A",
+              "widget": "text"
+            },
+            {
+              "key": "url",
+              "type": "link",
+              "label": "Spotify link",
+              "required": true,
+              "help": "A web address starting with https://, or a page of this site such as contact.html",
+              "example": "https://open.spotify.com/album/4bAwWtfPPeQ6R9sEi1I2gS",
+              "widget": "url"
+            },
+            {
+              "key": "cover",
+              "type": "image",
+              "label": "Cover image",
+              "required": true,
+              "help": "Currently hot-linked from Spotify. An uploaded image path also works.",
+              "example": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e020a3cf109074fbab2a0de2800",
+              "allowRemote": true,
+              "widget": "image"
+            }
+          ],
+          "itemLabel": "title",
+          "widget": "list"
+        },
+        {
+          "key": "discography_page",
+          "type": "object",
+          "label": "Discography page text",
+          "required": true,
+          "help": "The older stand-alone Discography page (not in the menu).",
+          "fields": [
+            {
+              "key": "eyebrow",
+              "type": "string",
+              "label": "Small heading",
+              "required": true,
+              "example": "Discography",
+              "widget": "text"
+            },
+            {
+              "key": "heading",
+              "type": "string",
+              "label": "Page heading",
+              "required": true,
+              "example": "Recordings",
+              "widget": "text"
+            },
+            {
+              "key": "intro",
+              "type": "string",
+              "label": "Intro",
+              "required": true,
+              "example": "A complete archive of recordings featuring Megan Sterling: ...",
+              "widget": "text"
+            },
+            {
+              "key": "solo_heading",
+              "type": "string",
+              "label": "Solo section heading",
+              "required": true,
+              "example": "Solo recordings",
+              "widget": "text"
+            },
+            {
+              "key": "solo_eyebrow",
+              "type": "string",
+              "label": "Solo album small heading",
+              "required": true,
+              "example": "Debut album · 2026",
+              "widget": "text"
+            },
+            {
+              "key": "orchestral_heading",
+              "type": "string",
+              "label": "Orchestra section heading",
+              "required": true,
+              "example": "Hong Kong Philharmonic Orchestra",
+              "widget": "text"
+            },
+            {
+              "key": "orchestral_intro",
+              "type": "string",
+              "label": "Orchestra section intro",
+              "required": true,
+              "example": "Megan Sterling has served as Principal Flute ...",
+              "widget": "text"
+            }
+          ],
+          "widget": "group"
+        }
+      ]
+    },
+    "videos": {
+      "title": "Videos",
+      "kind": "object",
+      "description": "YouTube videos on the Listen page carousel and the video detail pages (video?id=...). Order here is the carousel order.",
+      "fields": [
+        {
+          "key": "eyebrow",
+          "type": "string",
+          "label": "Carousel small heading",
+          "required": true,
+          "example": "Video",
+          "widget": "text"
+        },
+        {
+          "key": "heading",
+          "type": "string",
+          "label": "Carousel heading",
+          "required": true,
+          "example": "Recital, chamber & orchestra",
+          "widget": "text"
+        },
+        {
+          "key": "detail_more_eyebrow",
+          "type": "string",
+          "label": "Detail page: small heading above other videos",
+          "required": true,
+          "example": "More",
+          "widget": "text"
+        },
+        {
+          "key": "detail_more_heading",
+          "type": "string",
+          "label": "Detail page: heading above other videos",
+          "required": true,
+          "example": "Other recordings & performances",
+          "widget": "text"
+        },
+        {
+          "key": "videos",
+          "type": "list",
+          "label": "Videos",
+          "required": true,
+          "help": "Add a video by pasting its YouTube address; the 11-character id is taken from it.",
+          "fields": [
+            {
+              "key": "id",
+              "type": "string",
+              "label": "YouTube id",
+              "required": true,
+              "help": "The 11 characters after v= in a YouTube address. A pasted full address should be reduced to this id.",
+              "example": "8wKrzaEDbWc",
+              "pattern": "^[A-Za-z0-9_-]{11}$",
+              "widget": "text"
+            },
+            {
+              "key": "title",
+              "type": "string",
+              "label": "Full title (detail page)",
+              "required": true,
+              "example": "Shostakovich: Symphony No. 10",
+              "widget": "text"
+            },
+            {
+              "key": "subtitle",
+              "type": "string",
+              "label": "Subtitle (detail page)",
+              "required": false,
+              "example": "Hong Kong Philharmonic · Jaap van Zweden, 2019",
+              "widget": "text"
+            },
+            {
+              "key": "channel",
+              "type": "string",
+              "label": "YouTube channel name",
+              "required": false,
+              "example": "HKPhilharmonic",
+              "widget": "text"
+            },
+            {
+              "key": "duration",
+              "type": "string",
+              "label": "Length",
+              "required": false,
+              "help": "As shown on YouTube, for example 4:35 or 1:26:29.",
+              "example": "4:35",
+              "widget": "text"
+            },
+            {
+              "key": "description",
+              "type": "text",
+              "label": "Credits and programme",
+              "required": false,
+              "help": "Plain text. A blank line starts a new paragraph, a single line break stays a line break.",
+              "example": "Shostakovich: Symphony No. 10\\n\\nConductor: Jaap van Zweden",
+              "widget": "textarea"
+            },
+            {
+              "key": "card_title",
+              "type": "string",
+              "label": "Title on the Listen page card",
+              "required": true,
+              "help": "Often shorter than the full title.",
+              "example": "Shostakovich: Symphony No. 10",
+              "widget": "text"
+            },
+            {
+              "key": "card_subtitle",
+              "type": "string",
+              "label": "Subtitle on the Listen page card",
+              "required": false,
+              "example": "Hong Kong Philharmonic · Jaap van Zweden, 2019",
+              "widget": "text"
+            }
+          ],
+          "itemLabel": "title",
+          "widget": "list"
+        }
+      ]
+    }
+  }
+}

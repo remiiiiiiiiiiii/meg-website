@@ -1,0 +1,54 @@
+{
+  "eyebrow": "Schedule",
+  "heading": "Performances",
+  "intro": "Concerts, recitals and chamber appearances. For the full Hong Kong Philharmonic season visit [hkphil.org](https://www.hkphil.org).",
+  "empty_message": "No upcoming concerts at this time.",
+  "more_dates_message": "Further dates to be announced. [Subscribe](contact.html) for updates.",
+  "booking_label": "Booking enquiries",
+  "concerts": [
+    {
+      "date": "2026-06-12",
+      "time": "8:00 pm",
+      "title": "Hong Kong Philharmonic: Mahler, Symphony No. 4",
+      "venue": "Hong Kong Cultural Centre Concert Hall",
+      "details": "",
+      "url": "https://www.hkphil.org",
+      "cta": "Tickets"
+    },
+    {
+      "date": "2026-07-04",
+      "time": "7:30 pm",
+      "title": "Recital with Kristian Chong",
+      "venue": "HKUST Concert Hall",
+      "details": "Poulenc, Vine, Boyd, Reinecke",
+      "url": "contact.html",
+      "cta": "Enquire"
+    },
+    {
+      "date": "2026-09-22",
+      "time": "8:00 pm",
+      "title": "Bach Brandenburgs: chamber programme",
+      "venue": "Tsz Shan Monastery",
+      "details": "with members of the Hong Kong Philharmonic",
+      "url": "contact.html",
+      "cta": "Enquire"
+    }
+  ],
+  "archive_heading": "Past performances",
+  "archive": [
+    {
+      "date_text": "Jan 2018",
+      "title": "Recital with Kristian Chong",
+      "venue": "HKUST Concert Hall · Hong Kong",
+      "url": "listen.html",
+      "cta": "Listen"
+    },
+    {
+      "date_text": "2002 – present",
+      "title": "Hong Kong Philharmonic: full season repertoire",
+      "venue": "Principal Flute · over twenty seasons",
+      "url": "https://www.hkphil.org",
+      "cta": "HK Phil"
+    }
+  ]
+}
