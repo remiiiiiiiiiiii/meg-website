@@ -3,8 +3,11 @@
   "heading": "Performances",
   "intro": "Concerts, recitals and chamber appearances. For the full Hong Kong Philharmonic season visit [hkphil.org](https://www.hkphil.org).",
   "empty_message": "No upcoming concerts at this time.",
+  "empty_note": "To book a recital, a chamber programme or a masterclass, [write to Megan](contact.html).",
   "more_dates_message": "Further dates to be announced. [Subscribe](contact.html) for updates.",
   "booking_label": "Booking enquiries",
+  "image": "assets/img/gallery-16.jpg",
+  "image_alt": "Megan Sterling playing the flute by a window, black and white",
   "concerts": [
     {
       "date": "2026-06-12",
@@ -34,7 +37,7 @@
       "cta": "Enquire"
     }
   ],
-  "archive_heading": "Past performances",
+  "archive_heading": "Recent performances",
   "archive": [
     {
       "date_text": "Jan 2018",

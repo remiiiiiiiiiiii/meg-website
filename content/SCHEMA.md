@@ -84,10 +84,10 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 | `location` | string | yes | Based in | text | `Hong Kong` | Shown in the footer and on the contact page. |
 | `email` | email | yes | Contact email | email | `hello@sterlingflute.com` | Shown on the contact page as a mailto link. The old site marked this address as a placeholder to confirm. |
 | `hero` | object | yes | Home page hero photo | group |  | The large photo at the top of the home page and the text on top of it. |
-| `hero.image` | image | yes | Photo | image | `assets/img/hero.jpg` | Wide landscape photo, at least 2000 px wide. |
+| `hero.image` | image | yes | Photo | image | `assets/img/meg-hero.jpg` | Wide landscape photo, at least 2000 px wide. The name sits on the left third, so a photo with calm space on the left works best. |
 | `hero.alt` | string | yes | Photo description | text | `Megan Sterling performing on flute` | Read aloud by screen readers. Describe what is in the photo. |
 | `hero.title` | string | yes | Big text on the photo | text | `Megan Sterling` |  |
-| `hero.subtitle` | string | no | Small text on the photo | text | `Flute` |  |
+| `hero.subtitle` | string | no | Line under the name | text | `Principal Flute of the Hong Kong Philharmonic since 2002.` | One short sentence under the big name, twelve words or fewer. |
 | `nav[]` | list | yes | Menu | list |  | The links in the top menu and the footer, in this order. Drag to reorder. Row label: `label`. At least 1. |
 | `nav[].label` | string | yes | Menu word | text | `Biography` |  |
 | `nav[].page` | select (album, biography, schedule, listen, gallery, press, teaching, contact, discography) | yes | Goes to page | select | `biography` |  |
@@ -98,7 +98,7 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 | `related_links[].label` | string | yes | Name | text | `Hong Kong Philharmonic` |  |
 | `related_links[].url` | link | yes | Web address | url | `https://www.hkphil.org` | A web address starting with https://, or a page of this site such as contact.html |
 | `footer_blurb` | string | yes | Footer sentence | text | `Australian-born flautist based in Hong Kong. Recitalist, chamber mu...` |  |
-| `footer_bio_link` | string | no | Footer biography link text | text | `Full biography →` | Link to the biography page under the footer sentence. The biography page itself does not show it. |
+| `footer_bio_link` | string | no | Footer biography link text | text | `Read the full biography` | Link to the biography page under the footer sentence. The biography page itself does not show it. |
 | `copyright_text` | string | yes | Copyright text | text | `Megan Sterling. All rights reserved.` | The year is added automatically in front of it. |
 | `pages` | object | yes | Search and sharing text per page | group |  | One block per page. Keys are fixed: home, album, biography, schedule, listen, discography, video, gallery, press, teaching, contact. |
 | `pages.home` | object | yes | Home page | group |  |  |
@@ -163,14 +163,18 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 
 | Field | Type | Required | Label in the form | Widget | Example | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
+| `hero_enquire_label` | string | yes | Hero button: enquiries | text | `Booking enquiries` | The main button on the home page photo. It opens the contact page. |
+| `hero_listen_label` | string | yes | Hero link: album | text | `Hear Silver Skies` | The second link on the home page photo. It opens the Silver Skies page. |
 | `intro_lead` | string | yes | Opening sentence | text | `Australian flautist Megan Sterling has enjoyed a distinguished thre...` |  |
 | `intro_continued` | string | yes | Second sentence | text | `Appointed Principal Flute of the Hong Kong Philharmonic Orchestra i...` |  |
-| `intro_link_label` | string | yes | Biography link text | text | `Full biography →` |  |
+| `intro_link_label` | string | yes | Biography link text | text | `Read the full biography` |  |
+| `intro_image` | image | yes | Photo beside the introduction | image | `assets/img/gallery-12.jpg` | Landscape photo shown next to the short introduction on the home page. |
+| `intro_image_alt` | string | yes | Photo description | text | `Megan Sterling with her flute by the windows of a concert hall foyer` | Read aloud by screen readers. Describe what is in the photo. |
 | `album_label` | string | yes | Album card label | text | `Debut album` |  |
 | `album_listen_label` | string | yes | Album card button text | text | `Listen on all platforms` |  |
-| `album_link_label` | string | yes | Album card link text | text | `Full tracklist & credits →` |  |
+| `album_link_label` | string | yes | Album card link text | text | `Tracklist and credits` |  |
 | `schedule_label` | string | yes | Schedule heading | text | `Schedule` |  |
-| `schedule_link_label` | string | yes | Schedule link text | text | `Full schedule →` |  |
+| `schedule_link_label` | string | yes | Schedule link text | text | `See the schedule` |  |
 | `schedule_empty` | string | yes | Text when no concerts are coming up | text | `No upcoming concerts at this time.` |  |
 | `listen_label` | string | yes | Listen band label | text | `Listen & Watch` |  |
 | `listen_pitch` | string | yes | Listen band sentence | text | `Recital, chamber, and orchestral performances spanning two decades,...` |  |
@@ -181,6 +185,7 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 | `closing_quote.text` | string | yes | Quote | text | `What brilliance Sterling brings to her craft, ...` |  |
 | `closing_quote.author` | string | yes | Who said it | text | `Peter Burdon` |  |
 | `closing_quote.source` | string | yes | Where and when | text | `The Advertiser, Elder Hall, August 2013` |  |
+| `quote_link_label` | string | yes | Link under the quote | text | `Read the review` | Opens the press page. |
 
 ## concerts.json
 
@@ -188,12 +193,15 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 
 | Field | Type | Required | Label in the form | Widget | Example | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `eyebrow` | string | yes | Small heading | text | `Schedule` |  |
+| `eyebrow` | string | yes | Small heading | text | `Schedule` | Names this part of the page for screen readers and search. Not shown as visible text in the current design. |
 | `heading` | string | yes | Page heading | text | `Performances` |  |
 | `intro` | inline-markdown | yes | Intro sentence | text | `Concerts, recitals and chamber appearances. For the full Hong Kong ...` | One line. Links as [text](https://...) are allowed. |
 | `empty_message` | string | yes | Text when nothing is coming up | text | `No upcoming concerts at this time.` |  |
+| `empty_note` | inline-markdown | no | Line under "no upcoming concerts" | text | `To book a recital, a chamber programme or a masterclass, [write to ...` | Shown when no concert is coming up. Links as [text](contact.html) are allowed. |
 | `more_dates_message` | inline-markdown | yes | Text under the list when concerts exist | text | `Further dates to be announced. [Subscribe](contact.html) for updates.` |  |
 | `booking_label` | string | yes | Booking button text | text | `Booking enquiries` |  |
+| `image` | image | no | Photo on the schedule page | image | `assets/img/gallery-16.jpg` | Photo beside the schedule heading. Leave empty for no photo. |
+| `image_alt` | string | no | Photo description | text | `Megan Sterling playing the flute by a window, black and white` | Read aloud by screen readers. Describe what is in the photo. |
 | `concerts[]` | list | no | Concerts | list |  | Add, edit or delete concerts. Order does not matter, the site sorts by date. Row label: `title`. |
 | `concerts[].date` | date | yes | Date | date | `2026-07-04` | Stored as YYYY-MM-DD. |
 | `concerts[].time` | time /^\d{1,2}:\d{2} (am\|pm)$/ | yes | Start time | time | `7:30 pm` | Stored as h:mm am/pm, for example 7:30 pm. |
@@ -202,7 +210,7 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 | `concerts[].details` | string | no | Programme or extra detail | text | `Poulenc, Vine, Boyd, Reinecke` | Shown after the venue. Leave empty if none. |
 | `concerts[].url` | link | yes | Link | url | `contact.html` | Ticket page (https://...) or contact.html to make people enquire. A web address starting with https://, or a page of this site such as contact.html |
 | `concerts[].cta` | string | yes | Link text | text | `Enquire` | The word on the link, for example Tickets or Enquire. |
-| `archive_heading` | string | yes | Past section heading | text | `Past performances` |  |
+| `archive_heading` | string | yes | Past section heading | text | `Recent performances` | Heading over concerts that have happened. Past dates from the concert list move here on their own, followed by the archive entries. |
 | `archive[]` | list | no | Past performances (hand-written) | list |  | Shown in the folded "Past performances" section. The date is free text. Row label: `title`. |
 | `archive[].date_text` | string | yes | Date as text | text | `Jan 2018` | Free text, for example Jan 2018 or 2002 – present. |
 | `archive[].title` | string | yes | Title | text | `Recital with Kristian Chong` |  |
@@ -216,10 +224,10 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 
 | Field | Type | Required | Label in the form | Widget | Example | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `eyebrow` | string | yes | Small heading | text | `Gallery` |  |
+| `eyebrow` | string | yes | Small heading | text | `Gallery` | Names this part of the page for screen readers and search. Not shown as visible text in the current design. |
 | `heading` | string | yes | Page heading | text | `In performance` |  |
-| `intro` | string | no | Intro sentence | text | `A small selection of performance and portrait photography. High-res...` |  |
-| `footnote` | inline-markdown | no | Line under the photos | text | `Click any image to open full size. For more imagery, please [contac...` |  |
+| `intro` | string | no | Intro sentence | text | `A small selection of performance and portrait photography.` |  |
+| `footnote` | inline-markdown | no | Line under the photos | text | `For more images, [write to Megan](contact.html).` |  |
 | `images[]` | list | yes | Photos | list |  | Add, remove and reorder photos. Row label: `alt`. |
 | `images[].src` | image | yes | Photo | image | `assets/img/gallery-04.jpg` | The browser shrinks uploads to 2400 px wide before saving. |
 | `images[].alt` | string | yes | Photo description | text | `Megan Sterling, portrait with flute, pink dress` | Describe what is in the photo, for people who cannot see it. |
@@ -232,12 +240,12 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 
 | Field | Type | Required | Label in the form | Widget | Example | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `eyebrow` | string | yes | Small heading | text | `Biography` |  |
+| `eyebrow` | string | yes | Small heading | text | `Biography` | Names this part of the page for screen readers and search. Not shown as visible text in the current design. |
 | `heading` | string | yes | Page heading | text | `Megan Sterling` |  |
 | `subheading` | string | no | Line under the heading | text | `Flute` |  |
 | `portrait` | image | yes | Portrait photo | image | `assets/img/bio-portrait.jpg` |  |
 | `portrait_alt` | string | yes | Portrait description | text | `Megan Sterling, portrait` |  |
-| `portrait_credit` | string | no | Caption under the portrait | text | `Photo credit to be added.` | Currently a placeholder on the live site. |
+| `portrait_credit` | string | no | Caption under the portrait | text | `Photo: name of photographer` | Optional, for example the photographer's name. Leave empty to hide it. |
 | `body` | markdown | yes | Biography text | markdown | `Australian flautist Megan Sterling has enjoyed ...\n\nAppointed Pri...` | Paragraphs separated by a blank line. Markdown allowed: *italic*, **bold**, [link](url). |
 | `cta_label` | string | yes | Button text | text | `Booking enquiries` | Links to the contact page. |
 
@@ -247,9 +255,11 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 
 | Field | Type | Required | Label in the form | Widget | Example | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `eyebrow` | string | yes | Small heading | text | `Teaching` |  |
+| `eyebrow` | string | yes | Small heading | text | `Teaching` | Names this part of the page for screen readers and search. Not shown as visible text in the current design. |
 | `heading` | string | yes | Page heading | text | `Studying with Megan` |  |
 | `intro` | string | yes | Intro sentence | text | `Lessons, masterclasses and adjudication for serious flute students ...` |  |
+| `image` | image | no | Photo on the teaching page | image | `assets/img/gallery-14.jpg` | Photo beside the teaching heading. Leave empty for no photo. |
+| `image_alt` | string | no | Photo description | text | `Megan Sterling smiling, holding her flute, black and white` | Read aloud by screen readers. Describe what is in the photo. |
 | `lead` | text | yes | Opening paragraph (large) | textarea | `I am very happy to meet you. ...` | Plain text, shown in larger type. |
 | `about` | markdown | yes | Teaching background | markdown | `I have held teaching positions at ...` |  |
 | `offerings_heading` | string | yes | Offerings box heading | text | `Offerings` |  |
@@ -265,7 +275,7 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 
 | Field | Type | Required | Label in the form | Widget | Example | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `eyebrow` | string | yes | Small heading | text | `Press` |  |
+| `eyebrow` | string | yes | Small heading | text | `Press` | Names this part of the page for screen readers and search. Not shown as visible text in the current design. |
 | `heading` | string | yes | Page heading | text | `Reviews & press` |  |
 | `intro` | string | no | Intro sentence | text | `A selection of critical notices from concerts, recitals and recordi...` |  |
 | `reviews[]` | list | yes | Reviews | list |  | Newest first is up to you. Drag to reorder. Row label: `publication`. |
@@ -275,7 +285,7 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 | `reviews[].date_text` | string | no | Date as text | text | `August 2013` | Free text, for example August 2013. |
 | `reviews[].quote` | text | yes | Pull quote | textarea | `What brilliance Sterling brings to her craft, ...` | Without quotation marks, the site adds them. |
 | `reviews[].review` | markdown | no | Review text (optional) | markdown | `The musical pairing of ...` | The longer extract under the quote. Blank line between paragraphs. |
-| `footnote` | inline-markdown | no | Line under the reviews | text | `More reviews to be added. Contact [Megan](contact.html) for press e...` |  |
+| `footnote` | inline-markdown | no | Line under the reviews | text | `For press enquiries, [write to Megan](contact.html).` |  |
 
 ## contact.json
 
@@ -283,7 +293,7 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 
 | Field | Type | Required | Label in the form | Widget | Example | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `eyebrow` | string | yes | Small heading | text | `Contact` |  |
+| `eyebrow` | string | yes | Small heading | text | `Contact` | Names this part of the page for screen readers and search. Not shown as visible text in the current design. |
 | `heading` | string | yes | Page heading | text | `Get in touch` |  |
 | `intro` | string | yes | Intro sentence | text | `Performance enquiries, recital bookings, teaching requests and pres...` |  |
 | `direct_label` | string | yes | Label for the email | text | `Direct` |  |
@@ -294,9 +304,10 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 | `elsewhere[]` | list | no | Social links | list |  | Row label: `label`. |
 | `elsewhere[].label` | string | yes | Name | text | `YouTube` |  |
 | `elsewhere[].url` | link | yes | Web address | url | `https://www.youtube.com/` | A web address starting with https://, or a page of this site such as contact.html |
-| `note` | string | no | Note under the details (optional) | text | `Email address is a placeholder. Please confirm the preferred contac...` | Currently a developer note visible on the live page. Clear it to hide it. |
+| `note` | string | no | Note under the details (optional) | text | `Management enquiries for Asia are welcome by email.` | Optional line under the contact details. Leave empty to hide it. |
 | `subjects[]` | stringlist | yes | Subject choices in the form | tags | `["General enquiry","Performance / booking","Teaching","Press"]` | At least 1. |
-| `form_confirmation` | string | yes | Message after sending | text | `Thank you. Your message has been received. Megan will be in touch s...` |  |
+| `form_endpoint` | link | no | Form delivery address (optional) | url | `https://formspree.io/f/xxxxxxx` | Leave empty and the form opens the visitor's email app with the message addressed to you. Paste a form service address (for example from Formspree) to receive messages without the email app; the thank-you line below is shown only then. |
+| `form_confirmation` | string | yes | Message after sending | text | `Thank you. Your message has been received. Megan will be in touch s...` | Shown after a message is sent, only when a form delivery address is set. |
 
 ## album.json
 
@@ -304,7 +315,7 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 
 | Field | Type | Required | Label in the form | Widget | Example | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `eyebrow` | string | yes | Small heading | text | `Debut album` |  |
+| `eyebrow` | string | yes | Small heading | text | `Debut album` | Names this part of the page for screen readers and search. Not shown as visible text in the current design. |
 | `title` | string | yes | Album title | text | `Silver Skies` |  |
 | `artists` | string | yes | Artists line | text | `Megan Sterling, flute & Kristian Chong, piano` |  |
 | `label` | string | yes | Record label | text | `Azure Sky Records` |  |
@@ -327,10 +338,10 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 | `credits[]` | list | no | Credits | list |  | Row label: `role`. |
 | `credits[].role` | string | yes | Role | text | `Cover art` |  |
 | `credits[].name` | string | yes | Name | text | `Fan Yan` |  |
-| `about_eyebrow` | string | yes | About section small heading | text | `About the recording` |  |
+| `about_eyebrow` | string | yes | About section small heading | text | `About the recording` | Names this part of the page for screen readers and search. Not shown as visible text in the current design. |
 | `about_heading` | string | yes | About section heading | text | `Eight years in the making` |  |
 | `about_text` | markdown | yes | About section text | markdown | `Released through Azure Sky Records, *Silver Skies* brings together ...` | Blank line between paragraphs. *Italics* for titles. |
-| `about_link_label` | string | yes | About section link text | text | `Hear live recordings →` | Links to the Listen page. |
+| `about_link_label` | string | yes | About section link text | text | `Hear live recordings` | Links to the Listen page. |
 
 ## recordings.json
 
@@ -339,13 +350,13 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 | Field | Type | Required | Label in the form | Widget | Example | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | `listen` | object | yes | Listen page heading | group |  |  |
-| `listen.eyebrow` | string | yes | Small heading | text | `Listen` |  |
+| `listen.eyebrow` | string | yes | Small heading | text | `Listen` | Names this part of the page for screen readers and search. Not shown as visible text in the current design. |
 | `listen.heading` | string | yes | Page heading | text | `Recordings & performances` |  |
 | `listen.intro` | inline-markdown | yes | Intro | text | `A curated selection of ... For Megan’s debut album, see [*Silver Sk...` |  |
 | `streaming_links[]` | list | no | Streaming profile links | list |  | Shown under the Listen intro. Entries with the address # are placeholders that go nowhere yet. Row label: `label`. |
 | `streaming_links[].label` | string | yes | Name | text | `YouTube` |  |
 | `streaming_links[].url` | link | yes | Web address | url | `https://www.youtube.com/channel/UCod2UL-FTe4dFYDLx5lksRA` | A web address starting with https://, or a page of this site such as contact.html, or # for not yet available |
-| `audio_eyebrow` | string | yes | Audio small heading | text | `Audio` |  |
+| `audio_eyebrow` | string | yes | Audio small heading | text | `Audio` | Names this part of the page for screen readers and search. Not shown as visible text in the current design. |
 | `audio_heading` | string | yes | Audio heading | text | `Selected recordings` |  |
 | `audio_intro` | string | no | Audio intro | text | `Three selections featuring pianist Kristian Chong and Megan’s solo ...` |  |
 | `audio_footnote` | string | no | Line under the audio list | text | `More audio coming soon.` |  |
@@ -353,7 +364,7 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 | `audio[].title` | string | yes | Title | text | `Anne Boyd: Goldfish Through Summer Rain` |  |
 | `audio[].detail` | string | no | Detail | text | `solo flute` |  |
 | `audio[].file` | file | yes | MP3 file | file | `assets/audio/boyd-goldfish.mp3` | Upload an MP3. The three files named in the current content are not in the repository yet. |
-| `orchestral_eyebrow` | string | yes | Catalogue small heading | text | `Discography` |  |
+| `orchestral_eyebrow` | string | yes | Catalogue small heading | text | `Discography` | Names this part of the page for screen readers and search. Not shown as visible text in the current design. |
 | `orchestral_heading` | string | yes | Catalogue heading | text | `Hong Kong Philharmonic` |  |
 | `orchestral_intro` | string | yes | Catalogue intro | text | `Megan Sterling has served as Principal Flute of the Hong Kong Philh...` |  |
 | `orchestral_credit` | string | yes | Line under every album | text | `Hong Kong Philharmonic` |  |
@@ -361,12 +372,13 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 | `orchestral[].title` | string | yes | Album title | text | `Wagner: Das Rheingold, WWV 86A` |  |
 | `orchestral[].url` | link | yes | Spotify link | url | `https://open.spotify.com/album/4bAwWtfPPeQ6R9sEi1I2gS` | A web address starting with https://, or a page of this site such as contact.html |
 | `orchestral[].cover` | image, https:// allowed | yes | Cover image | image | `https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e020a3cf1090...` | Currently hot-linked from Spotify. An uploaded image path also works. |
+| `discography_link_label` | string | yes | Link to the discography page | text | `See the full discography` | Shown on the Listen page under the Hong Kong Philharmonic albums. |
 | `discography_page` | object | yes | Discography page text | group |  | The older stand-alone Discography page (not in the menu). |
-| `discography_page.eyebrow` | string | yes | Small heading | text | `Discography` |  |
+| `discography_page.eyebrow` | string | yes | Small heading | text | `Discography` | Names this part of the page for screen readers and search. Not shown as visible text in the current design. |
 | `discography_page.heading` | string | yes | Page heading | text | `Recordings` |  |
 | `discography_page.intro` | string | yes | Intro | text | `A complete archive of recordings featuring Megan Sterling: ...` |  |
 | `discography_page.solo_heading` | string | yes | Solo section heading | text | `Solo recordings` |  |
-| `discography_page.solo_eyebrow` | string | yes | Solo album small heading | text | `Debut album · 2026` |  |
+| `discography_page.solo_eyebrow` | string | yes | Solo album small heading | text | `Debut album · 2026` | Names this part of the page for screen readers and search. Not shown as visible text in the current design. |
 | `discography_page.orchestral_heading` | string | yes | Orchestra section heading | text | `Hong Kong Philharmonic Orchestra` |  |
 | `discography_page.orchestral_intro` | string | yes | Orchestra section intro | text | `Megan Sterling has served as Principal Flute ...` |  |
 
@@ -376,9 +388,9 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 
 | Field | Type | Required | Label in the form | Widget | Example | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `eyebrow` | string | yes | Carousel small heading | text | `Video` |  |
+| `eyebrow` | string | yes | Carousel small heading | text | `Video` | Names this part of the page for screen readers and search. Not shown as visible text in the current design. |
 | `heading` | string | yes | Carousel heading | text | `Recital, chamber & orchestra` |  |
-| `detail_more_eyebrow` | string | yes | Detail page: small heading above other videos | text | `More` |  |
+| `detail_more_eyebrow` | string | yes | Detail page: small heading above other videos | text | `More` | Names this part of the page for screen readers and search. Not shown as visible text in the current design. |
 | `detail_more_heading` | string | yes | Detail page: heading above other videos | text | `Other recordings & performances` |  |
 | `videos[]` | list | yes | Videos | list |  | Add a video by pasting its YouTube address; the 11-character id is taken from it. Row label: `title`. |
 | `videos[].id` | string /^[A-Za-z0-9_-]{11}$/ | yes | YouTube id | text | `8wKrzaEDbWc` | The 11 characters after v= in a YouTube address. A pasted full address should be reduced to this id. |

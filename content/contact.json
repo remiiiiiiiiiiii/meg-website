@@ -17,12 +17,13 @@
       "url": "https://www.facebook.com/"
     }
   ],
-  "note": "Email address is a placeholder. Please confirm the preferred contact address before launch.",
+  "note": "",
   "subjects": [
     "General enquiry",
     "Performance / booking",
     "Teaching",
     "Press"
   ],
+  "form_endpoint": "",
   "form_confirmation": "Thank you. Your message has been received. Megan will be in touch shortly."
 }

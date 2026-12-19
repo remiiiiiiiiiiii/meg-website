@@ -80,8 +80,8 @@
               "type": "image",
               "label": "Photo",
               "required": true,
-              "help": "Wide landscape photo, at least 2000 px wide.",
-              "example": "assets/img/hero.jpg",
+              "help": "Wide landscape photo, at least 2000 px wide. The name sits on the left third, so a photo with calm space on the left works best.",
+              "example": "assets/img/meg-hero.jpg",
               "widget": "image"
             },
             {
@@ -104,10 +104,11 @@
             {
               "key": "subtitle",
               "type": "string",
-              "label": "Small text on the photo",
+              "label": "Line under the name",
               "required": false,
-              "example": "Flute",
-              "widget": "text"
+              "example": "Principal Flute of the Hong Kong Philharmonic since 2002.",
+              "widget": "text",
+              "help": "One short sentence under the big name, twelve words or fewer."
             }
           ],
           "widget": "group"
@@ -221,7 +222,7 @@
           "label": "Footer biography link text",
           "required": false,
           "help": "Link to the biography page under the footer sentence. The biography page itself does not show it.",
-          "example": "Full biography →",
+          "example": "Read the full biography",
           "widget": "text"
         },
         {
@@ -746,6 +747,24 @@
       "description": "Text on the home page below the hero photo. The album card comes from album.json and the schedule from concerts.json.",
       "fields": [
         {
+          "key": "hero_enquire_label",
+          "type": "string",
+          "label": "Hero button: enquiries",
+          "required": true,
+          "help": "The main button on the home page photo. It opens the contact page.",
+          "example": "Booking enquiries",
+          "widget": "text"
+        },
+        {
+          "key": "hero_listen_label",
+          "type": "string",
+          "label": "Hero link: album",
+          "required": true,
+          "help": "The second link on the home page photo. It opens the Silver Skies page.",
+          "example": "Hear Silver Skies",
+          "widget": "text"
+        },
+        {
           "key": "intro_lead",
           "type": "string",
           "label": "Opening sentence",
@@ -766,7 +785,25 @@
           "type": "string",
           "label": "Biography link text",
           "required": true,
-          "example": "Full biography →",
+          "example": "Read the full biography",
+          "widget": "text"
+        },
+        {
+          "key": "intro_image",
+          "type": "image",
+          "label": "Photo beside the introduction",
+          "required": true,
+          "help": "Landscape photo shown next to the short introduction on the home page.",
+          "example": "assets/img/gallery-12.jpg",
+          "widget": "image"
+        },
+        {
+          "key": "intro_image_alt",
+          "type": "string",
+          "label": "Photo description",
+          "required": true,
+          "help": "Read aloud by screen readers. Describe what is in the photo.",
+          "example": "Megan Sterling with her flute by the windows of a concert hall foyer",
           "widget": "text"
         },
         {
@@ -790,7 +827,7 @@
           "type": "string",
           "label": "Album card link text",
           "required": true,
-          "example": "Full tracklist & credits →",
+          "example": "Tracklist and credits",
           "widget": "text"
         },
         {
@@ -806,7 +843,7 @@
           "type": "string",
           "label": "Schedule link text",
           "required": true,
-          "example": "Full schedule →",
+          "example": "See the schedule",
           "widget": "text"
         },
         {
@@ -892,6 +929,15 @@
             }
           ],
           "widget": "group"
+        },
+        {
+          "key": "quote_link_label",
+          "type": "string",
+          "label": "Link under the quote",
+          "required": true,
+          "help": "Opens the press page.",
+          "example": "Read the review",
+          "widget": "text"
         }
       ]
     },
@@ -906,7 +952,8 @@
           "label": "Small heading",
           "required": true,
           "example": "Schedule",
-          "widget": "text"
+          "widget": "text",
+          "help": "Names this part of the page for screen readers and search. Not shown as visible text in the current design."
         },
         {
           "key": "heading",
@@ -934,6 +981,15 @@
           "widget": "text"
         },
         {
+          "key": "empty_note",
+          "type": "inline-markdown",
+          "label": "Line under \"no upcoming concerts\"",
+          "required": false,
+          "help": "Shown when no concert is coming up. Links as [text](contact.html) are allowed.",
+          "example": "To book a recital, a chamber programme or a masterclass, [write to Megan](contact.html).",
+          "widget": "text"
+        },
+        {
           "key": "more_dates_message",
           "type": "inline-markdown",
           "label": "Text under the list when concerts exist",
@@ -947,6 +1003,24 @@
           "label": "Booking button text",
           "required": true,
           "example": "Booking enquiries",
+          "widget": "text"
+        },
+        {
+          "key": "image",
+          "type": "image",
+          "label": "Photo on the schedule page",
+          "required": false,
+          "help": "Photo beside the schedule heading. Leave empty for no photo.",
+          "example": "assets/img/gallery-16.jpg",
+          "widget": "image"
+        },
+        {
+          "key": "image_alt",
+          "type": "string",
+          "label": "Photo description",
+          "required": false,
+          "help": "Read aloud by screen readers. Describe what is in the photo.",
+          "example": "Megan Sterling playing the flute by a window, black and white",
           "widget": "text"
         },
         {
@@ -1027,8 +1101,9 @@
           "type": "string",
           "label": "Past section heading",
           "required": true,
-          "example": "Past performances",
-          "widget": "text"
+          "example": "Recent performances",
+          "widget": "text",
+          "help": "Heading over concerts that have happened. Past dates from the concert list move here on their own, followed by the archive entries."
         },
         {
           "key": "archive",
@@ -1096,7 +1171,8 @@
           "label": "Small heading",
           "required": true,
           "example": "Gallery",
-          "widget": "text"
+          "widget": "text",
+          "help": "Names this part of the page for screen readers and search. Not shown as visible text in the current design."
         },
         {
           "key": "heading",
@@ -1111,7 +1187,7 @@
           "type": "string",
           "label": "Intro sentence",
           "required": false,
-          "example": "A small selection of performance and portrait photography. High-resolution images and credits to be added.",
+          "example": "A small selection of performance and portrait photography.",
           "widget": "text"
         },
         {
@@ -1119,7 +1195,7 @@
           "type": "inline-markdown",
           "label": "Line under the photos",
           "required": false,
-          "example": "Click any image to open full size. For more imagery, please [contact directly →](contact.html)",
+          "example": "For more images, [write to Megan](contact.html).",
           "widget": "text"
         },
         {
@@ -1180,7 +1256,8 @@
           "label": "Small heading",
           "required": true,
           "example": "Biography",
-          "widget": "text"
+          "widget": "text",
+          "help": "Names this part of the page for screen readers and search. Not shown as visible text in the current design."
         },
         {
           "key": "heading",
@@ -1219,8 +1296,8 @@
           "type": "string",
           "label": "Caption under the portrait",
           "required": false,
-          "help": "Currently a placeholder on the live site.",
-          "example": "Photo credit to be added.",
+          "help": "Optional, for example the photographer's name. Leave empty to hide it.",
+          "example": "Photo: name of photographer",
           "widget": "text"
         },
         {
@@ -1254,7 +1331,8 @@
           "label": "Small heading",
           "required": true,
           "example": "Teaching",
-          "widget": "text"
+          "widget": "text",
+          "help": "Names this part of the page for screen readers and search. Not shown as visible text in the current design."
         },
         {
           "key": "heading",
@@ -1270,6 +1348,24 @@
           "label": "Intro sentence",
           "required": true,
           "example": "Lessons, masterclasses and adjudication for serious flute students at secondary, tertiary and professional levels.",
+          "widget": "text"
+        },
+        {
+          "key": "image",
+          "type": "image",
+          "label": "Photo on the teaching page",
+          "required": false,
+          "help": "Photo beside the teaching heading. Leave empty for no photo.",
+          "example": "assets/img/gallery-14.jpg",
+          "widget": "image"
+        },
+        {
+          "key": "image_alt",
+          "type": "string",
+          "label": "Photo description",
+          "required": false,
+          "help": "Read aloud by screen readers. Describe what is in the photo.",
+          "example": "Megan Sterling smiling, holding her flute, black and white",
           "widget": "text"
         },
         {
@@ -1353,7 +1449,8 @@
           "label": "Small heading",
           "required": true,
           "example": "Press",
-          "widget": "text"
+          "widget": "text",
+          "help": "Names this part of the page for screen readers and search. Not shown as visible text in the current design."
         },
         {
           "key": "heading",
@@ -1438,7 +1535,7 @@
           "type": "inline-markdown",
           "label": "Line under the reviews",
           "required": false,
-          "example": "More reviews to be added. Contact [Megan](contact.html) for press enquiries.",
+          "example": "For press enquiries, [write to Megan](contact.html).",
           "widget": "text"
         }
       ]
@@ -1454,7 +1551,8 @@
           "label": "Small heading",
           "required": true,
           "example": "Contact",
-          "widget": "text"
+          "widget": "text",
+          "help": "Names this part of the page for screen readers and search. Not shown as visible text in the current design."
         },
         {
           "key": "heading",
@@ -1544,8 +1642,8 @@
           "type": "string",
           "label": "Note under the details (optional)",
           "required": false,
-          "help": "Currently a developer note visible on the live page. Clear it to hide it.",
-          "example": "Email address is a placeholder. Please confirm the preferred contact address before launch.",
+          "help": "Optional line under the contact details. Leave empty to hide it.",
+          "example": "Management enquiries for Asia are welcome by email.",
           "widget": "text"
         },
         {
@@ -1563,12 +1661,22 @@
           "widget": "tags"
         },
         {
+          "key": "form_endpoint",
+          "type": "link",
+          "label": "Form delivery address (optional)",
+          "required": false,
+          "help": "Leave empty and the form opens the visitor's email app with the message addressed to you. Paste a form service address (for example from Formspree) to receive messages without the email app; the thank-you line below is shown only then.",
+          "example": "https://formspree.io/f/xxxxxxx",
+          "widget": "url"
+        },
+        {
           "key": "form_confirmation",
           "type": "string",
           "label": "Message after sending",
           "required": true,
           "example": "Thank you. Your message has been received. Megan will be in touch shortly.",
-          "widget": "text"
+          "widget": "text",
+          "help": "Shown after a message is sent, only when a form delivery address is set."
         }
       ]
     },
@@ -1583,7 +1691,8 @@
           "label": "Small heading",
           "required": true,
           "example": "Debut album",
-          "widget": "text"
+          "widget": "text",
+          "help": "Names this part of the page for screen readers and search. Not shown as visible text in the current design."
         },
         {
           "key": "title",
@@ -1779,7 +1888,8 @@
           "label": "About section small heading",
           "required": true,
           "example": "About the recording",
-          "widget": "text"
+          "widget": "text",
+          "help": "Names this part of the page for screen readers and search. Not shown as visible text in the current design."
         },
         {
           "key": "about_heading",
@@ -1804,7 +1914,7 @@
           "label": "About section link text",
           "required": true,
           "help": "Links to the Listen page.",
-          "example": "Hear live recordings →",
+          "example": "Hear live recordings",
           "widget": "text"
         }
       ]
@@ -1826,7 +1936,8 @@
               "label": "Small heading",
               "required": true,
               "example": "Listen",
-              "widget": "text"
+              "widget": "text",
+              "help": "Names this part of the page for screen readers and search. Not shown as visible text in the current design."
             },
             {
               "key": "heading",
@@ -1881,7 +1992,8 @@
           "label": "Audio small heading",
           "required": true,
           "example": "Audio",
-          "widget": "text"
+          "widget": "text",
+          "help": "Names this part of the page for screen readers and search. Not shown as visible text in the current design."
         },
         {
           "key": "audio_heading",
@@ -1949,7 +2061,8 @@
           "label": "Catalogue small heading",
           "required": true,
           "example": "Discography",
-          "widget": "text"
+          "widget": "text",
+          "help": "Names this part of the page for screen readers and search. Not shown as visible text in the current design."
         },
         {
           "key": "orchestral_heading",
@@ -2014,6 +2127,15 @@
           "widget": "list"
         },
         {
+          "key": "discography_link_label",
+          "type": "string",
+          "label": "Link to the discography page",
+          "required": true,
+          "help": "Shown on the Listen page under the Hong Kong Philharmonic albums.",
+          "example": "See the full discography",
+          "widget": "text"
+        },
+        {
           "key": "discography_page",
           "type": "object",
           "label": "Discography page text",
@@ -2026,7 +2148,8 @@
               "label": "Small heading",
               "required": true,
               "example": "Discography",
-              "widget": "text"
+              "widget": "text",
+              "help": "Names this part of the page for screen readers and search. Not shown as visible text in the current design."
             },
             {
               "key": "heading",
@@ -2058,7 +2181,8 @@
               "label": "Solo album small heading",
               "required": true,
               "example": "Debut album · 2026",
-              "widget": "text"
+              "widget": "text",
+              "help": "Names this part of the page for screen readers and search. Not shown as visible text in the current design."
             },
             {
               "key": "orchestral_heading",
@@ -2092,7 +2216,8 @@
           "label": "Carousel small heading",
           "required": true,
           "example": "Video",
-          "widget": "text"
+          "widget": "text",
+          "help": "Names this part of the page for screen readers and search. Not shown as visible text in the current design."
         },
         {
           "key": "heading",
@@ -2108,7 +2233,8 @@
           "label": "Detail page: small heading above other videos",
           "required": true,
           "example": "More",
-          "widget": "text"
+          "widget": "text",
+          "help": "Names this part of the page for screen readers and search. Not shown as visible text in the current design."
         },
         {
           "key": "detail_more_heading",
