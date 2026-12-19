@@ -2,8 +2,8 @@
 import { esc, label, dotParts, dims } from './helpers.mjs';
 import { icon } from './icons.mjs';
 
-const CSS_V = 50;
-const JS_V = 20;
+const CSS_V = 51;
+const JS_V = 21;
 // Sentient (Fontshare, Indian Type Foundry) for heads, Hanken Grotesk (Google Fonts) for reading.
 const FONTS = [
   'https://api.fontshare.com/v2/css?f[]=sentient@300,400&display=swap',

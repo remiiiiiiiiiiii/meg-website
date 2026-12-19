@@ -7,7 +7,7 @@
 /* Hallmark · waive 83 · /listen, /video · the pictures are album sleeves and film stills: the catalogue is the content */
 /* Hallmark · waive 77 · /schedule archive, /teaching letter · a heading column sits beside the rows, and the letter is set as a statement in type */
 /* Hallmark · dropped select[name=subject], #subject · the subject is now a set of radio buttons with the same name, so every message still carries it */
-/* Hallmark · dropped [data-audio], [data-audio-play], audio · none of the three MP3 files exist yet; a play button would play nothing. The markup and script return when a file is added */
+/* Hallmark · dropped [data-audio], [data-audio-play], audio · none of the three MP3 files exist yet; a play button would play nothing. assets/js/audio.js and the markup return when a file is added */
 /* Hallmark · dropped "Photo credit to be added." · placeholder, cleared by the brief */
 /* Hallmark · dropped "High-resolution images and credits to be added." · placeholder, cleared by the brief */
 /* Hallmark · dropped "More reviews to be added." · placeholder, cleared by the brief */
@@ -252,7 +252,7 @@ html:not(.js) .icon-btn--on-film { display: none; }
 .record__meta .lead { margin-top: var(--space-md); }
 .record__label { margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
 .tracks { margin: var(--space-xl) 0 0; padding: 0; list-style: none; }
-.tracks li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); column-gap: var(--space-md); row-gap: var(--space-3xs); align-items: baseline; padding: var(--space-sm) 0; }
+.tracks li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); column-gap: var(--space-md); row-gap: var(--space-3xs); align-items: baseline; padding: var(--space-xs) 0; }
 .tracks__n { grid-row: span 2; font: var(--serif-small) var(--text-lg)/1 var(--font-display); color: var(--color-muted); font-variant-numeric: tabular-nums; }
 .tracks__title { font: var(--serif-small) var(--text-lg)/1.3 var(--font-display); color: var(--color-ink); }
 .tracks__composer { grid-column: 2; font-size: var(--text-sm); color: var(--color-muted); }

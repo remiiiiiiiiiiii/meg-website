@@ -325,7 +325,7 @@ export function listen(ctx) {
     <div class="container"><p class="sleeves__more"><a class="link" href="discography.html">${esc(r.discography_link_label)}</a></p></div>
   </section>
 `;
-  return layout(ctx, 'listen', { main });
+  return layout(ctx, 'listen', { main, scripts: playable.length ? ['assets/js/audio.js?v=20'] : [] });
 }
 
 // ---------------------------------------------------------------- discography
