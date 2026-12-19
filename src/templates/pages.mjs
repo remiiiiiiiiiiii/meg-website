@@ -325,7 +325,7 @@ export function listen(ctx) {
     <div class="container"><p class="sleeves__more"><a class="link" href="discography.html">${esc(r.discography_link_label)}</a></p></div>
   </section>
 `;
-  return layout(ctx, 'listen', { main, scripts: playable.length ? ['assets/js/audio.js?v=20'] : [] });
+  return layout(ctx, 'listen', { main, scripts: playable.length ? ['assets/js/audio.js?v=21'] : [] });
 }
 
 // ---------------------------------------------------------------- discography
@@ -530,12 +530,11 @@ export function video(ctx) {
       <p class="watch__back"><a class="link" href="listen.html">All recordings</a></p>
       <div class="watch__grid">
         <div class="watch__screen">
-          <iframe id="vd-iframe"
-                  src="https://www.youtube-nocookie.com/embed/${esc(first.id)}?rel=0"
-                  title="${esc(first.title)}"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  referrerpolicy="strict-origin-when-cross-origin"
-                  allowfullscreen></iframe>
+          <a class="watch__poster" id="vd-play" data-watch-play href="https://www.youtube.com/watch?v=${esc(first.id)}" target="_blank" rel="noopener">
+            <img id="vd-thumb" src="https://img.youtube.com/vi/${esc(first.id)}/hqdefault.jpg" width="480" height="360" alt="" decoding="async">
+            <span class="watch__play">${icon.play(28)}</span>
+            <span class="visually-hidden" id="vd-play-label">Play ${esc(first.title)}</span>
+          </a>
         </div>
         <div class="watch__info">
           <h1 class="watch__title" id="vd-title">${esc(first.title)}</h1>
@@ -562,5 +561,5 @@ export function video(ctx) {
 
 <script>window.MEG_VIDEOS = ${data};</script>
 `;
-  return layout(ctx, 'video', { main, scripts: ['assets/js/video.js?v=20'] });
+  return layout(ctx, 'video', { main, scripts: ['assets/js/video.js?v=21'] });
 }
