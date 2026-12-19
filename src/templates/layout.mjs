@@ -39,6 +39,7 @@ ${og}<script>document.documentElement.classList.add('js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 ${FONTS.map((f) => `<link href="${f}" rel="stylesheet">`).join('\n')}
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="stylesheet" href="assets/css/styles.css?v=${CSS_V}">
 </head>
 <body class="page-${esc(key)}${bodyClass ? ' ' + bodyClass : ''}">
