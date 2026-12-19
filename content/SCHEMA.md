@@ -159,7 +159,7 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 
 ## home.json
 
-**Home page.** Text on the home page below the hero photo. The album card comes from album.json and the schedule from concerts.json.
+**Home page.** Text on the home page below the hero photo. The album card comes from the Album section and the schedule from the Concerts section.
 
 | Field | Type | Required | Label in the form | Widget | Example | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -289,7 +289,7 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 
 ## contact.json
 
-**Contact page.** Text on the contact page. The email address and location come from site.json.
+**Contact page.** Text on the contact page. The email address and location come from the Site settings section.
 
 | Field | Type | Required | Label in the form | Widget | Example | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -345,7 +345,7 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 
 ## recordings.json
 
-**Recordings (Listen and Discography pages).** Audio, streaming links and the Hong Kong Philharmonic catalogue for the Listen page, and the heading text of the Discography page. The solo album block on the discography page comes from album.json; videos from videos.json.
+**Recordings (Listen and Discography pages).** Audio, streaming links and the Hong Kong Philharmonic catalogue for the Listen page, and the heading text of the Discography page. The solo album block on the discography page comes from the Album section; videos from the Videos section.
 
 | Field | Type | Required | Label in the form | Widget | Example | Notes |
 | --- | --- | --- | --- | --- | --- | --- |

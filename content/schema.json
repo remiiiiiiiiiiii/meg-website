@@ -744,7 +744,7 @@
     "home": {
       "title": "Home page",
       "kind": "object",
-      "description": "Text on the home page below the hero photo. The album card comes from album.json and the schedule from concerts.json.",
+      "description": "Text on the home page below the hero photo. The album card comes from the Album section and the schedule from the Concerts section.",
       "fields": [
         {
           "key": "hero_enquire_label",
@@ -1543,7 +1543,7 @@
     "contact": {
       "title": "Contact page",
       "kind": "object",
-      "description": "Text on the contact page. The email address and location come from site.json.",
+      "description": "Text on the contact page. The email address and location come from the Site settings section.",
       "fields": [
         {
           "key": "eyebrow",
@@ -1922,7 +1922,7 @@
     "recordings": {
       "title": "Recordings (Listen and Discography pages)",
       "kind": "object",
-      "description": "Audio, streaming links and the Hong Kong Philharmonic catalogue for the Listen page, and the heading text of the Discography page. The solo album block on the discography page comes from album.json; videos from videos.json.",
+      "description": "Audio, streaming links and the Hong Kong Philharmonic catalogue for the Listen page, and the heading text of the Discography page. The solo album block on the discography page comes from the Album section; videos from the Videos section.",
       "fields": [
         {
           "key": "listen",
