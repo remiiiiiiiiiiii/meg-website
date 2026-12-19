@@ -1,70 +1,91 @@
 // Fragments used on more than one page.
-import { esc, mdi, parts, ext } from './helpers.mjs';
+import { esc, mdi, parts, label, lines, out, dims } from './helpers.mjs';
+import { icon } from './icons.mjs';
 
-const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+const MONTHS_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
-export const venueLine = (c) => [c.venue, c.details].filter(Boolean).join(' · ');
+/** Concerts on or after today, soonest first. */
 export const upcoming = (concerts, today) =>
   concerts.filter((c) => c.date >= today).sort((a, b) => a.date.localeCompare(b.date));
 
-/** Home page concert rows. A small script in main.js hides any row whose date has passed. */
-export function homeConcerts(concerts, today, emptyText) {
-  const list = upcoming(concerts, today);
-  const rows = list.map((c) => {
-    const { day, month, year } = parts(c.date);
-    return `<li class="concert is-revealed" data-concert-date="${esc(c.date)}">
-        <div class="concert__date">${day} ${month}<small>${year} · ${esc(c.time)}</small></div>
-        <div class="concert__body"><h3>${esc(c.title)}</h3><p>${esc(venueLine(c))}</p></div>
-        <a class="concert__cta" href="${esc(c.url)}"${ext(c.url)}>${esc(c.cta)} →</a>
-      </li>`;
-  });
-  rows.push(`<li class="concert is-revealed" data-concert-empty${list.length ? ' style="display:none"' : ''}><p style="color:var(--muted);font-style:italic;">${esc(emptyText)}</p></li>`);
-  return rows.join('\n      ');
-}
-
-/** Schedule page concert rows (upcoming), plus the closing note. */
-export function schedConcerts(concerts, today, c) {
-  const list = upcoming(concerts, today);
-  const rows = list.map((x) => {
-    const { day, month, year } = parts(x.date);
-    return `<li class="sched-item is-revealed" data-concert-date="${esc(x.date)}">
-        <span class="sched-date">${day} ${month} ${year}</span>
-        <div class="sched-body">
-          <p class="sched-title">${esc(x.title)}</p>
-          <p class="sched-meta">${esc(venueLine(x))} · ${esc(x.time)}</p>
-          <a class="sched-link" href="${esc(x.url)}"${ext(x.url)}>${esc(x.cta)}</a>
-        </div>
-      </li>`;
-  });
-  rows.push(`<li class="sched-item sched-empty is-revealed" data-concert-more${list.length ? '' : ' style="display:none"'}>${mdi(c.more_dates_message)}</li>`);
-  rows.push(`<li class="sched-item sched-empty is-revealed" data-concert-empty${list.length ? ' style="display:none"' : ''}>${esc(c.empty_message)}</li>`);
-  return rows.join('\n        ');
-}
-
-export function discCard(a, credit, alt) {
-  return `<a class="disc-card reveal" href="${esc(a.url)}" target="_blank" rel="noopener">
-          <div class="disc-card__cover">
-            <img src="${esc(a.cover)}" alt="${esc(alt ?? a.title)}" loading="lazy">
-            <div class="disc-card__overlay">${PLAY}</div>
+/**
+ * Every concert as a row, in two lists the page script keeps honest:
+ * the upcoming list shows rows dated today or later, the past list the rest.
+ * The build sets the right state for its own date, so the page is correct with scripting off.
+ */
+export function concertRow(c, today, mode) {
+  const { day, month, year } = parts(c.date);
+  const isUpcoming = c.date >= today;
+  const hidden = mode === 'upcoming' ? !isUpcoming : isUpcoming;
+  const cta = mode === 'upcoming' && c.url
+    ? `<a class="link" href="${esc(c.url)}"${out(c.url)}>${esc(label(c.cta))}</a>`
+    : '';
+  return `<li class="gig gig--${mode}" data-concert-date="${esc(c.date)}" data-concert-mode="${mode}"${hidden ? ' hidden' : ''}>
+          <time class="gig__date" datetime="${esc(c.date)}"><span class="gig__day">${Number(day)}</span><span class="gig__month">${month} ${year}</span></time>
+          <div class="gig__what">
+            <h3 class="gig__title">${esc(c.title)}</h3>
+            <p class="gig__venue">${esc(c.venue)}${c.details ? `<br><span class="gig__details">${esc(c.details)}</span>` : ''}</p>
           </div>
-          <h3 class="disc-card__title">${esc(a.title)}</h3>
-          <span class="disc-card__sub">${esc(credit)}</span>
-        </a>`;
+          <p class="gig__time">${mode === 'upcoming' ? esc(c.time) : ''}</p>
+          <div class="gig__act">${cta}</div>
+        </li>`;
+}
+
+/** Archive entries (free-text dates) as rows of the past list. */
+export function archiveRow(x) {
+  return `<li class="gig gig--past gig--archive">
+          <p class="gig__date"><span class="gig__month">${esc(x.date_text)}</span></p>
+          <div class="gig__what">
+            <h3 class="gig__title">${esc(x.title)}</h3>
+            <p class="gig__venue">${lines(x.venue)}</p>
+          </div>
+          <p class="gig__time"></p>
+          <div class="gig__act">${x.url ? `<a class="link" href="${esc(x.url)}"${out(x.url)}>${esc(label(x.cta))}</a>` : ''}</div>
+        </li>`;
+}
+
+/** The album cover as a matted print on cotton stock, the edition pencilled beneath. */
+export function coverPrint(a, { eager = false, caption = '' } = {}) {
+  return `<figure class="print">
+          <div class="print__mat stock">
+            <img src="${esc(a.cover)}"${dims(a.cover, { w: 900, h: 900 })} alt="${esc(a.cover_alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+            <p class="print__edition"><span class="print__run">${esc(a.catalogue_number)}</span><span>${esc(a.label)}</span></p>
+          </div>
+          ${caption ? `<figcaption class="caption">${caption}</figcaption>` : ''}
+        </figure>`;
+}
+
+/** A photograph in the theme's frame. */
+export function photo(src, alt, { cls = '', eager = false, pos = '' } = {}) {
+  return `<figure class="photo ${cls}" data-slot>
+          <img src="${esc(src)}"${dims(src)} alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"${pos ? ` style="object-position:${pos}"` : ''}>
+        </figure>`;
 }
 
 export function videoCard(v) {
-  return `<a class="vc-item" href="video?id=${esc(v.id)}">
-        <div class="vc-thumb"><img src="https://img.youtube.com/vi/${esc(v.id)}/hqdefault.jpg" alt="" loading="lazy"><span class="vc-play" aria-hidden="true">${PLAY}</span></div>
-        <p class="vc-title"><em>${esc(v.card_title)}</em></p>
-        <p class="vc-sub">${esc(v.card_subtitle)}</p>
-      </a>`;
+  return `<li class="clip">
+          <a class="clip__link" href="video?id=${esc(v.id)}">
+            <span class="clip__thumb"><img src="https://img.youtube.com/vi/${esc(v.id)}/hqdefault.jpg" width="480" height="360" alt="" loading="lazy" decoding="async"><span class="clip__play">${icon.play(20)}</span></span>
+            <span class="clip__title">${esc(v.card_title)}</span>
+            <span class="clip__sub">${lines(v.card_subtitle)}</span>
+          </a>
+        </li>`;
 }
 
-export const carouselControls = `<div class="vc-controls" aria-label="Video carousel controls">
-          <button class="vc-btn" data-vc-prev aria-label="Previous">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
-          </button>
-          <button class="vc-btn" data-vc-next aria-label="Next">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
-          </button>
+/** Previous and next buttons for a rail; the rail scrolls by touch and keys without them. */
+export const railControls = (id, name) => `<div class="rail-ctl" data-rail-ctl="${id}">
+          <button class="icon-btn" type="button" data-rail-prev aria-label="Previous ${esc(name)}">${icon.chevronLeft(20)}</button>
+          <button class="icon-btn" type="button" data-rail-next aria-label="Next ${esc(name)}">${icon.chevronRight(20)}</button>
         </div>`;
+
+export function albumCover(x, credit) {
+  return `<li class="sleeve">
+          <a class="sleeve__link" href="${esc(x.url)}" target="_blank" rel="noopener">
+            <img src="${esc(x.cover)}" width="300" height="300" alt="" loading="lazy" decoding="async">
+            <span class="sleeve__title">${esc(x.title)}</span>
+            <span class="sleeve__sub">${esc(credit)}</span>
+          </a>
+        </li>`;
+}
+
+export { MONTHS_LONG, mdi };

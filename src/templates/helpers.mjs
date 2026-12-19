@@ -24,3 +24,48 @@ export function longDate(iso) {
 /** Add ' rel="noopener"' (and target for new tab when asked) to external links. */
 export const ext = (url) => (/^https?:/.test(url) ? ' rel="noopener"' : '');
 export const isHttp = (url) => /^https?:/.test(url);
+
+/** A label from content without a trailing arrow (the design never glues arrows to link text). */
+export const label = (s) => String(s ?? '').replace(/\s*[→←›»]\s*$/u, '').trim();
+/** Split a content string joined with middle dots into its parts. */
+export const dotParts = (s) => String(s ?? '').split(/\s+·\s+/).map((x) => x.trim()).filter(Boolean);
+/** Escaped parts of a dot-joined string, one per line. */
+export const lines = (s) => dotParts(s).map(esc).join('<br>');
+/** ' target="_blank" rel="noopener"' for an outside address, '' for a page of this site. */
+export const out = (url) => (/^https?:/.test(url) ? ' target="_blank" rel="noopener"' : '');
+/** A real link: not empty and not a bare '#'. */
+export const realUrl = (url) => Boolean(url) && url.trim() !== '#';
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+/** True when a site-relative asset (assets/...) exists in the repo, so the build can skip a missing file. */
+export const assetExists = (rel) => Boolean(rel) && !/^https?:/.test(rel) && fs.existsSync(path.join(ROOT, rel));
+/** Pixel size of a local JPEG/PNG/WebP, read from its header, for width and height attributes. Null when unknown. */
+export function imageSize(rel) {
+  if (!assetExists(rel)) return null;
+  const b = fs.readFileSync(path.join(ROOT, rel));
+  if (b[0] === 0x89 && b[1] === 0x50) return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+  if (b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP') {
+    const kind = b.toString('ascii', 12, 16);
+    if (kind === 'VP8X') return { w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+    if (kind === 'VP8 ') return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+    if (kind === 'VP8L') { const n = b.readUInt32LE(21); return { w: 1 + (n & 0x3fff), h: 1 + ((n >> 14) & 0x3fff) }; }
+  }
+  if (b[0] === 0xff && b[1] === 0xd8) {
+    let i = 2;
+    while (i < b.length) {
+      if (b[i] !== 0xff) { i++; continue; }
+      const m = b[i + 1];
+      if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return { h: b.readUInt16BE(i + 5), w: b.readUInt16BE(i + 7) };
+      i += 2 + b.readUInt16BE(i + 2);
+    }
+  }
+  return null;
+}
+/** width/height attributes for an image, or the given fallback size. */
+export function dims(rel, fallback = { w: 1200, h: 800 }) {
+  const s = imageSize(rel) || fallback;
+  return ` width="${s.w}" height="${s.h}"`;
+}

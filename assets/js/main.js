@@ -1,410 +1,202 @@
-/* =========================================================
-   Megan Sterling — interactions
-   - Mobile nav toggle
-   - Audio player (single-track exclusive playback + active row)
-   - Gallery lightbox
-   - Newsletter / contact form (front-end stub)
-   - Scroll reveal (IntersectionObserver)
-   - Hero entrance
-   ========================================================= */
+/* Megan Sterling: page behaviour.
+   Every block checks for its own markup, so one file serves every page.
+   With scripting off the pages still read in full: nothing here reveals content. */
 (function () {
   "use strict";
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // ---- Hero — Darkroom entrance sequence ----------------------------
-  //
-  //  t = 0ms       page paints; image is blurred + heavy grain (darkroom state)
-  //  t = 200ms     trigger: blur begins clearing (1.8s ease-out), grain begins settling
-  //  t = 1600ms    trigger: artist name slides up + fades in
-  //
-  const hero = document.querySelector(".hero");
-  if (hero) {
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (prefersReduced) {
-      hero.classList.add("hero--darkroom-start", "hero--loaded");
-    } else {
-      // Fire on the very next frame — no artificial delay
-      requestAnimationFrame(() => {
-        hero.classList.add("hero--darkroom-start", "hero--loaded");
+  // ---- The one reveal: tiles and photographs settle in once, 30 ms apart.
+  const revealEls = document.querySelectorAll("[data-reveal]");
+  if (revealEls.length && !reduced && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
       });
-    }
-  }
-
-  // ---- Scroll reveal -----------------------------------------------
-  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  if (!prefersReduced) {
-    const revealEls = document.querySelectorAll(".reveal");
-
-    if (revealEls.length) {
-      const revealObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("is-revealed");
-              revealObserver.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
-      );
-      revealEls.forEach((el) => revealObserver.observe(el));
-    }
+    }, { rootMargin: "0px 0px -8% 0px" });
+    revealEls.forEach((el) => io.observe(el));
   } else {
-    // Instantly reveal all for users who prefer no motion
-    document.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-revealed"));
+    revealEls.forEach((el) => el.classList.add("is-in"));
   }
 
-  // ---- Mobile nav ---------------------------------------------------
+  // ---- Nav: menu on phones; the bar turns to card stock once the hero has passed.
   const nav = document.querySelector("[data-nav]");
   const toggle = document.querySelector("[data-nav-toggle]");
   if (nav && toggle) {
-    toggle.addEventListener("click", () => {
-      const open = nav.classList.toggle("is-open");
+    const setOpen = (open) => {
+      nav.classList.toggle("is-open", open);
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    };
+    toggle.addEventListener("click", () => setOpen(!nav.classList.contains("is-open")));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && nav.classList.contains("is-open")) { setOpen(false); toggle.focus(); }
     });
-    nav.querySelectorAll("a").forEach((a) =>
-      a.addEventListener("click", () => {
-        nav.classList.remove("is-open");
-        toggle.setAttribute("aria-expanded", "false");
-      })
-    );
+    nav.querySelectorAll(".nav__menu a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+  }
+  const hero = document.querySelector(".hero");
+  if (nav && hero && "IntersectionObserver" in window) {
+    new IntersectionObserver(([e]) => nav.classList.toggle("is-over-hero", e.isIntersecting), { rootMargin: "-72px 0px 0px 0px" }).observe(hero);
   }
 
-  // ---- Audio player -------------------------------------------------
-  const players = document.querySelectorAll("[data-audio]");
-  let currentAudio = null;
-  let currentRow = null;
-
-  const playIcon  = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;
-  const pauseIcon = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>`;
-
-  players.forEach((row) => {
-    const btn   = row.querySelector("[data-audio-play]");
-    const audio = row.querySelector("audio");
-    if (!btn || !audio) return;
-
-    btn.innerHTML = playIcon;
-
-    btn.addEventListener("click", () => {
-      // Pause previous track
-      if (currentAudio && currentAudio !== audio) {
-        currentAudio.pause();
-      }
-      audio.paused ? audio.play().catch(() => {}) : audio.pause();
-    });
-
-    audio.addEventListener("play", () => {
-      // Clear previous active row
-      if (currentRow && currentRow !== row) {
-        currentRow.classList.remove("is-active");
-        const prevBtn = currentRow.querySelector("[data-audio-play]");
-        if (prevBtn) { prevBtn.innerHTML = playIcon; prevBtn.classList.remove("is-playing"); }
-      }
-      currentAudio = audio;
-      currentRow   = row;
-      btn.innerHTML = pauseIcon;
-      btn.classList.add("is-playing");
-      row.classList.add("is-active");
-    });
-
-    audio.addEventListener("pause", () => {
-      btn.innerHTML = playIcon;
-      btn.classList.remove("is-playing");
-      row.classList.remove("is-active");
-    });
-
-    audio.addEventListener("ended", () => {
-      btn.innerHTML = playIcon;
-      btn.classList.remove("is-playing");
-      row.classList.remove("is-active");
-    });
+  // ---- A film that loops: plays only on screen, pauses on hover and focus, has a pause button.
+  document.querySelectorAll("[data-loop]").forEach((el) => {
+    const v = el.querySelector("video");
+    const btn = el.querySelector("[data-loop-toggle]");
+    if (!v) return;
+    const s = { seen: false, hover: false, focus: false, held: reduced };
+    const sync = () => {
+      const run = s.seen && !s.hover && !s.focus && !s.held;
+      if (run) { if (v.preload === "none") v.preload = "auto"; v.play().catch(() => {}); } else v.pause();
+      el.classList.toggle("is-running", run);
+      if (btn) btn.setAttribute("aria-label", s.held ? "Play the film" : "Pause the film");
+      el.classList.toggle("is-held", s.held);
+    };
+    if (btn) btn.addEventListener("click", () => { s.held = !s.held; sync(); });
+    el.addEventListener("pointerenter", () => { s.hover = true; sync(); });
+    el.addEventListener("pointerleave", () => { s.hover = false; sync(); });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([e]) => { s.seen = e.isIntersecting; sync(); }, { threshold: 0.25 }).observe(el);
+    }
+    sync();
   });
 
-  // ---- Lightbox ------------------------------------------------------
-  const lightbox = document.querySelector("[data-lightbox]");
-  if (lightbox) {
-    const img   = lightbox.querySelector("img");
-    const close = lightbox.querySelector("[data-lightbox-close]");
+  // ---- Audio rows (only rows whose file exists carry a play button).
+  let current = null;
+  document.querySelectorAll("[data-audio]").forEach((row) => {
+    const btn = row.querySelector("[data-audio-play]");
+    const audio = row.querySelector("audio");
+    if (!btn || !audio) return;
+    const name = btn.getAttribute("aria-label").replace(/^Play /, "");
+    btn.addEventListener("click", () => {
+      if (current && current !== audio) current.pause();
+      audio.paused ? audio.play().catch(() => {}) : audio.pause();
+    });
+    audio.addEventListener("play", () => { current = audio; row.classList.add("is-playing"); btn.setAttribute("aria-label", "Pause " + name); });
+    const stop = () => { row.classList.remove("is-playing"); btn.setAttribute("aria-label", "Play " + name); };
+    audio.addEventListener("pause", stop);
+    audio.addEventListener("ended", stop);
+  });
 
-    document.querySelectorAll("[data-lightbox-trigger]").forEach((trigger) => {
-      trigger.addEventListener("click", (e) => {
+  // ---- Rails: previous and next buttons, kept in step with the scroll position.
+  document.querySelectorAll("[data-rail-ctl]").forEach((ctl) => {
+    const rail = document.getElementById(ctl.dataset.railCtl);
+    const prev = ctl.querySelector("[data-rail-prev]");
+    const next = ctl.querySelector("[data-rail-next]");
+    if (!rail || !prev || !next) return;
+    const step = () => {
+      const item = rail.firstElementChild;
+      const gap = parseFloat(getComputedStyle(rail).columnGap) || 0;
+      return item ? item.getBoundingClientRect().width + gap : rail.clientWidth * 0.8;
+    };
+    const update = () => {
+      prev.disabled = rail.scrollLeft <= 1;
+      next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 1;
+    };
+    const behavior = reduced ? "auto" : "smooth";
+    prev.addEventListener("click", () => rail.scrollBy({ left: -step(), behavior }));
+    next.addEventListener("click", () => rail.scrollBy({ left: step(), behavior }));
+    rail.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    update();
+  });
+
+  // ---- Gallery lightbox, a native <dialog>.
+  const box = document.querySelector("[data-lightbox]");
+  if (box && typeof box.showModal === "function") {
+    const img = box.querySelector("[data-lightbox-img]");
+    const close = box.querySelector("[data-lightbox-close]");
+    let opener = null;
+    document.querySelectorAll("[data-lightbox-trigger]").forEach((a) => {
+      a.addEventListener("click", (e) => {
         e.preventDefault();
-        const src = trigger.getAttribute("href") || trigger.dataset.src;
-        if (!src) return;
-        img.src = src;
-        img.alt = trigger.querySelector("img")?.alt || "";
-        lightbox.classList.add("is-open");
-        document.body.style.overflow = "hidden";
+        opener = a;
+        const src = a.querySelector("img");
+        img.src = a.getAttribute("href");
+        img.alt = src ? src.alt : "";
+        if (src) { img.width = src.naturalWidth || src.width; img.height = src.naturalHeight || src.height; }
+        box.showModal();
+        box.classList.remove("is-closing");
         close.focus();
       });
     });
-
-    const closeBox = () => {
-      lightbox.classList.remove("is-open");
-      document.body.style.overflow = "";
-      setTimeout(() => { img.src = ""; }, 300);
+    const shut = () => {
+      if (reduced) { box.close(); return; }
+      box.classList.add("is-closing");
+      setTimeout(() => { box.close(); box.classList.remove("is-closing"); }, 160);
     };
-
-    close.addEventListener("click", closeBox);
-    lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeBox(); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeBox(); });
+    close.addEventListener("click", shut);
+    box.addEventListener("click", (e) => { if (e.target === box) shut(); });
+    box.addEventListener("cancel", (e) => { e.preventDefault(); shut(); });
+    box.addEventListener("close", () => { if (opener) opener.focus(); });
   }
 
-  // ---- Forms --------------------------------------------------------
+  // ---- Contact form. With a delivery address set in the admin it posts there;
+  //      without one it opens the visitor's email app with the message written out.
   document.querySelectorAll("[data-form]").forEach((form) => {
+    const help = form.querySelector("[data-form-help]");
+    const thanks = form.querySelector("[data-form-confirm]");
+    const submit = form.querySelector("button[type='submit']");
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      const confirm = form.querySelector("[data-form-confirm]");
-      form.querySelectorAll("input, textarea, select, button[type='submit']")
-        .forEach((el) => (el.disabled = true));
-      if (confirm) {
-        confirm.hidden = false;
-        confirm.focus();
+      const fields = Array.from(form.querySelectorAll("input[required], textarea[required]"));
+      fields.forEach((f) => f.toggleAttribute("aria-invalid", !f.checkValidity()));
+      const bad = fields.find((f) => !f.checkValidity());
+      if (bad) {
+        help.textContent = bad.type === "email" && bad.value ? "That email address looks incomplete. Write it as name@example.com." : "Please fill in every field.";
+        bad.setAttribute("aria-describedby", "form-help");
+        bad.focus();
+        return;
       }
-    });
-  });
-
-  // ---- Copyright year -----------------------------------------------
-  document.querySelectorAll("[data-year]").forEach((el) => {
-    el.textContent = new Date().getFullYear();
-  });
-
-  // ---- Hero identity — GPU-smooth scroll fade -------------------------
-  //
-  //  Emil Kowalski principles applied:
-  //  · position:fixed means NO transform ever changes — CSS centres it
-  //    statically; JS is forbidden from touching it.
-  //  · Only `opacity` is written per frame — fully GPU-composited,
-  //    zero layout, zero paint cost.
-  //  · All layout reads are hoisted outside the hot path (navHeight
-  //    cached once; no getBoundingClientRect inside the handler).
-  //  · rAF ticking: one write per animation frame regardless of how
-  //    many scroll events the browser fires.
-  //
-  //  Fade curve (quadratic ease-out, slow start):
-  //    0 – 100px scroll  → opacity 1   (text holds at full visibility)
-  //    100 – 500px scroll → opacity 1-t² (slow, graceful fade)
-  //    ≥ 500px scroll     → opacity 0
-  //
-  //  At ≈ scroll 486px the album section (z-index:2) naturally slides
-  //  over the fixed text (z-index:1), providing backup visual cover.
-  const heroIdentityEl = document.querySelector(".hero-identity");
-  if (heroIdentityEl) {
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (prefersReducedMotion) {
-      heroIdentityEl.style.opacity = "1";
-    } else {
-      const HOLD     = 100;
-      const FADE_END = 500;
-      const RANGE    = FADE_END - HOLD; // 400px
-
-      let rafPending = false;
-
-      const updateOpacity = () => {
-        rafPending = false;
-        const s = window.scrollY;
-        let opacity;
-        if (s <= HOLD) {
-          opacity = 1;
-        } else if (s >= FADE_END) {
-          opacity = 0;
-        } else {
-          const t = (s - HOLD) / RANGE;
-          opacity = 1 - t * t; // quadratic ease-out
-        }
-        heroIdentityEl.style.opacity = opacity;
-      };
-
-      const onScroll = () => {
-        if (!rafPending) {
-          rafPending = true;
-          requestAnimationFrame(updateOpacity);
-        }
-      };
-
-      window.addEventListener("scroll", onScroll, { passive: true });
-      updateOpacity(); // correct value on initial load
-    }
-  }
-
-  // ---- Album section — entrance + depth parallax ----------------------
-  //
-  //  Two independent systems:
-  //
-  //  1. Entrance observer: adds `is-entered` to the section at the first
-  //     intersection (threshold 5%). This triggers all the CSS clip-path,
-  //     badge, and text animations via pure CSS transitions.
-  //
-  //  2. Depth parallax: while the section is visible, the art panel's
-  //     inner wrapper moves at ~30% of the page scroll rate, creating
-  //     a layered depth effect. Only `transform` is written (GPU-only).
-  //     rAF-throttled, cached geometry, zero layout reads in hot path.
-  //
-  const albumSection   = document.querySelector(".album-feature");
-  const artParallaxEl  = document.querySelector(".album-feature__art-parallax");
-
-  if (albumSection) {
-    const prefersReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    // 1. One-shot entrance observer ─ triggers CSS animations
-    const enterObserver = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        albumSection.classList.add("is-entered");
-        enterObserver.disconnect();
+      if (form.company && form.company.value) return; // the hidden field only robots fill in
+      const data = new FormData(form);
+      const name = (data.get("first-name") + " " + data.get("last-name")).trim();
+      const endpoint = form.dataset.endpoint;
+      if (!endpoint) {
+        const body = data.get("message") + "\n\n" + name + "\n" + data.get("email");
+        const href = "mailto:" + form.dataset.mailto + "?subject=" + encodeURIComponent(data.get("subject") + ", from " + name) + "&body=" + encodeURIComponent(body);
+        help.textContent = "Your email app opens with this message to " + form.dataset.mailto + ". Press send there to deliver it.";
+        window.location.href = href;
+        return;
       }
-    }, { threshold: 0.05 });
-    enterObserver.observe(albumSection);
-
-    // 2. Depth parallax on art ─ only when motion is welcome
-    if (artParallaxEl && !prefersReduced) {
-      let rafPending   = false;
-      let artVisible   = false;
-
-      // Track visibility with a generous rootMargin so parallax is
-      // pre-computed before the section reaches the viewport edge
-      const visObserver = new IntersectionObserver(([entry]) => {
-        artVisible = entry.isIntersecting;
-        if (artVisible) scheduleParallax(); // update as soon as visible
-      }, { rootMargin: "150px 0px 150px 0px" });
-      visObserver.observe(albumSection);
-
-      // Geometry cached once — recalculated only on resize
-      let sectionH = albumSection.offsetHeight;
-      window.addEventListener("resize", () => {
-        sectionH = albumSection.offsetHeight;
-      }, { passive: true });
-
-      const updateParallax = () => {
-        rafPending = false;
-        const rect     = albumSection.getBoundingClientRect();
-        const vH       = window.innerHeight;
-        // progress: 0 when section top at vp bottom, 1 when bottom at vp top
-        const progress = (vH - rect.top) / (vH + sectionH);
-        const clamped  = Math.max(0, Math.min(1, progress));
-        // Art moves ±28px — just enough depth without distraction
-        const offset   = (clamped - 0.5) * 56;
-        artParallaxEl.style.transform = `translateY(${offset.toFixed(2)}px)`;
-      };
-
-      const scheduleParallax = () => {
-        if (!artVisible || rafPending) return;
-        rafPending = true;
-        requestAnimationFrame(updateParallax);
-      };
-
-      window.addEventListener("scroll", scheduleParallax, { passive: true });
-      updateParallax(); // set initial resting position
-    }
-  }
-
-  // ---- Transparent nav — homepage only --------------------------------
-  //  Nav is transparent over the hero photograph.
-  //  Once the first content section (.intro) has scrolled up to
-  //  within navHeight of the top, the frosted paper background fades in.
-  const navEl = document.querySelector("[data-nav]");
-  const heroEl = document.querySelector(".hero");
-  const firstSection = document.querySelector(".intro, .album-feature, .page-header");
-
-  if (navEl && heroEl && firstSection) {
-    const navH = navEl.offsetHeight;
-
-    const syncNavAppearance = () => {
-      // getBoundingClientRect().top is relative to the viewport
-      const sectionTop = firstSection.getBoundingClientRect().top;
-      if (sectionTop <= navH + 8) {
-        navEl.classList.remove("nav--transparent");
-      } else {
-        navEl.classList.add("nav--transparent");
-      }
-    };
-
-    // Set immediately on load (no flash of wrong state)
-    syncNavAppearance();
-    window.addEventListener("scroll", syncNavAppearance, { passive: true });
-    window.addEventListener("resize", syncNavAppearance, { passive: true });
-  }
-
-  // ---- "More" dropdown toggle (aria-expanded for accessibility) ------
-  document.querySelectorAll("[data-more-toggle]").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const open = btn.getAttribute("aria-expanded") === "true";
-      btn.setAttribute("aria-expanded", open ? "false" : "true");
+      submit.disabled = true;
+      submit.setAttribute("aria-busy", "true");
+      help.textContent = "Sending…";
+      fetch(endpoint, { method: "POST", body: data, headers: { Accept: "application/json" } })
+        .then((r) => {
+          if (!r.ok) throw new Error(String(r.status));
+          form.querySelectorAll(".field, .field-row, .letterpress__send").forEach((el) => { el.hidden = true; });
+          thanks.hidden = false;
+          thanks.focus();
+        })
+        .catch(() => {
+          help.textContent = "That did not go through. Try again in a minute, or write to " + form.dataset.mailto + ".";
+          submit.disabled = false;
+          submit.removeAttribute("aria-busy");
+        });
     });
   });
-  document.addEventListener("click", () => {
-    document.querySelectorAll("[data-more-toggle]")
-      .forEach((btn) => btn.setAttribute("aria-expanded", "false"));
-  });
 
-  // ---- Video carousel -----------------------------------------------
-  //  CSS scroll-snap does the scrolling. JS only wires the arrows
-  //  and keeps their disabled state in sync.
-  const vcTrack = document.querySelector("[data-vc-track]");
-  const vcPrev  = document.querySelector("[data-vc-prev]");
-  const vcNext  = document.querySelector("[data-vc-next]");
+  // ---- Copyright year.
+  document.querySelectorAll("[data-year]").forEach((el) => { el.textContent = new Date().getFullYear(); });
 
-  if (vcTrack && vcPrev && vcNext) {
-    const getItemWidth = () => {
-      const item = vcTrack.firstElementChild;
-      if (!item) return 0;
-      const gap = parseFloat(getComputedStyle(vcTrack).gap) || 0;
-      return item.getBoundingClientRect().width + gap;
-    };
-
-    const updateButtons = () => {
-      vcPrev.disabled = vcTrack.scrollLeft <= 1;
-      vcNext.disabled =
-        vcTrack.scrollLeft + vcTrack.clientWidth >= vcTrack.scrollWidth - 1;
-    };
-
-    vcPrev.addEventListener("click", () => {
-      vcTrack.scrollBy({ left: -getItemWidth(), behavior: "smooth" });
-    });
-
-    vcNext.addEventListener("click", () => {
-      vcTrack.scrollBy({ left: getItemWidth(), behavior: "smooth" });
-    });
-
-    vcTrack.addEventListener("scroll", updateButtons, { passive: true });
-    updateButtons();
-  }
-
-  // ---- Active nav link ----------------------------------------------
-  const path = window.location.pathname.replace(/\/$/, "").split("/").pop() || "index.html";
-  document.querySelectorAll("[data-nav] a").forEach((a) => {
-    const href = a.getAttribute("href");
-    if (!href) return;
-    const last = href.split("/").pop();
-    if (last === path || (path === "" && last === "index.html")) {
-      a.setAttribute("aria-current", "page");
-    }
-  });
-
-  // ---- Concert lists -------------------------------------------------
-  //  The build renders only concerts that were upcoming on the build date
-  //  (content/concerts.json). This hides any row whose date has passed since
-  //  then, so a finished concert never shows as upcoming, and shows the
-  //  "no upcoming concerts" notes when nothing is left.
+  // ---- Concerts. The build sorts rows by its own date; this re-checks against
+  //      today so a finished concert never shows as upcoming, and moves it to the past list.
   const today = new Date().toISOString().slice(0, 10);
   document.querySelectorAll("#concert-list-home, #concert-list-full").forEach((list) => {
     const limit = Number(list.dataset.limit) || Infinity;
     let shown = 0;
     list.querySelectorAll("[data-concert-date]").forEach((row) => {
-      const isUpcoming = row.dataset.concertDate >= today && shown < limit;
-      row.style.display = isUpcoming ? "" : "none";
-      if (isUpcoming) shown += 1;
+      const show = row.dataset.concertDate >= today && shown < limit;
+      row.hidden = !show;
+      if (show) shown += 1;
     });
-    const empty = list.querySelector("[data-concert-empty]");
-    const more = list.querySelector("[data-concert-more]");
-    if (empty) empty.style.display = shown > 0 ? "none" : "";
-    if (more) more.style.display = shown === 0 ? "none" : "";
+    const scope = list.closest(".tile, .dates") || document;
+    const empty = scope.querySelector("[data-concert-empty]");
+    const more = scope.querySelector("[data-concert-more]");
+    if (list.id === "concert-list-full") list.hidden = shown === 0;
+    if (empty) empty.hidden = shown > 0;
+    if (more) more.hidden = shown === 0;
   });
-
+  document.querySelectorAll("#concert-list-past [data-concert-date]").forEach((row) => {
+    row.hidden = row.dataset.concertDate >= today;
+  });
 })();
