@@ -57,8 +57,11 @@ function serveStatic(url, res) {
   }
   const candidates = [p, p + '.html', path.join(p, 'index.html')];
   for (const c of candidates) {
-    const file = path.join(dist, c);
-    if (!file.startsWith(dist + path.sep) && file !== dist) break;
+    // /admin is served straight from admin/ so edits to the editor show on reload without a rebuild.
+    const top = /^\/admin(\/|$)/.test(c) ? root : dist;
+    const file = path.join(top, c);
+    if (!file.startsWith(top + path.sep) && file !== top) break;
+    if (top === root && /\/admin\/(README\.md|tests|\.)/.test(c)) break;
     if (fs.existsSync(file) && fs.statSync(file).isFile()) {
       res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
       return fs.createReadStream(file).pipe(res);

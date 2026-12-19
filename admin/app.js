@@ -45,17 +45,17 @@ function fillIcons(root = document) {
 // ---- section names and where each one shows on the site -----------------------------------------
 
 const SECTIONS = {
-  concerts: { label: 'Concerts', hint: 'Upcoming and past concerts', page: '/schedule' },
-  home: { label: 'Home page', hint: 'The words on the front page', page: '/' },
-  biography: { label: 'Biography', hint: 'Your story and portrait', page: '/biography' },
-  gallery: { label: 'Photos', hint: 'The photo gallery', page: '/gallery' },
-  album: { label: 'Album', hint: 'Silver Skies: tracks, credits, links', page: '/album' },
-  recordings: { label: 'Recordings', hint: 'Audio clips and streaming links', page: '/listen' },
-  videos: { label: 'Videos', hint: 'YouTube videos', page: '/video' },
-  press: { label: 'Press', hint: 'Reviews and quotes', page: '/press' },
-  teaching: { label: 'Teaching', hint: 'Lessons and masterclasses', page: '/teaching' },
-  contact: { label: 'Contact', hint: 'Email, bookings and links', page: '/contact' },
-  site: { label: 'Site settings', hint: 'Name, menu, footer, big photo', page: '/' },
+  concerts: { intro: "Add a concert and it appears on the Schedule page and the home page. Past concerts move to Already happened by themselves.", label: 'Concerts', hint: 'Upcoming and past concerts', page: '/schedule' },
+  home: { intro: "The words on the front page, and the closing quote.", label: 'Home page', hint: 'The words on the front page', page: '/' },
+  biography: { intro: "Your story, your portrait and the words around them.", label: 'Biography', hint: 'Your story and portrait', page: '/biography' },
+  gallery: { intro: "The photos on the gallery page. Each photo needs a short description for people who cannot see it.", label: 'Photos', hint: 'The photo gallery', page: '/gallery' },
+  album: { intro: "The Silver Skies page: cover, tracks, credits and where to listen or buy.", label: 'Album', hint: 'Silver Skies: tracks, credits, links', page: '/album' },
+  recordings: { intro: "The audio clips and streaming links on the Listen page, and the orchestral recordings.", label: 'Recordings', hint: 'Audio clips and streaming links', page: '/listen' },
+  videos: { intro: "The YouTube videos on the Video page.", label: 'Videos', hint: 'YouTube videos', page: '/video' },
+  press: { intro: "Reviews and quotes about your playing.", label: 'Press', hint: 'Reviews and quotes', page: '/press' },
+  teaching: { intro: "The Teaching page: what you offer and how lessons work.", label: 'Teaching', hint: 'Lessons and masterclasses', page: '/teaching' },
+  contact: { intro: "Your email, booking details and the links on the Contact page.", label: 'Contact', hint: 'Email, bookings and links', page: '/contact' },
+  site: { intro: "The name, menu, footer, social links and the big photo on the home page.", label: 'Site settings', hint: 'Name, menu, footer, big photo', page: '/' },
 };
 const ORDER = Object.keys(SECTIONS);
 const sectionLabel = (c) => SECTIONS[c.name]?.label || c.title;
@@ -289,7 +289,7 @@ function renderEditor() {
     h('a', { class: 'back', href: '#/' }, icon('chevron-left'), 'All sections'),
     h('header', { class: 'editor-head' },
       h('h1', {}, info?.label || cur.title),
-      cur.description ? h('p', { class: 'lead' }, info?.hint ? cur.description : cur.description) : null),
+      (info?.intro || cur.description) ? h('p', { class: 'lead' }, info?.intro || cur.description) : null),
     form,
     summary,
     h('div', { class: 'bar' }, status, publish),
@@ -324,7 +324,7 @@ function labelOf(f, inputId) {
 function wrapField(f, inputId, control, extra) {
   return h('div', { class: `field field-${f.widget || f.type}` },
     labelOf(f, inputId),
-    f.help ? h('p', { class: 'help', id: `${inputId}-help` }, f.help) : null,
+    f.help && !/^stored as /i.test(f.help) ? h('p', { class: 'help', id: `${inputId}-help` }, f.help) : null,
     control,
     extra,
     h('p', { class: 'error-text', id: `${inputId}-err`, hidden: true }));
@@ -530,7 +530,7 @@ function buildImage(f, obj, path, cur, id) {
 
 function itemTitle(f, item, i) {
   const v = item[f.itemLabel] || item.title || item.label || item.alt;
-  return v ? String(v) : `${f.label}, number ${i + 1}`;
+  return v ? String(v) : (ADD_WORDS[f.key] ? `New ${ADD_WORDS[f.key].replace(/^an? /, '')}` : 'New entry');
 }
 
 function firstImageField(f) {
@@ -611,10 +611,12 @@ function buildList(f, obj, path, cur) {
   }
 
   box.append(
-    h('div', { class: 'list-head' }, h('h2', {}, f.label), f.help ? h('p', { class: 'help' }, f.help) : null),
-    grouped ? addControl : null,
-    items,
-    grouped ? null : addControl,
+    ...[
+      h('div', { class: 'list-head' }, h('h2', {}, f.label), f.help ? h('p', { class: 'help' }, f.help) : null),
+      grouped ? addControl : null,
+      items,
+      grouped ? null : addControl,
+    ].filter(Boolean),
   );
   paintAll();
   return box;

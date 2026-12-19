@@ -212,3 +212,7 @@ a:hover { text-decoration-thickness: 2px; }
   .item-body { padding-left: var(--space-sm); }
   .bar .btn { flex: 1 1 100%; }
 }
+
+@media (min-width: 60rem) {
+  .bar { max-width: var(--measure); margin-inline: 0; padding-inline: 0; }
+}
