@@ -1,10 +1,51 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Schedule editor · Megan Sterling</title>
-  <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js" defer></script>
+  <meta name="description" content="Private editor for Megan Sterling's website.">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Site editor for Megan Sterling</title>
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=sentient@300,400&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400&amp;display=swap">
+  <link rel="stylesheet" href="/admin/admin.css">
 </head>
-<body></body>
+<body>
+  <header class="topbar" id="topbar" hidden>
+    <a class="brand" href="#/" aria-label="All sections"><span class="brand-name">Megan Sterling</span><span class="brand-tag">Site editor</span></a>
+    <nav class="top-actions" aria-label="Account">
+      <a class="btn btn-quiet" id="view-site" href="/" aria-label="View site" target="_blank" rel="noopener"><span data-icon="external-link"></span><span>View site</span></a>
+      <button class="btn btn-quiet" id="sign-out" type="button" aria-label="Sign out"><span data-icon="log-out"></span><span>Sign out</span></button>
+    </nav>
+  </header>
+
+  <main id="login" class="login" hidden>
+    <form id="login-form" class="login-form" autocomplete="on">
+      <h1>Sign in to edit the site</h1>
+      <p class="lead">Use the password Rémi gave you.</p>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <p class="error-text" id="login-error" role="alert" hidden></p>
+      </div>
+      <button class="btn btn-primary" type="submit" id="login-submit">Sign in</button>
+    </form>
+  </main>
+
+  <div id="app" class="layout" hidden>
+    <aside class="side" id="side" aria-label="Sections">
+      <p class="notice" id="setup-notice" role="alert" hidden></p>
+      <h2 class="side-title">What would you like to change?</h2>
+      <ul class="section-list" id="section-list"></ul>
+    </aside>
+    <section class="editor" id="editor" aria-live="polite"></section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <noscript><p class="notice">The editor needs JavaScript. Please turn it on for this page.</p></noscript>
+  <script type="module" src="/admin/app.js"></script>
+</body>
 </html>
