@@ -189,7 +189,7 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 
 ## concerts.json
 
-**Schedule (concerts).** Concerts for the Schedule page and the home page. The site shows only concerts dated today or later, soonest first; past ones drop off by themselves. "archive" is a hand-written list of past performances shown in a folded section.
+**Schedule (concerts).** Concerts for the Schedule page and the home page. Concerts dated today or later show as coming up, soonest first. Once a concert's date has passed it moves to Recent performances by itself.
 
 | Field | Type | Required | Label in the form | Widget | Example | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -211,7 +211,7 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 | `concerts[].url` | link | yes | Link | url | `contact.html` | Ticket page (https://...) or contact.html to make people enquire. A web address starting with https://, or a page of this site such as contact.html |
 | `concerts[].cta` | string | yes | Link text | text | `Enquire` | The word on the link, for example Tickets or Enquire. |
 | `archive_heading` | string | yes | Past section heading | text | `Recent performances` | Heading over concerts that have happened. Past dates from the concert list move here on their own, followed by the archive entries. |
-| `archive[]` | list | no | Past performances (hand-written) | list |  | Shown in the folded "Past performances" section. The date is free text. Row label: `title`. |
+| `archive[]` | list | no | Past performances (hand-written) | list |  | Older performances you want to keep listed under Recent performances. The date is free text, for example Jan 2018. Row label: `title`. |
 | `archive[].date_text` | string | yes | Date as text | text | `Jan 2018` | Free text, for example Jan 2018 or Since 2002. |
 | `archive[].title` | string | yes | Title | text | `Recital with Kristian Chong` |  |
 | `archive[].venue` | string | yes | Venue or detail line | text | `HKUST Concert Hall · Hong Kong` |  |
@@ -246,7 +246,7 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 | `portrait` | image | yes | Portrait photo | image | `assets/img/bio-portrait.jpg` |  |
 | `portrait_alt` | string | yes | Portrait description | text | `Megan Sterling, portrait` |  |
 | `portrait_credit` | string | no | Caption under the portrait | text | `Photo: name of photographer` | Optional, for example the photographer's name. Leave empty to hide it. |
-| `body` | markdown | yes | Biography text | markdown | `Australian flautist Megan Sterling has enjoyed ...\n\nAppointed Pri...` | Paragraphs separated by a blank line. Markdown allowed: *italic*, **bold**, [link](url). |
+| `body` | markdown | yes | Biography text | markdown | `Australian flautist Megan Sterling has enjoyed ...\n\nAppointed Pri...` | Leave an empty line between paragraphs. Use the toolbar for bold, italic and links. |
 | `cta_label` | string | yes | Button text | text | `Booking enquiries` | Links to the contact page. |
 
 ## teaching.json
@@ -392,8 +392,8 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 | `heading` | string | yes | Carousel heading | text | `Recital, chamber & orchestra` |  |
 | `detail_more_eyebrow` | string | yes | Detail page: small heading above other videos | text | `More` | Names this part of the page for screen readers and search. Not shown as visible text in the current design. |
 | `detail_more_heading` | string | yes | Detail page: heading above other videos | text | `Other recordings & performances` |  |
-| `videos[]` | list | yes | Videos | list |  | Add a video by pasting its YouTube address; the 11-character id is taken from it. Row label: `title`. |
-| `videos[].id` | string /^[A-Za-z0-9_-]{11}$/ | yes | YouTube id | text | `8wKrzaEDbWc` | The 11 characters after v= in a YouTube address. A pasted full address should be reduced to this id. |
+| `videos[]` | list | yes | Videos | list |  | To add a video, copy its YouTube address and keep only the 11 characters after v=. Row label: `title`. |
+| `videos[].id` | string /^[A-Za-z0-9_-]{11}$/ | yes | YouTube code | text | `8wKrzaEDbWc` | The 11 characters after v= in the YouTube address. For youtube.com/watch?v=dQw4w9WgXcQ that is dQw4w9WgXcQ. |
 | `videos[].title` | string | yes | Full title (detail page) | text | `Shostakovich: Symphony No. 10` |  |
 | `videos[].subtitle` | string | no | Subtitle (detail page) | text | `Hong Kong Philharmonic · Jaap van Zweden, 2019` |  |
 | `videos[].channel` | string | no | YouTube channel name | text | `HKPhilharmonic` |  |

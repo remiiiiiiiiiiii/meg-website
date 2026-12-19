@@ -944,7 +944,7 @@
     "concerts": {
       "title": "Schedule (concerts)",
       "kind": "object",
-      "description": "Concerts for the Schedule page and the home page. The site shows only concerts dated today or later, soonest first; past ones drop off by themselves. \"archive\" is a hand-written list of past performances shown in a folded section.",
+      "description": "Concerts for the Schedule page and the home page. Concerts dated today or later show as coming up, soonest first. Once a concert's date has passed it moves to Recent performances by itself.",
       "fields": [
         {
           "key": "eyebrow",
@@ -1110,7 +1110,7 @@
           "type": "list",
           "label": "Past performances (hand-written)",
           "required": false,
-          "help": "Shown in the folded \"Past performances\" section. The date is free text.",
+          "help": "Older performances you want to keep listed under Recent performances. The date is free text, for example Jan 2018.",
           "fields": [
             {
               "key": "date_text",
@@ -1305,7 +1305,7 @@
           "type": "markdown",
           "label": "Biography text",
           "required": true,
-          "help": "Paragraphs separated by a blank line. Markdown allowed: *italic*, **bold**, [link](url).",
+          "help": "Leave an empty line between paragraphs. Use the toolbar for bold, italic and links.",
           "example": "Australian flautist Megan Sterling has enjoyed ...\\n\\nAppointed Principal Flute ...",
           "widget": "markdown"
         },
@@ -2249,14 +2249,14 @@
           "type": "list",
           "label": "Videos",
           "required": true,
-          "help": "Add a video by pasting its YouTube address; the 11-character id is taken from it.",
+          "help": "To add a video, copy its YouTube address and keep only the 11 characters after v=.",
           "fields": [
             {
               "key": "id",
               "type": "string",
-              "label": "YouTube id",
+              "label": "YouTube code",
               "required": true,
-              "help": "The 11 characters after v= in a YouTube address. A pasted full address should be reduced to this id.",
+              "help": "The 11 characters after v= in the YouTube address. For youtube.com/watch?v=dQw4w9WgXcQ that is dQw4w9WgXcQ.",
               "example": "8wKrzaEDbWc",
               "pattern": "^[A-Za-z0-9_-]{11}$",
               "widget": "text"
