@@ -7,7 +7,7 @@ import { call, setEnv, CSRF, repo } from './helpers.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const env = { ADMIN_PASSWORD: 'pw', ADMIN_SECRET: 's', GITHUB_TOKEN: 'ghp_FAKE_TEST_TOKEN', GITHUB_REPO: 'owner/site', GITHUB_BRANCH: 'main' };
+const env = { ADMIN_PASSWORD: 'pw', ADMIN_SECRET: 's', GITHUB_TOKEN: 'FAKE_TEST_TOKEN_123', GITHUB_REPO: 'owner/site', GITHUB_BRANCH: 'main' };
 const headers = () => ({ ...CSRF, cookie: sessionCookie(env).split(';')[0] });
 const bioText = fs.readFileSync(path.join(repo, 'content/biography.json'), 'utf8');
 const bio = JSON.parse(bioText);
