@@ -318,7 +318,7 @@ function buildFields(cur, form) {
 const pathStr = (path) => path.map((p, i) => (typeof p === 'number' ? `[${p}]` : (i ? '.' : '') + p)).join('');
 
 function labelOf(f, inputId) {
-  return h('label', { for: inputId }, f.label, f.required ? null : h('span', { class: 'optional' }, ' (optional)'));
+  return h('label', { for: inputId }, f.label, f.required || /optional/i.test(f.label) ? null : h('span', { class: 'optional' }, ' (optional)'));
 }
 
 function wrapField(f, inputId, control, extra) {

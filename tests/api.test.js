@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import login from '../api/login.js';
+import login, { fails } from '../api/login.js';
 import content from '../api/content.js';
 import upload, { sniff, safeName } from '../api/upload.js';
 import { sessionCookie } from '../api/_lib/auth.js';
@@ -151,4 +151,17 @@ test('sniff and safeName', () => {
   assert.equal(sniff(Buffer.from('RIFF\0\0\0\0WEBPVP8 ')), 'webp');
   assert.equal(sniff(Buffer.from('GIF89a......')), null);
   assert.match(safeName('../../x/Ünï côde.PNG', 'png'), /^[a-z0-9-]+-[0-9a-f]{8}\.png$/);
+});
+
+test('after 8 wrong passwords from one address the login pauses, even for the right password', async () => {
+  const restore = setEnv(base);
+  try {
+    fails.clear();
+    const h = { ...CSRF, 'x-forwarded-for': '203.0.113.9' };
+    for (let i = 0; i < 8; i++) assert.equal((await call(login, { method: 'POST', headers: h, body: { password: 'nope' } })).statusCode, 401);
+    const r = await call(login, { method: 'POST', headers: h, body: { password: 'pw-test' } });
+    assert.equal(r.statusCode, 429);
+    const other = await call(login, { method: 'POST', headers: { ...CSRF, 'x-forwarded-for': '198.51.100.1' }, body: { password: 'pw-test' } });
+    assert.equal(other.statusCode, 200);
+  } finally { fails.clear(); restore(); }
 });
