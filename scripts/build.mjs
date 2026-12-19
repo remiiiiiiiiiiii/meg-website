@@ -75,8 +75,13 @@ for (const [file, render] of Object.entries(PAGES)) {
 
 // ---- static files -------------------------------------------------------
 fs.cpSync(path.join(root, 'assets'), path.join(dist, 'assets'), { recursive: true });
-// The legacy admin page stays served until the admin rebuild replaces it.
-if (fs.existsSync(path.join(root, 'admin'))) fs.cpSync(path.join(root, 'admin'), path.join(dist, 'admin'), { recursive: true });
+// The admin page is served from /admin. Only its web files are copied (not README.md, tests or screenshots).
+if (fs.existsSync(path.join(root, 'admin'))) {
+  fs.cpSync(path.join(root, 'admin'), path.join(dist, 'admin'), {
+    recursive: true,
+    filter: (src) => /\.(html|css|js|svg|woff2?)$/.test(src) || fs.statSync(src).isDirectory() && !path.basename(src).startsWith('.'),
+  });
+}
 
 fs.writeFileSync(
   path.join(dist, 'version.json'),
