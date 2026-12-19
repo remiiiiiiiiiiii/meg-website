@@ -387,70 +387,24 @@
     }
   });
 
-  // ---- Concert list — loaded from /data/concerts.json ---------------
-  //  Homepage (#concert-list-home): shows the next 3 upcoming concerts.
-  //  Schedule page (#concert-list-full): shows all upcoming concerts.
-  //  Past concerts remain static in the schedule page <details> block.
-  const homeList = document.getElementById("concert-list-home");
-  const fullList = document.getElementById("concert-list-full");
-
-  if (homeList || fullList) {
-    const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-
-    function fmtDate(iso) {
-      const [y, m, d] = iso.split("-").map(Number);
-      return { day: String(d).padStart(2, "0"), month: MONTHS[m - 1], year: String(y) };
-    }
-
-    function homeConcertHTML(c) {
-      const { day, month, year } = fmtDate(c.date);
-      const ext = c.url.startsWith("http") ? ' rel="noopener"' : "";
-      return `<li class="concert is-revealed">
-        <div class="concert__date">${day} ${month}<small>${year} · ${c.time}</small></div>
-        <div class="concert__body"><h3>${c.title}</h3><p>${c.venue}</p></div>
-        <a class="concert__cta" href="${c.url}"${ext}>${c.cta} →</a>
-      </li>`;
-    }
-
-    function schedConcertHTML(c) {
-      const { day, month, year } = fmtDate(c.date);
-      const ext = c.url.startsWith("http") ? ' rel="noopener"' : "";
-      return `<li class="sched-item is-revealed">
-        <span class="sched-date">${day} ${month} ${year}</span>
-        <div class="sched-body">
-          <p class="sched-title">${c.title}</p>
-          <p class="sched-meta">${c.venue} · ${c.time}</p>
-          <a class="sched-link" href="${c.url}"${ext}>${c.cta}</a>
-        </div>
-      </li>`;
-    }
-
-    const emptyNote = `<li class="sched-item sched-empty is-revealed">Further dates to be announced. <a href="contact.html" style="border-bottom:1px solid var(--clay);">Subscribe</a> for updates.</li>`;
-
-    fetch("/data/concerts.json")
-      .then((r) => r.json())
-      .then(({ concerts }) => {
-        const today = new Date().toISOString().slice(0, 10);
-        const upcoming = concerts
-          .filter((c) => c.date >= today)
-          .sort((a, b) => a.date.localeCompare(b.date));
-
-        if (homeList) {
-          homeList.innerHTML = upcoming.length
-            ? upcoming.slice(0, 3).map(homeConcertHTML).join("")
-            : `<li class="concert is-revealed"><p style="color:var(--muted);font-style:italic;">No upcoming concerts at this time.</p></li>`;
-        }
-
-        if (fullList) {
-          fullList.innerHTML = upcoming.length
-            ? upcoming.map(schedConcertHTML).join("") + emptyNote
-            : `<li class="sched-item sched-empty is-revealed">No upcoming concerts at this time. <a href="contact.html">Subscribe</a> for updates.</li>`;
-        }
-      })
-      .catch(() => {
-        if (homeList) homeList.innerHTML = `<li class="concert is-revealed"><p style="color:var(--muted);font-style:italic;">Schedule unavailable.</p></li>`;
-        if (fullList) fullList.innerHTML = `<li class="sched-item sched-empty is-revealed">Schedule unavailable. <a href="contact.html">Contact directly →</a></li>`;
-      });
-  }
+  // ---- Concert lists -------------------------------------------------
+  //  The build renders only concerts that were upcoming on the build date
+  //  (content/concerts.json). This hides any row whose date has passed since
+  //  then, so a finished concert never shows as upcoming, and shows the
+  //  "no upcoming concerts" notes when nothing is left.
+  const today = new Date().toISOString().slice(0, 10);
+  document.querySelectorAll("#concert-list-home, #concert-list-full").forEach((list) => {
+    const limit = Number(list.dataset.limit) || Infinity;
+    let shown = 0;
+    list.querySelectorAll("[data-concert-date]").forEach((row) => {
+      const isUpcoming = row.dataset.concertDate >= today && shown < limit;
+      row.style.display = isUpcoming ? "" : "none";
+      if (isUpcoming) shown += 1;
+    });
+    const empty = list.querySelector("[data-concert-empty]");
+    const more = list.querySelector("[data-concert-more]");
+    if (empty) empty.style.display = shown > 0 ? "none" : "";
+    if (more) more.style.display = shown === 0 ? "none" : "";
+  });
 
 })();

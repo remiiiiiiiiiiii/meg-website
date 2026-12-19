@@ -1,0 +1,14 @@
+{
+  "name": "meg-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Megan Sterling's site: content/*.json rendered by scripts/build.mjs into dist/",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "schema": "node scripts/schema-md.mjs"
+  },
+  "dependencies": {
+    "marked": "^18.4.2"
+  }
+}

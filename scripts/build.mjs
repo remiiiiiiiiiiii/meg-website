@@ -1,0 +1,86 @@
+// Build: content/*.json + src/templates/*.mjs  ->  dist/
+//
+// Templating: plain JavaScript template literals (no template engine).
+//   src/templates/layout.mjs   page shell (head, nav, footer, scripts)
+//   src/templates/pages.mjs    one function per page, returns an HTML string
+//   src/templates/parts.mjs    fragments reused across pages (concert rows, cards)
+//   src/templates/helpers.mjs  esc() for plain text, md()/mdi() for Markdown (marked)
+// Every text value from content/*.json passes through esc() or Markdown, never raw.
+//
+// Steps: read every content/*.json (a bad file stops the build and names it),
+// check each against content/schema.json (scripts/validate-content.mjs),
+// render the 11 pages, copy assets/ (and admin/ if present) into dist/,
+// write dist/version.json { sha, built }.
+//
+// Concerts: rows dated before today (build date) are dropped from the HTML, and
+// main.js hides any row whose date has passed since the build.
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as pages from '../src/templates/pages.mjs';
+import { validate } from './validate-content.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const dist = path.join(root, 'dist');
+const contentDir = path.join(root, 'content');
+
+// ---- load content -------------------------------------------------------
+const ctx = {};
+for (const file of fs.readdirSync(contentDir).filter((f) => f.endsWith('.json') && f !== 'schema.json').sort()) {
+  const name = file.replace(/\.json$/, '');
+  try {
+    ctx[name] = JSON.parse(fs.readFileSync(path.join(contentDir, file), 'utf8'));
+  } catch (e) {
+    console.error(`content/${file} is not valid JSON: ${e.message}`);
+    process.exit(1);
+  }
+}
+const REQUIRED = ['site', 'home', 'concerts', 'gallery', 'biography', 'teaching', 'press', 'contact', 'album', 'recordings', 'videos'];
+const missing = REQUIRED.filter((n) => !ctx[n]);
+if (missing.length) {
+  console.error(`Missing content files: ${missing.map((n) => `content/${n}.json`).join(', ')}`);
+  process.exit(1);
+}
+const schema = JSON.parse(fs.readFileSync(path.join(contentDir, 'schema.json'), 'utf8'));
+const problems = REQUIRED.flatMap((n) => validate(n, ctx[n], schema).map((e) => `content/${n}.json  ${e}`));
+if (problems.length) {
+  console.error(`Content does not match content/schema.json:\n  ${problems.join('\n  ')}`);
+  process.exit(1);
+}
+const now = new Date();
+ctx.today = now.toISOString().slice(0, 10);
+ctx.year = String(now.getUTCFullYear());
+
+// ---- render -------------------------------------------------------------
+fs.rmSync(dist, { recursive: true, force: true });
+fs.mkdirSync(dist, { recursive: true });
+
+const PAGES = {
+  'index.html': pages.home,
+  'album.html': pages.album,
+  'biography.html': pages.biography,
+  'contact.html': pages.contact,
+  'discography.html': pages.discography,
+  'gallery.html': pages.gallery,
+  'listen.html': pages.listen,
+  'press.html': pages.press,
+  'schedule.html': pages.schedule,
+  'teaching.html': pages.teaching,
+  'video.html': pages.video,
+};
+for (const [file, render] of Object.entries(PAGES)) {
+  fs.writeFileSync(path.join(dist, file), render(ctx));
+}
+
+// ---- static files -------------------------------------------------------
+fs.cpSync(path.join(root, 'assets'), path.join(dist, 'assets'), { recursive: true });
+// The legacy admin page stays served until the admin rebuild replaces it.
+if (fs.existsSync(path.join(root, 'admin'))) fs.cpSync(path.join(root, 'admin'), path.join(dist, 'admin'), { recursive: true });
+
+fs.writeFileSync(
+  path.join(dist, 'version.json'),
+  JSON.stringify({ sha: process.env.VERCEL_GIT_COMMIT_SHA || 'local', built: now.toISOString() }) + '\n',
+);
+
+console.log(`Built ${Object.keys(PAGES).length} pages into dist/ (${ctx.today})`);
