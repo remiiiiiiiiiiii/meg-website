@@ -1,101 +1,47 @@
-# Design
+# Design: Megan Sterling
 
-## Theme
-Light. Off-white paper ground with ink-dark type and a single warm brass accent
-pulled from flute-key metal. Restrained color strategy: tinted neutrals carrying
-most of the surface, brass used sparingly for dates, links, and active states.
-Never heavy, never corporate white.
+The locked system for megansterling.com. Every Hallmark run and every new page reads this first, and pages share it. Change it on purpose; the file is the rule. It replaces the brass and Fraunces system of the first site.
 
-## Colors
+## System
+- Genre: editorial
+- Shape of the first page: Bento Grid (draw 671796), the work shown as tiles after a Poster hero
+- Theme: Atelier (dealt by hand). Limewash paper, umber ink, one slate accent, card stock for anything you could hold
+- Axes: light/roman-serif/cool · posture: restrained
+- Job: book or enquire first, then listen. "Booking enquiries" is the first button on the home page and every page ends one click from Contact
 
-| Token | Value | Role |
-|---|---|---|
-| `--ink` | `oklch(13% 0.008 60)` / `#141210` | Primary text, wordmark, borders |
-| `--paper` | `oklch(96% 0.008 75)` / `#F6F2EC` | Page background |
-| `--surface` | `oklch(100% 0 0)` / `#FFFFFF` | Cards, content wells |
-| `--brass` | `oklch(60% 0.07 60)` / `#A8845A` | Accent: links, dates, underlines |
-| `--brass-deep` | `oklch(45% 0.07 55)` / `#6F5230` | Hover, active brass states |
-| `--muted` | `oklch(47% 0.008 30)` / `#6B6660` | Secondary text, captions, labels |
-| `--rule` | `oklch(88% 0.008 70)` / `#E2DBD0` | Hairlines, dividers |
+## Tokens
+`assets/css/tokens.css` is the source of truth. The roles:
+```css
+:root {
+  --color-paper: oklch(94.5% 0.010 76);  --color-paper-2: oklch(91.8% 0.013 74);  --color-paper-3: oklch(88% 0.015 72);
+  --color-ink: oklch(19% 0.024 52);  --color-ink-2: oklch(31% 0.018 54);  --color-muted: oklch(47% 0.014 60);  --color-rule: oklch(81% 0.011 70);
+  --color-accent: oklch(41% 0.075 248);  --color-accent-ink: oklch(96% 0.008 76);  --color-focus: oklch(50% 0.095 248);
+  --color-card: oklch(97.6% 0.007 82);  --color-card-edge: oklch(86% 0.012 72);  --color-pencil: oklch(52% 0.010 62);
+  --font-display: "Sentient", Georgia, serif;  --font-body: "Hanken Grotesk", system-ui, sans-serif;
+  --radius-card: 0;  --radius-pill: 3px;  --rule-hair: 1px;  --shadow-card: four soft umber layers (see tokens.css);
+}
+```
+Sentient comes from Fontshare at weights 300 and 400; Hanken Grotesk from Google Fonts at 400. Three weights in all. The spacing scale, the type scale, the easings and the durations are the scaffold's and live in `tokens.css`. Page-level additions (grain, fibre, the hero name size) sit at the top of `assets/css/styles.css`.
 
-Color strategy: Restrained. Tinted neutrals across the full surface; brass at
-≤10% of any given view. The paper background is warm off-white, never pure
-white, and always tinted toward the brass hue.
+## Rules that hold on every page
+- The slate accent stays under 4% of a screen: link underlines, the drop cap, the current nav item, focus rings. Never a fill.
+- Photographs keep one treatment: `sepia(0.28) saturate(0.89) contrast(0.94)` and a 1px inner edge.
+- No eyebrow labels, no tracked capitals, no middle-dot meta strings. Section names in the content files become screen-reader labels.
+- Lists are ruled: an ink rule on top, hairlines between rows.
 
-## Typography
+## Page shapes
+- `/` Poster hero (full-bleed portrait, name low left), bento of the work, a pull quote, contact facts
+- `/album`, `/biography`, `/contact`, `/video`: Split. The object on the left (matted print, letterpress card, player), the reading on the right
+- `/schedule`, `/teaching`: Stage. A heading beside a photograph, then ruled rows. With no upcoming dates the schedule shows a booking card, then "Recent performances"
+- `/listen`, `/discography`, `/gallery`, `/press`: Banner. A heading and a lead, then the list, rail, hang or reviews
 
-### Typefaces
-- **Display:** Fraunces (variable, opsz + soft style) — fallback: Tiempos Headline, Georgia, serif
-- **Body:** Inter (variable) — fallback: system-ui, -apple-system, sans-serif
-- **Wordmark:** Fraunces, uppercase, tracking +0.18em, weight 500
-
-### Type scale
-| Level | Size | Line-height | Notes |
-|---|---|---|---|
-| h1 | 4.5rem (clamp 3rem mobile) | 5rem (3.4rem mobile) | Display, letter-spacing -0.02em |
-| h2 | 2.75rem | 3.2rem | Section headers |
-| h3 | 1.75rem | 2.2rem | Sub-sections |
-| h4 | 1.25rem | 1.6rem | |
-| body | 1.0625rem | 1.75rem | |
-| small | 0.875rem | 1.4rem | Captions, meta |
-| eyebrow | 0.75rem | 1.2rem | Uppercase, tracking +0.18em, brass color |
-
-### Reading width
-Long-form content (bio, teaching): max-width 68ch.
-
-## Spacing
-xs 0.25rem · sm 0.5rem · md 1rem · lg 2rem · xl 4rem · 2xl 8rem · 3xl 12rem
-
-Section vertical padding: 8rem desktop / 4rem tablet / 3rem mobile.
-First section after page-header: 4rem desktop / 3rem tablet / 2rem mobile.
-
-## Elevation & Borders
-- **Radius:** 0 everywhere (sharp). Exception: circular audio play buttons (border-radius: 999px).
-- **Shadows:** None by default. Sticky nav: `0 1px 0 rgba(20,18,16,0.06)`. Mobile dropdown: `0 8px 24px rgba(20,18,16,0.09)`.
-- **Borders:** 1px `--rule` for dividers and card edges. 1px `--ink` for primary buttons. 1px `--brass` for link underlines.
-
-## Layout
-- Container max-width: 1280px, gutter 24px (mobile) / 48px (desktop)
-- Grid: 12-column, 24px gutter
-- Breakpoints: 480 / 768 / 880 / 1024 / 1280 / 1536
-- Nav collapses to hamburger at 880px
-
-## Components
-
-### Nav
-Sticky, paper background (92% opacity + backdrop-filter). Wordmark left, 6 links
-right. Mobile: slide-down dropdown (max-height transition, not position:fixed).
-Active link: brass-deep color, no underline on mobile.
-
-### Hero
-Full-bleed image, 92vh, max 900px. Overlay gradient ink→transparent. Wordmark
-and sub-title over image, bottom-anchored.
-
-### Concert row
-3-column grid: date (Fraunces) | venue + programme | CTA link. Border-bottom
-rule. Hover: pale surface tint.
-
-### Audio player
-Custom controls: circular ink play button (44px), track title in Fraunces,
-sub-line in muted, time display tabular-numeric. Exclusive playback (pressing one
-pauses others).
-
-### Gallery
-CSS columns masonry (3 cols, 240px min). Lightbox on click: dark overlay,
-full-size image, ESC to close.
-
-### Newsletter form
-Dark (ink background) split section. Single email input, inline submit, no border
-radius, underline-style input on dark ground.
-
-### Contact form
-Underline-only inputs (border-bottom only). Subject select. 2-column layout:
-contact info left, form right.
+## Controls
+- Primary: hairline ink outline, transparent, 3px radius, 48px high. Hover fills ink with paper text. Press scales to 0.97
+- Secondary: a text link with a slate underline, same line height
+- Icon buttons: 44px square, hairline rule outline, Lucide icons at stroke 1.5
 
 ## Motion
-- Ease: `cubic-bezier(0.22, 1, 0.36, 1)` (ease-out-quint character)
-- Micro (200ms): link underlines, hover states, play button
-- Transition (400ms): mobile nav dropdown, page element reveals
-- Hero (800ms): initial load reveal
-- No scroll-jacking, no parallax, no bounce/elastic
-- `prefers-reduced-motion`: all transitions and animations disabled
+- Character: calm. One reveal (8px rise and fade, 30ms stagger, ease-out 420ms). Menus and the lightbox open from scale 0.95 and close about 25% faster. The home film loops only on screen and pauses on hover, focus or its button. Under reduced motion everything ends at once, and with scripts off every word still shows.
+
+## Exports
+`assets/css/tokens.css` in this project. Tailwind, DTCG or shadcn blocks are added here on request.
