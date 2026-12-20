@@ -1,9 +1,41 @@
 // Small helpers shared by every template.
-import { marked } from 'marked';
+// The same copy of marked that admin/rules.js checks Markdown with, so both read a text the same way.
+import { Marked } from '../../admin/vendor/marked.esm.js';
+import { safeHref } from '../../admin/rules.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 /** Escape plain text for HTML text or attribute values. */
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
+// Like esc, but an & that starts a character reference (&amp; &#39; &eacute;) is kept, as marked does for text.
+const escText = (s) => String(s).replace(/[<>"']|&(?!(#\d{1,7}|#[Xx][a-fA-F0-9]{1,6}|\w+);)/g, (c) => ESC[c]);
+
+// Markdown from content never reaches the page as raw HTML: HTML in the text is shown as text,
+// plain text is always escaped (marked passes text through unescaped after an inline <pre>, <code>,
+// <kbd> or <script>, so the text renderer is replaced too), links keep only http, https, mailto, tel and relative addresses (admin/rules.js safeHref, the same
+// rule the admin preview uses), and the address is fully escaped so the browser reads exactly what
+// was checked. Markdown images are shown as their description only (the photo fields hold pictures).
+const marked = new Marked({
+  renderer: {
+    html({ text, block }) {
+      return block ? `<p>${esc(text.trim())}</p>\n` : esc(text);
+    },
+    link({ href, title, tokens }) {
+      const text = this.parser.parseInline(tokens);
+      const safe = safeHref(href);
+      if (!safe) return text;
+      return `<a href="${esc(safe)}"${title ? ` title="${esc(title)}"` : ''}>${text}</a>`;
+    },
+    image({ text }) {
+      return esc(text);
+    },
+    // Text that marked left raw (`escaped` is set after an inline <pre>, <code>, <kbd> or <script>) is
+    // escaped here the way marked escapes all other text, so &amp; and &#39; still read as & and '.
+    // Every other text token goes to marked's own text renderer (return false).
+    text(t) {
+      return !t.tokens && t.escaped ? escText(t.text) : false;
+    },
+  },
+});
 /** Markdown block (paragraphs, lists) to HTML. */
 export const md = (s) => marked.parse(String(s ?? '').trim());
 /** Markdown inline (one line, no wrapping <p>) to HTML. */

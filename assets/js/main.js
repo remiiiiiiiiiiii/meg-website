@@ -190,7 +190,16 @@
 
   // ---- Concerts. The build sorts rows by its own date; this re-checks against
   //      today so a finished concert never shows as upcoming, and moves it to the past list.
-  const today = new Date().toISOString().slice(0, 10);
+  //      "Today" is the date in Hong Kong, the site's zone (admin/rules.js SITE_ZONE), for every visitor.
+  const today = (function () {
+    try {
+      const p = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Hong_Kong", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+      const get = (t) => p.find((x) => x.type === t).value;
+      return get("year") + "-" + get("month") + "-" + get("day");
+    } catch (e) {
+      return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10); // Hong Kong is UTC+8 all year
+    }
+  })();
   document.querySelectorAll("#concert-list-home, #concert-list-full").forEach((list) => {
     const limit = Number(list.dataset.limit) || Infinity;
     let shown = 0;

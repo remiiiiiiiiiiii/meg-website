@@ -5,21 +5,25 @@
 //   src/templates/pages.mjs    one function per page, returns an HTML string
 //   src/templates/parts.mjs    fragments reused across pages (concert rows, cards)
 //   src/templates/helpers.mjs  esc() for plain text, md()/mdi() for Markdown (marked)
-// Every text value from content/*.json passes through esc() or Markdown, never raw.
+// Every text value from content/*.json passes through esc() or Markdown, never raw. The Markdown
+// renderer shows HTML in the text as text and keeps only http, https, mailto, tel and relative links.
 //
 // Steps: read every content/*.json (a bad file stops the build and names it),
 // check each against content/schema.json (scripts/validate-content.mjs),
 // render the 11 pages, copy assets/ (and admin/ if present) into dist/,
-// write dist/version.json { sha, built }.
+// write dist/version.json { sha, built, committed } (committed: scripts/commit-date.mjs).
 //
-// Concerts: rows dated before today (build date) are dropped from the HTML, and
-// main.js hides any row whose date has passed since the build.
+// Concerts: rows dated before today (build date, in Hong Kong) are dropped from the HTML, and
+// main.js hides any row whose date has passed since the build (also by the date in Hong Kong).
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as pages from '../src/templates/pages.mjs';
 import { validate } from './validate-content.mjs';
+import { localFiles } from '../api/_lib/content.js';
+import { SITE_ZONE, todayIn } from '../admin/rules.js';
+import { commitDate } from './commit-date.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -48,9 +52,16 @@ if (problems.length) {
   console.error(`Content does not match content/schema.json:\n  ${problems.join('\n  ')}`);
   process.exit(1);
 }
+// A path to a file that is not in the repo gives a missing photo, video or audio clip. The admin refuses
+// new ones; this names any that are left (audio clips listed before their files arrive are expected).
+const absent = REQUIRED.flatMap((n) => localFiles(ctx[n], schema.files[n].fields, n))
+  .filter((r) => !fs.existsSync(path.join(root, r.value)));
+if (absent.length) console.warn(`Files not in the repo (shown without them on the site):\n  ${absent.map((r) => `${r.where}  ${r.value}`).join('\n  ')}`);
+
+// "Today" is the date in Hong Kong (SITE_ZONE), the same rule as the admin and assets/js/main.js.
 const now = new Date();
-ctx.today = now.toISOString().slice(0, 10);
-ctx.year = String(now.getUTCFullYear());
+ctx.today = todayIn(SITE_ZONE, now);
+ctx.year = ctx.today.slice(0, 4);
 
 // ---- render -------------------------------------------------------------
 fs.rmSync(dist, { recursive: true, force: true });
@@ -83,9 +94,11 @@ if (fs.existsSync(path.join(root, 'admin'))) {
   });
 }
 
+// `committed` is what the admin compares with a save's own commit date; `built` is kept for people.
+const committed = await commitDate({ cwd: root });
 fs.writeFileSync(
   path.join(dist, 'version.json'),
-  JSON.stringify({ sha: process.env.VERCEL_GIT_COMMIT_SHA || 'local', built: now.toISOString() }) + '\n',
+  JSON.stringify({ sha: process.env.VERCEL_GIT_COMMIT_SHA || 'local', built: now.toISOString(), ...(committed && { committed }) }) + '\n',
 );
 
 console.log(`Built ${Object.keys(PAGES).length} pages into dist/ (${ctx.today})`);

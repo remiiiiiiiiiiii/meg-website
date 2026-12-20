@@ -58,6 +58,7 @@ function githubStore(env) {
     return accept.includes('raw') ? r.text() : r.json();
   }
 
+  const listings = new Map();
   const refPath = `/git/ref/heads/${branch}`;
   const head = async () => (await gh('GET', refPath)).object.sha;
   const readAt = (name, ref) => gh('GET', `/contents/${collectionPath(name)}?ref=${encodeURIComponent(ref)}`, null, 'application/vnd.github.raw+json');
@@ -69,6 +70,16 @@ function githubStore(env) {
       const sha = await head();
       const text = await readAt(name, sha);
       return { text, head: sha };
+    },
+    // True when a file is on the branch. Lists the folder once per request (one call for many files).
+    async exists(filePath) {
+      const dir = filePath.slice(0, filePath.lastIndexOf('/'));
+      if (!listings.has(dir)) {
+        listings.set(dir, gh('GET', `/contents/${dir.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(branch)}`)
+          .then((items) => new Set(Array.isArray(items) ? items.map((x) => x.path) : []))
+          .catch((e) => { if (e instanceof ApiError && e.code === 'github_missing') return new Set(); throw e; }));
+      }
+      return (await listings.get(dir)).has(filePath);
     },
     async putBlob(buffer) {
       const r = await gh('POST', '/git/blobs', { content: buffer.toString('base64'), encoding: 'base64' });
@@ -95,7 +106,8 @@ function githubStore(env) {
         if (e instanceof ApiError && e.code === 'github_ref_moved') throw conflict();
         throw e;
       }
-      return { commit: created.sha, head: created.sha };
+      // The commit's own date (set by GitHub): the admin compares it with version.json `committed`.
+      return { commit: created.sha, head: created.sha, committed: created.committer?.date || null };
     },
   };
 }
@@ -125,6 +137,10 @@ function fsStore(env) {
   return {
     name: 'fs',
     head: async () => 'local',
+    async exists(filePath) {
+      const target = path.resolve(root, filePath);
+      return target.startsWith(root + path.sep) && fs.existsSync(target) && fs.statSync(target).isFile();
+    },
     async read(name) {
       return { text: fs.readFileSync(file(name), 'utf8'), head: fileHash(name) };
     },
@@ -140,8 +156,9 @@ function fsStore(env) {
       if (current === text && uploads.length === 0) return { unchanged: true, head: fileHash(name) };
       fs.writeFileSync(file(name), text);
       const sha = crypto.randomBytes(20).toString('hex');
-      globalThis.__megLastCommit = sha;
-      return { commit: sha, head: fileHash(name) };
+      const committed = new Date().toISOString();
+      globalThis.__megLastCommit = { sha, committed }; // read by scripts/dev.mjs for its /version.json
+      return { commit: sha, head: fileHash(name), committed };
     },
   };
 }

@@ -26,18 +26,34 @@ const TYPES = {
   '.webp': 'image/webp', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.ico': 'image/x-icon',
 };
 
-let liveSha = 'local';
+// The response headers vercel.json sets in production (Content-Security-Policy and the rest), so the
+// admin is tried here under the same rules. Cache-Control stays no-store on this laptop server.
+const VERCEL_HEADERS = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8')).headers || [];
+function productionHeaders(pathname) {
+  const out = {};
+  for (const rule of VERCEL_HEADERS) {
+    if (!new RegExp(`^${rule.source}$`).test(pathname)) continue;
+    for (const { key, value } of rule.headers) if (key.toLowerCase() !== 'cache-control') out[key] = value;
+  }
+  return out;
+}
+
+// Like the real version.json: the commit the live build was made from, its date, and when it was built.
+let live = { sha: 'local', committed: new Date().toISOString() };
+let builtAt = new Date().toISOString();
 let building = false;
 let again = false;
 
 function build() {
   if (building) { again = true; return; }
   building = true;
+  const from = globalThis.__megLastCommit || live; // the save this build starts from, as a real deploy would
   const p = spawn(process.execPath, ['scripts/build.mjs'], { cwd: root, stdio: 'inherit' });
   p.on('exit', () => {
     building = false;
     if (again) { again = false; build(); return; }
-    liveSha = globalThis.__megLastCommit || liveSha;
+    live = from;
+    builtAt = new Date().toISOString();
   });
 }
 
@@ -53,7 +69,7 @@ function serveStatic(url, res) {
   let p = decodeURIComponent(url.pathname);
   if (p === '/version.json') {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-    return res.end(JSON.stringify({ sha: liveSha, built: new Date().toISOString() }));
+    return res.end(JSON.stringify({ sha: live.sha, built: builtAt, committed: live.committed }));
   }
   const candidates = [p, p + '.html', path.join(p, 'index.html')];
   for (const c of candidates) {
@@ -63,7 +79,7 @@ function serveStatic(url, res) {
     if (!file.startsWith(top + path.sep) && file !== top) break;
     if (top === root && /\/admin\/(README\.md|tests|\.)/.test(c)) break;
     if (fs.existsSync(file) && fs.statSync(file).isFile()) {
-      res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+      res.writeHead(200, { ...productionHeaders(url.pathname), 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
       return fs.createReadStream(file).pipe(res);
     }
   }

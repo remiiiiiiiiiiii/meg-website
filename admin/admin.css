@@ -33,7 +33,14 @@
 }
 .icon-btn:hover { background: var(--color-paper-3); color: var(--color-ink); }
 .icon-btn:disabled { color: var(--color-rule); cursor: not-allowed; background: transparent; }
-.icon-btn.small { width: 36px; min-height: 36px; }
+/* Chip remove buttons keep the full 44px target; the chip pulls its padding in so it stays compact. */
+.icon-btn.small { width: var(--hit); min-height: var(--hit); margin-block: -4px; }
+
+.skip-link { position: absolute; left: var(--space-sm); top: -100px; z-index: var(--z-toast); padding: var(--space-xs) var(--space-md); border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-paper); text-decoration: none; }
+.skip-link:focus { top: var(--space-sm); }
+.skip-link[hidden] { display: none; }
+.editor:focus, .editor h1:focus { outline: none; }
+.editor h1:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
 
 input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="time"], input:not([type]), select, textarea {
   width: 100%; padding: var(--space-sm) var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-pill);
@@ -186,6 +193,10 @@ a:hover { text-decoration-thickness: 2px; }
 .bar .btn { flex: none; min-width: 9rem; }
 .problems { margin-top: var(--space-md); padding: var(--space-sm) var(--space-md); border: 1px solid var(--color-error); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--color-error) 7%, var(--color-paper)); }
 .problems[hidden] { display: none; }
+.conflict .btn { margin-top: var(--space-sm); }
+.link-error { margin-top: calc(var(--space-2xs) * -1); }
+.link-error[hidden] { display: none; }
+.field.needs-check > label::after { content: "Check this matches the new photo"; margin-left: var(--space-xs); color: var(--color-error); font-size: var(--text-sm); }
 .problems ul { margin: var(--space-xs) 0 0; padding-left: var(--space-lg); }
 
 .toast {
