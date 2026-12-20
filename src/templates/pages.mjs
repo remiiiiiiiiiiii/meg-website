@@ -70,15 +70,12 @@ export function home(ctx) {
         </div>`, actions: `
           <a class="link" href="biography.html">${esc(label(h.intro_link_label))}</a>` })}
 
-  ${tile({ id: 'home-listen', heading: h.listen_label, cls: 'tile--film', body: `
-        <figure class="film" data-loop>
-          <video class="film__video" muted loop playsinline preload="none" poster="${esc(h.listen_poster)}" width="1280" height="536" aria-hidden="true" data-autoplay>
-            <source src="${esc(h.listen_video)}" type="video/mp4">
-          </video>
-          <button class="icon-btn icon-btn--on-film" type="button" data-loop-toggle aria-label="Pause the film">${icon.pause(20)}${icon.play(20)}</button>
-        </figure>
-        <p class="lead">${esc(h.listen_pitch)}</p>`, actions: `
-          <a class="btn" href="listen.html">${esc(label(h.listen_button_label))}</a>` })}
+  ${tile({ id: 'home-teaching', heading: t.eyebrow, cls: 'tile--teaching', body: `
+        <p class="lead">${esc(t.intro)}</p>
+        <ul class="rows">
+          ${t.offerings.map((o) => `<li><h3>${esc(o.title)}</h3><p>${esc(o.detail)}</p></li>`).join('\n          ')}
+        </ul>`, actions: `
+          <a class="link" href="teaching.html">${esc(t.heading)}</a>` })}
 
   ${tile({ id: 'home-schedule', heading: h.schedule_label, cls: 'tile--schedule', scope: 'data-concert-scope', body: `
         <ul class="gigs gigs--compact" id="concert-list-home" data-limit="3"${next.length ? '' : ' hidden'}>
@@ -96,12 +93,15 @@ export function home(ctx) {
         </div>` : ''}`, actions: `
           <a class="link" href="schedule.html">${esc(label(h.schedule_link_label))}</a>` })}
 
-  ${tile({ id: 'home-teaching', heading: t.eyebrow, cls: 'tile--teaching', body: `
-        <p class="lead">${esc(t.intro)}</p>
-        <ul class="rows">
-          ${t.offerings.map((o) => `<li><h3>${esc(o.title)}</h3><p>${esc(o.detail)}</p></li>`).join('\n          ')}
-        </ul>`, actions: `
-          <a class="link" href="teaching.html">${esc(t.heading)}</a>` })}
+  ${tile({ id: 'home-listen', heading: h.listen_label, cls: 'tile--film', body: `
+        <figure class="film" data-loop>
+          <video class="film__video" muted loop playsinline preload="none" poster="${esc(h.listen_poster)}" width="1280" height="536" aria-hidden="true" data-autoplay>
+            <source src="${esc(h.listen_video)}" type="video/mp4">
+          </video>
+          <button class="icon-btn icon-btn--on-film" type="button" data-loop-toggle aria-label="Pause the film">${icon.pause(20)}${icon.play(20)}</button>
+        </figure>
+        <p class="lead">${esc(h.listen_pitch)}</p>`, actions: `
+          <a class="btn" href="listen.html">${esc(label(h.listen_button_label))}</a>` })}
 
   ${contactTile(ctx)}
     </div>

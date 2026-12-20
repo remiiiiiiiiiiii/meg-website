@@ -38,10 +38,10 @@
   --radius-control: var(--radius-pill);
   --text-name: clamp(4.5rem, 10.4vw, 9.5rem);
   --shadow-pressed: inset 1px 1px 2px oklch(30% 0.03 55 / 0.14);
-  /* the home bento: the space around and between tiles, and inside every tile */
-  --bento-pad: var(--section-gap);
-  --bento-gap-x: 56px;
-  --bento-gap-y: 80px;
+  /* the home bento: the space above, between and below the tiles, and inside every tile */
+  --bento-pad-top: 104px;
+  --bento-pad-bottom: var(--section-gap-s);
+  --bento-gap: 40px;
   --tile-pad: 48px;
   --tile-head-gap: var(--space-xl);
   --text-tile: clamp(2rem, 1.6vw + 1.5rem, 3rem);
@@ -211,19 +211,38 @@ a:not([class]):hover { text-decoration-thickness: 2px; }
 .hero__line { margin-top: var(--space-xl); max-width: 28ch; color: var(--color-ink); }
 
 /* ------------------------------------------------------------ home: the bento below the hero
-   Six tiles on the 12-column grid, two to a row: Silver Skies and Biography, Listen & Watch and Schedule,
-   Teaching and Contact. Every tile is a paper-2 well with a hairline edge, the same padding, its name as the
-   heading at one size and one offset, and its actions on the bottom edge. Tiles in a row share their top and height. */
-.bento { padding-block: var(--bento-pad); }
-.bento__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--bento-gap-x); row-gap: var(--bento-gap-y); align-items: stretch; }
+   Six tiles on one 12-column grid, a mosaic: the tiles differ in width and height, every edge sits on a grid
+   line, one gap runs between them both ways, and the outline is a clean rectangle. Every tile is a paper-2 well
+   with a hairline edge, the same padding, its name as the same heading, the actions on its bottom edge. */
+.bento { padding-block: var(--bento-pad-top) var(--bento-pad-bottom); }
+.bento__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--bento-gap); align-items: stretch; }
 .tile { display: flex; flex-direction: column; min-width: 0; padding: var(--tile-pad); background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule-soft); }
-.tile--album, .tile--film, .tile--teaching { grid-column: 1 / span 7; }
-.tile--bio, .tile--schedule, .tile--contact { grid-column: 8 / span 5; }
+.tile--album { grid-area: album; } .tile--bio { grid-area: bio; } .tile--film { grid-area: film; }
+.tile--schedule { grid-area: sched; } .tile--teaching { grid-area: teach; } .tile--contact { grid-area: contact; }
+/* Desktop: Silver Skies and the Biography share the top band; below, four tiles interlock on staggered seams.
+   With no upcoming concerts the Schedule (the empty line and three recent rows) is the tall tile on the right;
+   with upcoming concerts it is short, so it moves above the film and Teaching takes the right. The film is the
+   one tile that grows, from its own 2.39:1 frame, so the bottom edge stays straight in both states. */
+.bento__grid {
+  grid-template-areas:
+    "album album album album album album album album bio     bio     bio     bio"
+    "teach teach teach teach teach teach teach sched   sched   sched   sched   sched"
+    "film  film  film  film  film  film  film  sched   sched   sched   sched   sched"
+    "film  film  film  film  film  film  film  contact contact contact contact contact";
+}
+.bento__grid:has(#concert-list-home:not([hidden])) {
+  grid-template-areas:
+    "album album album album album album album album bio     bio     bio     bio"
+    "sched sched sched sched sched sched sched teach   teach   teach   teach   teach"
+    "film  film  film  film  film  film  film  teach   teach   teach   teach   teach"
+    "film  film  film  film  film  film  film  contact contact contact contact contact";
+}
+.tile--album .tile__split { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 .tile__head { max-width: none; font-size: var(--text-tile); line-height: 1; }
 .tile__body { flex: 1 0 auto; display: flex; flex-direction: column; gap: var(--space-lg); margin-top: var(--tile-head-gap); min-width: 0; }
 .tile__actions { min-height: 48px; margin-top: var(--space-xl); }
 .tile__text > * + * { margin-top: var(--space-md); }
-.tile__split { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: var(--space-xl); row-gap: var(--space-lg); align-items: start; }
+.tile__split { display: grid; column-gap: var(--space-xl); row-gap: var(--space-lg); align-items: start; }
 .tile__sleeve { margin: 0; }
 .tile__sleeve img { width: 100%; aspect-ratio: 1; object-fit: cover; outline: 1px solid var(--color-photo-edge); outline-offset: -1px; }
 .tile__sleeve .caption { margin-top: var(--space-sm); }
@@ -232,8 +251,12 @@ a:not([class]):hover { text-decoration-thickness: 2px; }
 .tile__sub h3 { margin-bottom: var(--space-md); font-size: var(--text-title); }
 .tile p a:not([class]) { color: var(--color-ink); text-decoration-color: var(--color-accent); }
 .tile .facts > div:first-child { border-top-color: var(--color-ink); }
-.tile .film { flex: 1 0 auto; aspect-ratio: 16 / 9; } /* at least 16:9, and taller when the Schedule beside it is taller, so no hole opens under the pitch */
-.tile--bio .photo--wide { aspect-ratio: 16 / 9; }
+/* the two pictures that may grow: the film and the foyer photograph start from the film's own 2.39:1 frame and
+   grow to fill their tile, so a tile taller than its words fills with picture, never with an empty band above the
+   actions. The photograph keeps Megan's face in frame at its widest crop. */
+.tile .film { flex: 1 0 auto; aspect-ratio: 1280 / 536; }
+.tile--bio .photo--wide { flex: 1 0 auto; aspect-ratio: 1280 / 536; }
+.tile--bio .photo--wide > img { object-position: 50% 25%; }
 .rows { margin: 0; padding: 0; list-style: none; border-top: var(--rule-head) solid var(--color-ink); }
 .rows li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--gap-columns); align-items: baseline; padding: var(--space-lg) 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
 .rows h3 { font-size: var(--text-title); }
@@ -507,16 +530,32 @@ html.js-motion [data-hero-aside] { opacity: 0; }
 
 /* ------------------------------------------------------------ tablet and phone */
 @media (max-width: 85rem) {
-  :root { --bento-gap-x: 48px; --tile-pad: 40px; }
+  :root { --tile-pad: 40px; }
+  /* small desktop and tablet: Silver Skies and the Biography each take the full width, then the same four tiles
+     interlock on two columns of six, with the same swap when concerts are coming up */
+  .bento__grid {
+    grid-template-areas:
+      "album album album album album album album   album   album   album   album   album"
+      "bio   bio   bio   bio   bio   bio   bio     bio     bio     bio     bio     bio"
+      "teach teach teach teach teach teach sched   sched   sched   sched   sched   sched"
+      "film  film  film  film  film  film  sched   sched   sched   sched   sched   sched"
+      "film  film  film  film  film  film  contact contact contact contact contact contact";
+  }
+  .bento__grid:has(#concert-list-home:not([hidden])) {
+    grid-template-areas:
+      "album album album album album album album   album   album   album   album   album"
+      "bio   bio   bio   bio   bio   bio   bio     bio     bio     bio     bio     bio"
+      "sched sched sched sched sched sched teach   teach   teach   teach   teach   teach"
+      "film  film  film  film  film  film  teach   teach   teach   teach   teach   teach"
+      "film  film  film  film  film  film  contact contact contact contact contact contact";
+  }
+  .tile--album .tile__split, .tile--bio .tile__body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .tile--bio .tile__body { display: grid; column-gap: var(--space-xl); align-content: start; }
+  .tile--bio .photo--wide { aspect-ratio: 3 / 2; }
 }
 @media (max-width: 75rem) {
-  :root { --bento-gap-y: 64px; }
+  :root { --bento-gap: 32px; --bento-pad-top: 88px; --bento-pad-bottom: 120px; }
   .nav__links { gap: var(--space-md); }
-  /* the bento stacks: one tile to a row, full width, the same order; inside, the content keeps two columns */
-  .bento__grid { grid-template-columns: minmax(0, 1fr); }
-  .tile--album, .tile--film, .tile--teaching, .tile--bio, .tile--schedule, .tile--contact { grid-column: 1 / -1; }
-  .tile--bio .tile__body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-xl); align-content: start; }
-  .tile--bio .photo--wide { aspect-ratio: 4 / 5; }
 }
 @media (max-width: 60rem) {
   :root { --nav-h: 56px; --nav-top: var(--space-xs); --page-top: var(--space-3xl); }
@@ -542,7 +581,11 @@ html.js-motion [data-hero-aside] { opacity: 0; }
   .hero__inner { padding-block: var(--space-xl) var(--space-2xl); }
   .hero__name { font-size: clamp(3.75rem, 15vw, 7rem); }
   .hero__line { margin-top: var(--space-lg); }
-  :root { --bento-gap-y: 56px; }
+  /* under 60rem the tiles stack in one column, in the order they are read; inside, the content keeps two columns */
+  :root { --bento-pad-top: 72px; --bento-pad-bottom: 96px; }
+  .bento__grid, .bento__grid:has(#concert-list-home:not([hidden])) { grid-template-columns: minmax(0, 1fr); grid-template-areas: none; }
+  .tile--album, .tile--film, .tile--teaching, .tile--bio, .tile--schedule, .tile--contact { grid-area: auto; }
+  .tile .film { aspect-ratio: 16 / 9; } /* a stacked tile never needs to grow, so the film takes its usual 16:9 */
 
   .opening__grid, .opening__text, .record__grid, .essay__grid, .bio__grid, .bio-more__grid, .archive__grid, .audio__grid, .solo__grid, .catalogue__head, .review__grid, .letter__grid, .offer__grid, .enquiry__grid, .watch__grid { grid-template-columns: minmax(0, 1fr); }
   .opening__grid > *, .opening__text > *, .record__grid > *, .essay__grid > *, .bio__grid > *, .bio-more__grid > *, .archive__grid > *, .audio__grid > *, .solo__grid > *, .catalogue__head > *, .review__grid > *, .letter__grid > *, .offer__grid > *, .enquiry__grid > *, .watch__grid > *, .archive .gigs, .audio .tracks, .audio__note { grid-column: 1 / -1 !important; grid-row: auto !important; }
@@ -569,8 +612,8 @@ html.js-motion [data-hero-aside] { opacity: 0; }
   .watch__description { max-height: none; }
 }
 @media (max-width: 40rem) {
-  :root { --bento-gap-y: 40px; --tile-pad: 24px; --tile-head-gap: var(--space-lg); }
-  .tile__split, .tile--bio .tile__body { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-lg); }
+  :root { --bento-gap: 24px; --bento-pad-top: 56px; --bento-pad-bottom: 72px; --tile-pad: 24px; --tile-head-gap: var(--space-lg); }
+  .tile--album .tile__split, .tile--bio .tile__body { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-lg); }
   .tile--bio .photo--wide { aspect-ratio: 16 / 9; }
   .tile__sleeve { max-width: 20rem; }
   .nav { padding-inline: var(--space-xs); }
