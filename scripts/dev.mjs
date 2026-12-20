@@ -26,6 +26,18 @@ const TYPES = {
   '.webp': 'image/webp', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.ico': 'image/x-icon',
 };
 
+// The response headers vercel.json sets in production (Content-Security-Policy and the rest), so the
+// admin is tried here under the same rules. Cache-Control stays no-store on this laptop server.
+const VERCEL_HEADERS = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8')).headers || [];
+function productionHeaders(pathname) {
+  const out = {};
+  for (const rule of VERCEL_HEADERS) {
+    if (!new RegExp(`^${rule.source}$`).test(pathname)) continue;
+    for (const { key, value } of rule.headers) if (key.toLowerCase() !== 'cache-control') out[key] = value;
+  }
+  return out;
+}
+
 let liveSha = 'local';
 let builtAt = new Date().toISOString(); // like the real version.json: when the live build was made
 let building = false;
@@ -65,7 +77,7 @@ function serveStatic(url, res) {
     if (!file.startsWith(top + path.sep) && file !== top) break;
     if (top === root && /\/admin\/(README\.md|tests|\.)/.test(c)) break;
     if (fs.existsSync(file) && fs.statSync(file).isFile()) {
-      res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+      res.writeHead(200, { ...productionHeaders(url.pathname), 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
       return fs.createReadStream(file).pipe(res);
     }
   }

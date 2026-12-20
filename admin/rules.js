@@ -93,6 +93,7 @@ export function markdownProblems(src) {
   }
   const links = [...text.matchAll(/\]\(\s*<?([^)\s>]*)>?(?:\s+[^)]*)?\)/g)].map((m) => m[1]);
   links.push(...[...text.matchAll(/<([A-Za-z][A-Za-z0-9+.-]{1,31}:[^>\s]*)>/g)].map((m) => m[1]));
+  links.push(...[...text.matchAll(/^ {0,3}\[[^\]]+\]:\s*<?([^\s>]+)>?/gm)].map((m) => m[1])); // [1]: address
   for (const href of links) {
     const plain = decodeEntities(href);
     if (!isLink(plain)) out.push(`has a link to "${plain.slice(0, 80)}" that won't work. For a link, ${LINK_HELP}`);

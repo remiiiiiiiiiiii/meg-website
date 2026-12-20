@@ -97,4 +97,6 @@ test('finding 3: the validator names HTML and bad links in Markdown', () => {
   assert.match(markdownProblems('<javascript:alert(1)>')[0], /won't work/);
   assert.match(markdownProblems('[x](schedule)')[0], /won't work/);
   assert.equal(markdownProblems('3 < 4 and 5 > 2').length, 0);
+  assert.match(markdownProblems('[ref][1]\n\n[1]: javascript:alert(1)')[0], /won't work/);
+  assert.equal(markdownProblems('[ref][1]\n\n[1]: https://ok.example').length, 0);
 });
