@@ -232,7 +232,7 @@ a:not([class]):hover { text-decoration-thickness: 2px; }
 .tile__sub h3 { margin-bottom: var(--space-md); font-size: var(--text-title); }
 .tile p a:not([class]) { color: var(--color-ink); text-decoration-color: var(--color-accent); }
 .tile .facts > div:first-child { border-top-color: var(--color-ink); }
-.tile .film { aspect-ratio: 16 / 9; }
+.tile .film { flex: 1 0 auto; aspect-ratio: 16 / 9; } /* at least 16:9, and taller when the Schedule beside it is taller, so no hole opens under the pitch */
 .tile--bio .photo--wide { aspect-ratio: 16 / 9; }
 .rows { margin: 0; padding: 0; list-style: none; border-top: var(--rule-head) solid var(--color-ink); }
 .rows li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--gap-columns); align-items: baseline; padding: var(--space-lg) 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
@@ -506,9 +506,17 @@ html.js-motion [data-hero-photo] img { transform: scale(1.04); }
 html.js-motion [data-hero-aside] { opacity: 0; }
 
 /* ------------------------------------------------------------ tablet and phone */
+@media (max-width: 85rem) {
+  :root { --bento-gap-x: 48px; --tile-pad: 40px; }
+}
 @media (max-width: 75rem) {
-  :root { --bento-gap-x: 40px; --bento-gap-y: 64px; --tile-pad: 40px; }
+  :root { --bento-gap-y: 64px; }
   .nav__links { gap: var(--space-md); }
+  /* the bento stacks: one tile to a row, full width, the same order; inside, the content keeps two columns */
+  .bento__grid { grid-template-columns: minmax(0, 1fr); }
+  .tile--album, .tile--film, .tile--teaching, .tile--bio, .tile--schedule, .tile--contact { grid-column: 1 / -1; }
+  .tile--bio .tile__body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-xl); align-content: start; }
+  .tile--bio .photo--wide { aspect-ratio: 4 / 5; }
 }
 @media (max-width: 60rem) {
   :root { --nav-h: 56px; --nav-top: var(--space-xs); --page-top: var(--space-3xl); }
@@ -534,13 +542,7 @@ html.js-motion [data-hero-aside] { opacity: 0; }
   .hero__inner { padding-block: var(--space-xl) var(--space-2xl); }
   .hero__name { font-size: clamp(3.75rem, 15vw, 7rem); }
   .hero__line { margin-top: var(--space-lg); }
-
-  /* the bento stacks: one tile to a row, full width, the same order */
   :root { --bento-gap-y: 56px; }
-  .bento__grid { grid-template-columns: minmax(0, 1fr); }
-  .tile--bio .tile__body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-xl); align-content: start; }
-  .tile--bio .photo--wide { aspect-ratio: 4 / 5; }
-  .tile--album, .tile--film, .tile--teaching, .tile--bio, .tile--schedule, .tile--contact { grid-column: 1 / -1; }
 
   .opening__grid, .opening__text, .record__grid, .essay__grid, .bio__grid, .bio-more__grid, .archive__grid, .audio__grid, .solo__grid, .catalogue__head, .review__grid, .letter__grid, .offer__grid, .enquiry__grid, .watch__grid { grid-template-columns: minmax(0, 1fr); }
   .opening__grid > *, .opening__text > *, .record__grid > *, .essay__grid > *, .bio__grid > *, .bio-more__grid > *, .archive__grid > *, .audio__grid > *, .solo__grid > *, .catalogue__head > *, .review__grid > *, .letter__grid > *, .offer__grid > *, .enquiry__grid > *, .watch__grid > *, .archive .gigs, .audio .tracks, .audio__note { grid-column: 1 / -1 !important; grid-row: auto !important; }
