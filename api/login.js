@@ -25,11 +25,30 @@ function tooMany(key, now = Date.now()) {
   if (!e || now - e.since > WINDOW_MS) { fails.delete(key); return false; }
   return e.count >= MAX_FAILS;
 }
-function noteFail(key, now = Date.now()) {
+// The map is kept small without ever resetting a lockout that is still running: entries whose window
+// is over go first; past MAX_ENTRIES, counters that have not reached the limit go, oldest first; only past
+// HARD_MAX (thousands of locked addresses, 8 wrong tries each) do the oldest lockouts go.
+export const MAX_ENTRIES = 1000;
+export const HARD_MAX = 10000;
+export function noteFail(key, now = Date.now()) {
   const e = fails.get(key);
-  if (!e || now - e.since > WINDOW_MS) fails.set(key, { since: now, count: 1 });
-  else e.count += 1;
-  if (fails.size > 500) fails.clear();
+  if (!e || now - e.since > WINDOW_MS) {
+    fails.delete(key); // re-added at the end, so the map stays in order of `since`
+    fails.set(key, { since: now, count: 1 });
+  } else e.count += 1;
+  if (fails.size <= MAX_ENTRIES) return;
+  for (const [k, v] of fails) {
+    if (now - v.since <= WINDOW_MS) break;
+    fails.delete(k);
+  }
+  for (const [k, v] of fails) {
+    if (fails.size <= MAX_ENTRIES) break;
+    if (v.count < MAX_FAILS && k !== key) fails.delete(k);
+  }
+  for (const k of fails.keys()) {
+    if (fails.size <= HARD_MAX) break;
+    if (k !== key) fails.delete(k);
+  }
 }
 
 export default route(async (req, res) => {

@@ -43,6 +43,8 @@ After 8 wrong passwords in 15 minutes, sign-in pauses for the rest of that windo
 browser that has signed in here before (a signed `meg_device` cookie, which gives no access by itself) and per
 address for every other one. So someone guessing on the same school or café Wi-Fi does not lock Megan out of her own
 phone or laptop, and a guesser still gets only 8 tries per address. Each Vercel instance counts on its own.
+The counters are trimmed by age (finished windows first, then counters below 8), never all at once, so wrong tries
+from many addresses cannot lift a lockout that is still running.
 
 ## Which day is "today"
 

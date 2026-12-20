@@ -46,7 +46,8 @@ export default route(async (req, res) => {
     if (used.has(u.path)) uploads.push({ path: u.path, blob: u.blob });
   }
   if (typeof body.head !== 'string' || body.head.length > 80) throw new ApiError(400, 'body', 'The request could not be read.');
-  const missing = await missingFiles(name, body.data, store, new Set(sent.map((u) => u.path)), schema);
+  // Only the uploads checked above (the first 200, used by the content) count as files this save brings.
+  const missing = await missingFiles(name, body.data, store, new Set(uploads.map((u) => u.path)), schema);
   if (missing.length) {
     throw new ApiError(422, 'invalid', 'Some fields need a look before this can be published.', { problems: missing.slice(0, 20) });
   }

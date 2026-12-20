@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import login, { fails } from '../api/login.js';
+import login, { fails, noteFail, MAX_ENTRIES, HARD_MAX } from '../api/login.js';
 import content from '../api/content.js';
 import upload, { sniff, safeName } from '../api/upload.js';
 import { sessionCookie } from '../api/_lib/auth.js';
@@ -381,4 +381,53 @@ test('finding 10: a browser that signed in before keeps its own counter, so othe
     const elsewhere = { ...CSRF, 'x-forwarded-for': '198.51.100.7', cookie: mine.cookie };
     assert.equal((await call(login, { method: 'POST', headers: elsewhere, body: { password: 'pw-test' } })).statusCode, 429);
   } finally { fails.clear(); restore(); }
+});
+
+// ---- review 4 ------------------------------------------------------------------------------
+
+test('review 4: wrong passwords from many addresses never reset a lockout that is still running', async () => {
+  const restore = setEnv(base);
+  try {
+    fails.clear();
+    const locked = { ...CSRF, 'x-forwarded-for': '203.0.113.77' };
+    for (let i = 0; i < 8; i++) assert.equal((await call(login, { method: 'POST', headers: locked, body: { password: 'nope' } })).statusCode, 401);
+    // One wrong try each from far more addresses than the map keeps.
+    const now = Date.now();
+    for (let i = 0; i < MAX_ENTRIES * 3; i++) noteFail(`ip:10.0.${i >> 8}.${i & 255}`, now);
+    assert.ok(fails.size <= MAX_ENTRIES + 1, `the map stays small (${fails.size})`);
+    assert.equal((await call(login, { method: 'POST', headers: locked, body: { password: 'pw-test' } })).statusCode, 429, 'still locked');
+    // Entries whose 15 minutes are over are the first to go.
+    fails.clear();
+    noteFail('ip:old', now - 16 * 60 * 1000);
+    for (let i = 0; i < 8; i++) noteFail('ip:locked', now);
+    for (let i = 0; i < MAX_ENTRIES; i++) noteFail(`ip:new${i}`, now);
+    assert.equal(fails.has('ip:old'), false);
+    assert.equal(fails.get('ip:locked').count, 8);
+    // Even thousands of locked addresses leave the map bounded.
+    fails.clear();
+    for (let i = 0; i < HARD_MAX + 50; i++) { const e = { since: now, count: 8 }; fails.set(`ip:x${i}`, e); }
+    noteFail('ip:one-more', now);
+    assert.ok(fails.size <= HARD_MAX, `bounded (${fails.size})`);
+    assert.equal(fails.get('ip:one-more').count, 1);
+  } finally { fails.clear(); restore(); }
+});
+
+test('review 4: an image path past the first 200 uploads does not count as brought by the save', async () => {
+  const root = tempRoot();
+  const restore = setEnv({ ...base, CONTENT_BACKEND: 'fs', CONTENT_ROOT: root });
+  try {
+    const get = await call(content, { url: '/api/content?name=biography', headers: authed() });
+    const photo = 'assets/img/uploads/never-uploaded-12345678.jpg';
+    const data = { ...get.json.data, portrait: photo };
+    const filler = Array.from({ length: 200 }, (_, i) => ({ path: `assets/img/uploads/filler-${i}.jpg`, blob: null }));
+    const put = (uploads) => call(content, { method: 'PUT', url: '/api/content?name=biography', headers: authed(), body: { data, head: get.json.head, uploads } });
+    let r = await put([...filler, { path: photo, blob: null }]);
+    assert.equal(r.statusCode, 422, r.body);
+    assert.match(r.json.problems.join('\n'), /biography\.portrait/);
+    assert.equal(fs.existsSync(path.join(root, photo)), false);
+    // The same path among the first 200 is checked and counts (the fs backend wrote nothing for it either,
+    // so this only shows the path is accepted from the checked list).
+    r = await put([{ path: photo, blob: null }, ...filler.slice(1)]);
+    assert.notEqual(r.statusCode, 422, r.body);
+  } finally { restore(); fs.rmSync(root, { recursive: true, force: true }); }
 });
