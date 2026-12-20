@@ -526,7 +526,7 @@ html.js-motion [data-hero-aside] { opacity: 0; }
 
   /* the portrait sits as its own block under the nav, the name on paper beneath it */
   .hero { height: auto; min-height: 0; max-height: none; display: block; }
-  .hero__photo { position: relative; inset: auto; aspect-ratio: 5 / 4; }
+  .hero__photo { position: relative; inset: auto; aspect-ratio: 3 / 2; }
   .hero__photo > img { object-position: 74% 0; }
   .hero__inner { padding-block: var(--space-xl) var(--space-2xl); }
   .hero__name { font-size: clamp(3.75rem, 15vw, 7rem); }
