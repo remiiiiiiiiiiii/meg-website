@@ -9,7 +9,7 @@
   --dur-micro: 140ms; --dur-hover: 160ms; --dur-short: 220ms; --dur-short-out: 180ms;
   --dur-in: 550ms; --dur-lines: 700ms; --dur-image: 800ms; --dur-page: 240ms; --stagger-lines: 50ms; --stagger-rows: 40ms;
   --color-error: oklch(48% 0.19 27); --color-success: oklch(46% 0.12 150);
-  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 144px; --section-gap: 192px; --section-gap-l: 256px; --block-pad: var(--section-gap-s);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 144px; --section-gap: 192px; --section-gap-l: 256px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
   /* Atelier, refined: cleaner limewash paper, a deep warm near-black ink, one slate accent a step deeper. */
   --color-paper: oklch(96.4% 0.007 80); --color-paper-2: oklch(93.4% 0.010 78); --color-paper-3: oklch(90.4% 0.012 76);
