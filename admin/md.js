@@ -1,21 +1,25 @@
 // Tiny Markdown preview for the admin: paragraphs, line breaks, ## headings, "- " lists,
 // **bold**, *italic*, [text](address). Everything is escaped first, so it is safe to put in innerHTML.
-// It only has to look close to what the site's own renderer (marked) makes; the site stays the final word.
+// It follows the same rules as the site's own renderer (src/templates/helpers.mjs): HTML in the text
+// shows as text, a link is kept only when safeHref() allows its address, and a Markdown picture shows
+// as its description. The site stays the final word on layout.
+import { safeHref, isLink } from './rules.js';
+
+export { safeHref, isLink };
 
 export function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-export function safeHref(url) {
-  const u = String(url).trim();
-  return /^(https?:\/\/|mailto:|#|[A-Za-z0-9_\-./]+(\?[^\s]*)?(#[^\s]*)?$)/.test(u) && !/^\s*javascript:/i.test(u) ? u : null;
-}
+const UNESC = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
+const unesc = (s) => s.replace(/&(amp|lt|gt|quot|#39);/g, (m) => UNESC[m]);
 
 export function inline(text) {
   let out = esc(text);
+  out = out.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, alt) => alt);
   out = out.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, label, href) => {
-    const h = safeHref(href.replace(/&amp;/g, '&'));
-    return h ? `<a href="${esc(h)}" target="_blank" rel="noopener">${label}</a>` : m;
+    const h = safeHref(unesc(href));
+    return h ? `<a href="${esc(h)}" target="_blank" rel="noopener">${label}</a>` : label;
   });
   out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   out = out.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');

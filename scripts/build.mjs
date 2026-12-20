@@ -5,7 +5,8 @@
 //   src/templates/pages.mjs    one function per page, returns an HTML string
 //   src/templates/parts.mjs    fragments reused across pages (concert rows, cards)
 //   src/templates/helpers.mjs  esc() for plain text, md()/mdi() for Markdown (marked)
-// Every text value from content/*.json passes through esc() or Markdown, never raw.
+// Every text value from content/*.json passes through esc() or Markdown, never raw. The Markdown
+// renderer shows HTML in the text as text and keeps only http, https, mailto, tel and relative links.
 //
 // Steps: read every content/*.json (a bad file stops the build and names it),
 // check each against content/schema.json (scripts/validate-content.mjs),

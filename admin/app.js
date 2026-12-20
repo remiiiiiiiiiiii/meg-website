@@ -407,31 +407,50 @@ function buildMarkdown(f, common, val, set) {
     if (!inlineOnly) grow(control);
   };
   const linkRow = h('div', { class: 'link-row', hidden: true });
-  const linkInput = h('input', { type: 'text', inputmode: 'url', placeholder: 'https://', 'aria-label': 'Web address for the link', autocomplete: 'off' });
+  const linkErrId = nextId();
+  const linkInput = h('input', { type: 'text', inputmode: 'url', placeholder: 'https://', 'aria-label': 'Web address for the link', autocomplete: 'off', 'aria-describedby': linkErrId });
+  const linkErr = h('p', { class: 'error-text link-error', id: linkErrId, hidden: true });
   let saved = [0, 0];
+  const closeLink = () => {
+    linkInput.value = '';
+    linkInput.removeAttribute('aria-invalid');
+    linkErr.hidden = true;
+    linkRow.hidden = true;
+  };
   const addLink = () => {
     const url = linkInput.value.trim();
     if (!url) { linkInput.focus(); return; }
+    // Same rule as the site: a link the site would drop is refused here, with a reason.
+    if (!md.isLink(url)) {
+      linkErr.textContent = 'That address won\'t work as a link. Use one that starts with https://, an email link (mailto:), or a page of this site like contact.html.';
+      linkErr.hidden = false;
+      linkInput.setAttribute('aria-invalid', 'true');
+      linkInput.focus();
+      return;
+    }
     apply(md.link(control.value, saved[0], saved[1], url));
-    linkInput.value = '';
-    linkRow.hidden = true;
+    closeLink();
   };
-  linkInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addLink(); } });
+  linkInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); addLink(); }
+    if (e.key === 'Escape') { e.preventDefault(); closeLink(); linkBtn.focus(); }
+  });
+  linkInput.addEventListener('input', () => { linkErr.hidden = true; linkInput.removeAttribute('aria-invalid'); });
   linkRow.append(linkInput, h('button', { class: 'btn', type: 'button', onclick: addLink }, 'Add link'));
 
   const tool = (name, label, onclick) => h('button', { class: 'icon-btn', type: 'button', title: label, 'aria-label': label, onclick }, icon(name));
+  const linkBtn = tool('link', 'Add a link', () => {
+    saved = [control.selectionStart, control.selectionEnd];
+    if (linkRow.hidden) { linkRow.hidden = false; linkInput.focus(); } else closeLink();
+  });
   const bar = h('div', { class: 'md-tools', role: 'toolbar', 'aria-label': 'Text style' },
     !inlineOnly ? tool('bold', 'Bold', () => apply(md.wrap(control.value, control.selectionStart, control.selectionEnd, '**', 'bold text'))) : null,
     tool('italic', 'Italic', () => apply(md.wrap(control.value, control.selectionStart, control.selectionEnd, '*', 'italic text'))),
-    tool('link', 'Add a link', () => {
-      saved = [control.selectionStart, control.selectionEnd];
-      linkRow.hidden = !linkRow.hidden;
-      if (!linkRow.hidden) linkInput.focus();
-    }));
+    linkBtn);
   control.addEventListener('input', () => { set(control.value); paint(); if (!inlineOnly) grow(control); });
   paint();
   queueMicrotask(() => { if (!inlineOnly) grow(control); });
-  return h('div', { class: 'md' }, bar, linkRow, control, h('div', { class: 'preview-wrap' }, h('p', { class: 'preview-label' }, 'How it will look'), preview));
+  return h('div', { class: 'md' }, bar, linkRow, linkErr, control, h('div', { class: 'preview-wrap' }, h('p', { class: 'preview-label' }, 'How it will look'), preview));
 }
 
 // ---- tags (a plain list of words) --------------------------------------------------------------------

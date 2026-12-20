@@ -1,9 +1,31 @@
 // Small helpers shared by every template.
-import { marked } from 'marked';
+import { Marked } from 'marked';
+import { safeHref } from '../../admin/rules.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 /** Escape plain text for HTML text or attribute values. */
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
+
+// Markdown from content never reaches the page as raw HTML: HTML in the text is shown as text,
+// links keep only http, https, mailto, tel and relative addresses (admin/rules.js safeHref, the same
+// rule the admin preview uses), and the address is fully escaped so the browser reads exactly what
+// was checked. Markdown images are shown as their description only (the photo fields hold pictures).
+const marked = new Marked({
+  renderer: {
+    html({ text, block }) {
+      return block ? `<p>${esc(text.trim())}</p>\n` : esc(text);
+    },
+    link({ href, title, tokens }) {
+      const text = this.parser.parseInline(tokens);
+      const safe = safeHref(href);
+      if (!safe) return text;
+      return `<a href="${esc(safe)}"${title ? ` title="${esc(title)}"` : ''}>${text}</a>`;
+    },
+    image({ text }) {
+      return esc(text);
+    },
+  },
+});
 /** Markdown block (paragraphs, lists) to HTML. */
 export const md = (s) => marked.parse(String(s ?? '').trim());
 /** Markdown inline (one line, no wrapping <p>) to HTML. */
