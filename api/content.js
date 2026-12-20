@@ -10,7 +10,7 @@ import { getStore, configProblem, backendName } from './_lib/store.js';
 
 export default route(async (req, res) => {
   requireMethod(req, 'GET', 'PUT');
-  requireAuth(req);
+  requireAuth(req, process.env, res);
   checkCsrf(req);
   const schema = loadSchema();
   const url = new URL(req.url, 'http://x');

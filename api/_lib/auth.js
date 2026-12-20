@@ -3,7 +3,12 @@ import crypto from 'node:crypto';
 import { ApiError } from './http.js';
 
 export const COOKIE_NAME = 'meg_admin';
-export const SESSION_SECONDS = 30 * 24 * 60 * 60;
+// A sign-in lasts at most 7 days, and ends sooner after 24 hours without using the editor.
+// Both limits are inside the signed cookie, so no database is needed. Nothing on the server can cancel
+// one cookie early: changing ADMIN_SECRET in Vercel (and redeploying) signs every browser out at once.
+export const SESSION_SECONDS = 7 * 24 * 60 * 60;
+export const IDLE_SECONDS = 24 * 60 * 60;
+const REFRESH_AFTER_SECONDS = 10 * 60; // re-sign the idle limit at most every 10 minutes of activity
 
 function sha256(s) {
   return crypto.createHash('sha256').update(s).digest();
@@ -30,23 +35,36 @@ function mac(key, payload) {
   return crypto.createHmac('sha256', key).update(payload).digest('hex');
 }
 
-// Cookie value: v1.<expiry as unix seconds>.<hmac of "v1.<expiry>">
-export function signSession(env = process.env, now = Date.now()) {
-  const key = secretKey(env);
-  const exp = Math.floor(now / 1000) + SESSION_SECONDS;
-  const payload = `v1.${exp}`;
+// Cookie value: v2.<signed in at>.<idle limit>.<hmac of "v2.<signed in at>.<idle limit>">, unix seconds.
+// Valid while now < idle limit and now < signed in at + 7 days. Older v1 cookies (30 days) are refused.
+function sessionValue(key, issued, idle) {
+  const payload = `v2.${issued}.${idle}`;
   return `${payload}.${mac(key, payload)}`;
 }
 
-export function verifySession(value, env = process.env, now = Date.now()) {
+export function signSession(env = process.env, now = Date.now(), issued = Math.floor(now / 1000)) {
+  const t = Math.floor(now / 1000);
+  return sessionValue(secretKey(env), issued, Math.min(t + IDLE_SECONDS, issued + SESSION_SECONDS));
+}
+
+// The cookie's times when it is valid, otherwise null.
+export function readSession(value, env = process.env, now = Date.now()) {
   const key = secretKey(env);
-  if (!key || typeof value !== 'string') return false;
+  if (!key || typeof value !== 'string') return null;
   const parts = value.split('.');
-  if (parts.length !== 3 || parts[0] !== 'v1' || !/^\d{1,12}$/.test(parts[1]) || !/^[0-9a-f]{64}$/.test(parts[2])) return false;
-  const expected = Buffer.from(mac(key, `v1.${parts[1]}`));
-  const given = Buffer.from(parts[2]);
-  if (expected.length !== given.length || !crypto.timingSafeEqual(expected, given)) return false;
-  return Number(parts[1]) * 1000 > now;
+  if (parts.length !== 4 || parts[0] !== 'v2' || !/^\d{1,12}$/.test(parts[1]) || !/^\d{1,12}$/.test(parts[2]) || !/^[0-9a-f]{64}$/.test(parts[3])) return null;
+  const expected = Buffer.from(mac(key, `v2.${parts[1]}.${parts[2]}`));
+  const given = Buffer.from(parts[3]);
+  if (expected.length !== given.length || !crypto.timingSafeEqual(expected, given)) return null;
+  const issued = Number(parts[1]);
+  const idle = Number(parts[2]);
+  const t = now / 1000;
+  if (t >= idle || t >= issued + SESSION_SECONDS || issued > t + 60) return null;
+  return { issued, idle };
+}
+
+export function verifySession(value, env = process.env, now = Date.now()) {
+  return readSession(value, env, now) !== null;
 }
 
 // A "known device" cookie, set when a browser signs in. It grants nothing by itself: it only gives that
@@ -90,8 +108,9 @@ function flags(env, maxAge) {
   return `Path=/; HttpOnly${secure}; SameSite=Strict; Max-Age=${maxAge}`;
 }
 
-export function sessionCookie(env = process.env, now = Date.now()) {
-  return `${COOKIE_NAME}=${signSession(env, now)}; ${flags(env, SESSION_SECONDS)}`;
+export function sessionCookie(env = process.env, now = Date.now(), issued = Math.floor(now / 1000)) {
+  const left = Math.max(0, issued + SESSION_SECONDS - Math.floor(now / 1000));
+  return `${COOKIE_NAME}=${signSession(env, now, issued)}; ${flags(env, left)}`;
 }
 
 export function clearCookie(env = process.env) {
@@ -102,10 +121,16 @@ export function isSignedIn(req, env = process.env) {
   return Boolean(env.ADMIN_PASSWORD) && verifySession(parseCookies(req.headers.cookie)[COOKIE_NAME], env);
 }
 
-export function requireAuth(req, env = process.env) {
+// Refuses the request unless the browser is signed in. With `res`, also moves the idle limit on
+// (a fresh cookie with the same sign-in time), so using the editor keeps her signed in up to 7 days.
+export function requireAuth(req, env = process.env, res = null, now = Date.now()) {
   requirePasswordConfigured(env);
   const token = parseCookies(req.headers.cookie)[COOKIE_NAME];
-  if (!verifySession(token, env)) {
+  const s = readSession(token, env, now);
+  if (!s) {
     throw new ApiError(401, 'login', 'Please sign in.');
+  }
+  if (res && s.idle - Math.floor(now / 1000) < IDLE_SECONDS - REFRESH_AFTER_SECONDS && s.idle < s.issued + SESSION_SECONDS) {
+    res.setHeader('Set-Cookie', sessionCookie(env, now, s.issued));
   }
 }

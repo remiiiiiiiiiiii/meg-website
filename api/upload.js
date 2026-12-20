@@ -32,7 +32,7 @@ export function safeName(original, ext) {
 
 export default route(async (req, res) => {
   requireMethod(req, 'POST');
-  requireAuth(req);
+  requireAuth(req, process.env, res);
   checkCsrf(req);
   const store = getStore();
   const url = new URL(req.url, 'http://x');
