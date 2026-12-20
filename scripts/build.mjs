@@ -21,6 +21,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as pages from '../src/templates/pages.mjs';
 import { validate } from './validate-content.mjs';
+import { localFiles } from '../api/_lib/content.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -49,6 +50,12 @@ if (problems.length) {
   console.error(`Content does not match content/schema.json:\n  ${problems.join('\n  ')}`);
   process.exit(1);
 }
+// A path to a file that is not in the repo gives a missing photo, video or audio clip. The admin refuses
+// new ones; this names any that are left (audio clips listed before their files arrive are expected).
+const absent = REQUIRED.flatMap((n) => localFiles(ctx[n], schema.files[n].fields, n))
+  .filter((r) => !fs.existsSync(path.join(root, r.value)));
+if (absent.length) console.warn(`Files not in the repo (shown without them on the site):\n  ${absent.map((r) => `${r.where}  ${r.value}`).join('\n  ')}`);
+
 const now = new Date();
 ctx.today = now.toISOString().slice(0, 10);
 ctx.year = String(now.getUTCFullYear());

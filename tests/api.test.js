@@ -134,7 +134,7 @@ test('upload accepts real images only and picks its own safe name', async () => 
   const root = tempRoot();
   const restore = setEnv({ ...base, CONTENT_BACKEND: 'fs', CONTENT_ROOT: root });
   try {
-    const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(64)]);
+    const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(64), Buffer.from([0xff, 0xd9])]);
     let r = await call(upload, { method: 'POST', url: '/api/upload?name=../../etc/Passwd%20Photo.JPG', headers: authed(), body: jpg });
     assert.equal(r.statusCode, 200, r.body);
     assert.match(r.json.path, /^assets\/img\/uploads\/[a-z0-9-]+\.jpg$/);
@@ -196,5 +196,137 @@ test('finding 1: remote covers still refuse path tricks and other schemes', asyn
     s.hero.image = 'https://image-cdn-fa.spotifycdn.com/image/x';
     const r = await call(content, { method: 'PUT', url: '/api/content?name=site', headers: authed(), body: { data: s, head: site.json.head } });
     assert.equal(r.statusCode, 422);
+  } finally { restore(); fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+// ---- finding 8: validation gaps -------------------------------------------------------------
+
+async function section(root, name) {
+  const get = await call(content, { url: `/api/content?name=${name}`, headers: authed() });
+  let head = get.json.head;
+  const put = async (d) => {
+    const r = await call(content, { method: 'PUT', url: `/api/content?name=${name}`, headers: authed(), body: { data: d, head } });
+    if (r.statusCode === 200) head = r.json.head;
+    return r;
+  };
+  return { data: get.json.data, put };
+}
+
+test('finding 8: dates and times must exist on the calendar and the clock', async () => {
+  const root = tempRoot();
+  const restore = setEnv({ ...base, CONTENT_BACKEND: 'fs', CONTENT_ROOT: root });
+  try {
+    const { data, put } = await section(root, 'concerts');
+    for (const [date, ok] of [['2026-02-30', false], ['2027-02-29', false], ['2026-04-31', false], ['2026-00-10', false], ['2026-13-45', false], ['2028-02-29', true], ['2026-12-31', true]]) {
+      const d = structuredClone(data);
+      d.concerts[0].date = date;
+      const r = await put(d);
+      assert.equal(r.statusCode, ok ? 200 : 422, `${date}: ${r.body}`);
+      if (!ok) assert.match(r.json.problems.join('\n'), /concerts\[0\]\.date: must be a real date/);
+    }
+    for (const [time, ok] of [['25:99 pm', false], ['13:00 pm', false], ['0:30 am', false], ['7:60 pm', false], ['19:30', false], ['12:00 am', true], ['7:05 pm', true]]) {
+      const d = structuredClone(data);
+      d.concerts[0].time = time;
+      const r = await put(d);
+      assert.equal(r.statusCode, ok ? 200 : 422, `${time}: ${r.body}`);
+    }
+  } finally { restore(); fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('finding 8: spaces alone do not answer a required field, and text has a length limit', async () => {
+  const root = tempRoot();
+  const restore = setEnv({ ...base, CONTENT_BACKEND: 'fs', CONTENT_ROOT: root });
+  try {
+    const { data, put } = await section(root, 'concerts');
+    let d = structuredClone(data);
+    d.concerts[0].title = '   ';
+    let r = await put(d);
+    assert.equal(r.statusCode, 422);
+    assert.match(r.json.problems.join('\n'), /concerts\[0\]\.title: needs an answer/);
+    d = structuredClone(data);
+    d.concerts[0].title = 'x'.repeat(200000);
+    r = await put(d);
+    assert.equal(r.statusCode, 422);
+    assert.match(r.json.problems.join('\n'), /too long \(200000 characters, at most 500\)/);
+    const bio = await section(root, 'biography');
+    d = structuredClone(bio.data);
+    d.body = 'Long story. '.repeat(1500);
+    assert.equal((await bio.put(d)).statusCode, 200, 'about 18,000 characters of Markdown is fine');
+    d.body = 'x'.repeat(20001);
+    assert.equal((await bio.put(d)).statusCode, 422);
+  } finally { restore(); fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('finding 8: a new photo, video or audio path must point at a real file', async () => {
+  const root = tempRoot();
+  const restore = setEnv({ ...base, CONTENT_BACKEND: 'fs', CONTENT_ROOT: root });
+  try {
+    const home = await section(root, 'home');
+    let d = structuredClone(home.data);
+    d.listen_video = 'assets/video/does-not-exist.mp4';
+    let r = await home.put(d);
+    assert.equal(r.statusCode, 422);
+    assert.match(r.json.problems[0], /^home\.listen_video: there is no file called assets\/video\/does-not-exist\.mp4 on the site/);
+    const site = await section(root, 'site');
+    d = structuredClone(site.data);
+    d.hero.image = 'assets/img/missing-hero.jpg';
+    r = await site.put(d);
+    assert.equal(r.statusCode, 422);
+    assert.match(r.json.problems[0], /^site\.hero\.image: there is no file/);
+    // Once the file is there, the same path is accepted.
+    fs.mkdirSync(path.join(root, 'assets/img'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'assets/img/missing-hero.jpg'), 'x');
+    assert.equal((await site.put(d)).statusCode, 200);
+    // Paths that were already saved stay allowed (audio clips listed before their files arrive).
+    const rec = await section(root, 'recordings');
+    d = structuredClone(rec.data);
+    d.audio_heading = 'Selected recordings, edited';
+    assert.equal((await rec.put(d)).statusCode, 200);
+    d = structuredClone(rec.data);
+    d.audio[0].file = 'assets/audio/typo.mp3';
+    assert.equal((await rec.put(d)).statusCode, 422);
+  } finally { restore(); fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('finding 8: links must be addresses or real pages; subjects cannot repeat', async () => {
+  const root = tempRoot();
+  const restore = setEnv({ ...base, CONTENT_BACKEND: 'fs', CONTENT_ROOT: root });
+  try {
+    const { data, put } = await section(root, 'concerts');
+    for (const [url, ok] of [['/schedule', false], ['schedule', false], ['schedule.html', true], ['contact.html#form', true],
+      ['HTTP://EXAMPLE.COM', true], ['https://www.hkphil.org/x?y=1', true], ['mailto:megan@example.com', true], ['#', true],
+      ['javascript:alert(1)', false], ['data:text/html,x', false], ['//evil.example', false], ['nope.html', false], ['https://', false]]) {
+      const d = structuredClone(data);
+      d.concerts[0].url = url;
+      const r = await put(d);
+      assert.equal(r.statusCode, ok ? 200 : 422, `${url}: ${r.body}`);
+    }
+    let d = structuredClone(data);
+    d.intro = 'See [the schedule](/schedule)';
+    assert.equal((await put(d)).statusCode, 422, 'Markdown links follow the same rule');
+    const c = await section(root, 'contact');
+    d = structuredClone(c.data);
+    d.subjects = [...d.subjects, ` ${d.subjects[0].toUpperCase()} `];
+    const r = await c.put(d);
+    assert.equal(r.statusCode, 422);
+    assert.match(r.json.problems.join('\n'), /is in the list twice/);
+  } finally { restore(); fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('finding 8: a photo must be whole, not only start like one', async () => {
+  const root = tempRoot();
+  const restore = setEnv({ ...base, CONTENT_BACKEND: 'fs', CONTENT_ROOT: root });
+  try {
+    const garbage = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(64, 0x41)]);
+    let r = await call(upload, { method: 'POST', url: '/api/upload?name=a.jpg', headers: authed(), body: garbage });
+    assert.equal(r.statusCode, 415);
+    const png = fs.readFileSync(path.join(process.cwd(), 'assets/img/favicon.png'));
+    r = await call(upload, { method: 'POST', url: '/api/upload?name=a.png', headers: authed(), body: png });
+    assert.equal(r.statusCode, 200, r.body);
+    const webp = fs.readFileSync(path.join(process.cwd(), 'assets/img/silver-skies-cover.webp'));
+    r = await call(upload, { method: 'POST', url: '/api/upload?name=a.webp', headers: authed(), body: webp });
+    assert.equal(r.statusCode, 200, r.body);
+    r = await call(upload, { method: 'POST', url: '/api/upload?name=a.webp', headers: authed(), body: webp.subarray(0, webp.length - 10) });
+    assert.equal(r.statusCode, 415);
   } finally { restore(); fs.rmSync(root, { recursive: true, force: true }); }
 });

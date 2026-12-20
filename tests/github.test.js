@@ -23,6 +23,13 @@ function fakeGithub({ head = 'a'.repeat(40), moveTo, files = {}, patchStatus = 2
     const json = (o, status = 200) => ({ ok: status < 300, status, json: async () => o, text: async () => JSON.stringify(o) });
     const p = u.pathname.replace('/repos/owner/site', '');
     if (p === '/git/ref/heads/main') { const sha = current; if (moveTo && calls.filter((c) => c.path.endsWith('/heads/main')).length >= 1) current = moveTo; return json({ object: { sha } }); }
+    if (p.startsWith('/contents/') && !String(init.headers.Accept).includes('raw')) {
+      // A folder listing, answered from the real repo so existing asset paths are found.
+      const dir = decodeURIComponent(p.slice('/contents/'.length));
+      const full = path.join(repo, dir);
+      if (!fs.existsSync(full)) return json({ message: 'Not Found' }, 404);
+      return json(fs.readdirSync(full).map((n) => ({ name: n, path: `${dir}/${n}`, type: 'file' })));
+    }
     if (p.startsWith('/contents/')) {
       const ref = u.searchParams.get('ref');
       const text = files[`${ref}:${p.slice('/contents/'.length)}`] ?? bioText;
@@ -111,7 +118,7 @@ test('upload makes a blob and returns its id', async () => {
   const restore = setEnv(env);
   try {
     const calls = fakeGithub();
-    const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(64)]);
+    const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(64), Buffer.from([0xff, 0xd9])]);
     const r = await call(upload, { method: 'POST', url: '/api/upload?name=a.jpg', headers: headers(), body: jpg });
     assert.equal(r.statusCode, 200, r.body);
     assert.equal(r.json.blob, 'b'.repeat(40));
@@ -141,5 +148,21 @@ test('missing settings give plain sentences, and errors never contain the token'
     globalThis.fetch = async () => { throw new Error(`boom ${env.GITHUB_TOKEN}`); };
     const r2 = await call(content, { url: '/api/content?name=biography', headers: headers() });
     assert.ok(!r2.body.includes(env.GITHUB_TOKEN));
+  } finally { restore(); }
+});
+
+test('finding 8: a new file path is checked against the branch, one listing per folder', async () => {
+  const restore = setEnv(env);
+  try {
+    const calls = fakeGithub();
+    let r = await call(content, { method: 'PUT', url: '/api/content?name=biography', headers: headers(), body: { data: { ...bio, portrait: 'assets/img/missing-portrait.jpg' }, head: 'a'.repeat(40) } });
+    assert.equal(r.statusCode, 422, r.body);
+    assert.match(r.json.problems[0], /^biography\.portrait: there is no file called assets\/img\/missing-portrait\.jpg/);
+    assert.equal(calls.filter((c) => c.method !== 'GET').length, 0);
+    r = await call(content, { method: 'PUT', url: '/api/content?name=biography', headers: headers(), body: { data: { ...bio, portrait: 'assets/img/portrait.jpg' }, head: 'a'.repeat(40) } });
+    assert.equal(r.statusCode, 200, r.body);
+    const listings = calls.filter((c) => c.path.endsWith('/contents/assets/img'));
+    assert.equal(listings.length, 2);
+    assert.equal(new URL('http://x' + listings[0].search).searchParams.get('ref'), 'main');
   } finally { restore(); }
 });

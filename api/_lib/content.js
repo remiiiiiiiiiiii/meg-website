@@ -80,6 +80,34 @@ function pathProblems(value, fields, where, out) {
   }
 }
 
+// Every local file the content points at: [{ where: 'home.listen_video', value: 'assets/video/x.mp4' }].
+export function localFiles(value, fields, where, out = []) {
+  if (!value || typeof value !== 'object') return out;
+  for (const f of fields) {
+    const v = value[f.key];
+    if (v === undefined || v === null || v === '') continue;
+    if ((f.type === 'image' || f.type === 'file') && typeof v === 'string' && /^assets\//.test(v)) out.push({ where: `${where}.${f.key}`, value: v });
+    else if (f.type === 'object') localFiles(v, f.fields, `${where}.${f.key}`, out);
+    else if (f.type === 'list' && Array.isArray(v)) v.forEach((item, i) => localFiles(item, f.fields, `${where}.${f.key}[${i}]`, out));
+  }
+  return out;
+}
+
+// A photo, video or audio path that points at nothing gives a broken page, so a save may only
+// point at files that exist (or are uploaded with this save). Paths already in the saved file are
+// left alone: the Listen page lists audio clips before their files arrive, on purpose.
+export async function missingFiles(name, data, store, uploaded, schema = loadSchema()) {
+  const fields = schema.files[name].fields;
+  const refs = localFiles(data, fields, name).filter((r) => !uploaded.has(r.value));
+  const gone = [];
+  for (const r of refs) if (!(await store.exists(r.value))) gone.push(r);
+  if (!gone.length) return [];
+  let before = new Set();
+  try { before = new Set(localFiles(JSON.parse((await store.read(name)).text), fields, name).map((r) => r.value)); } catch { /* treat as new */ }
+  return gone.filter((r) => !before.has(r.value))
+    .map((r) => `${r.where}: there is no file called ${r.value} on the site. Check the spelling, or ask Rémi to add the file first`);
+}
+
 export function checkContent(name, data, schema = loadSchema()) {
   const errors = validate(name, data, schema);
   if (!errors.length) pathProblems(data, schema.files[name].fields, name, errors);

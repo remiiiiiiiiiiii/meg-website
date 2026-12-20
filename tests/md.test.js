@@ -36,3 +36,21 @@ test('time conversion round trips', () => {
   assert.equal(from24('00:05'), '12:05 am');
   assert.equal(from24('12:00'), '12:00 pm');
 });
+
+test('finding 8: the shared rules know real dates, times and links', async () => {
+  const { isRealDate, isRealTime, isLink, checkFields } = await import('../admin/rules.js');
+  assert.equal(isRealDate('2026-02-28'), true);
+  assert.equal(isRealDate('2026-02-30'), false);
+  assert.equal(isRealDate('2028-02-29'), true);
+  assert.equal(isRealDate('2026-2-3'), false);
+  assert.equal(isRealTime('12:59 pm'), true);
+  assert.equal(isRealTime('25:99 pm'), false);
+  assert.equal(isRealTime('0:10 am'), false);
+  assert.equal(isLink('contact.html'), true);
+  assert.equal(isLink('schedule'), false);
+  assert.equal(isLink('/schedule'), false);
+  assert.equal(isLink('HTTPS://EXAMPLE.COM'), true);
+  // The video code error says what is expected.
+  const fields = [{ key: 'id', type: 'string', required: true, pattern: '^[A-Za-z0-9_-]{11}$', example: '8wKrzaEDbWc' }];
+  assert.deepEqual(checkFields({ id: 'https://youtu.be/8wKrzaEDbWc' }, fields, 'videos', []), ['videos.id: must be exactly 11 letters, numbers, - or _, like 8wKrzaEDbWc']);
+});
