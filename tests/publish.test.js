@@ -107,12 +107,20 @@ test('finding 7: the page script and the admin agree on the date, run in other z
   }
 });
 
-test('finding 14: "Live on the site" also counts a newer build that includes the save', () => {
-  const at = '2026-12-21T10:00:00.000Z';
-  assert.equal(isLive({ sha: 'abc', built: '2026-12-21T09:00:00Z' }, 'abc', at), true, 'the same commit');
-  assert.equal(isLive({ sha: 'later', built: '2026-12-21T10:01:00Z' }, 'abc', at), true, 'someone else committed on top, built after the save');
-  assert.equal(isLive({ sha: 'older', built: '2026-12-21T09:59:00Z' }, 'abc', at), false, 'the build from before the save');
-  assert.equal(isLive({ sha: 'x', built: 'not a time' }, 'abc', at), false);
-  assert.equal(isLive(null, 'abc', at), false);
-  assert.equal(isLive({ sha: 'x', built: '2026-12-21T10:01:00Z' }, 'abc', undefined), false);
+test('review 2: "Live on the site" goes by commit dates, so a late build of an older commit never counts', () => {
+  const saved = '2026-12-21T10:00:00Z'; // the save's commit date
+  assert.equal(isLive({ sha: 'abc', committed: '2026-12-21T10:00:00Z' }, 'abc', saved), true, 'the same commit');
+  assert.equal(isLive({ sha: 'abc' }, 'abc', saved), true, 'the same commit, no dates');
+  assert.equal(isLive({ sha: 'later', committed: '2026-12-21T10:03:00Z', built: '2026-12-21T10:05:00Z' }, 'abc', saved), true,
+    'someone else committed on top of the save');
+  // The bug: commit "older" was made at 09:58, before the save, and its build ran from 09:59 to 10:01.
+  // The old check compared the build time with the save and said Live a minute early.
+  assert.equal(isLive({ sha: 'older', committed: '2026-12-21T09:58:00Z', built: '2026-12-21T10:01:00Z' }, 'abc', saved), false,
+    'an older commit built after the save');
+  assert.equal(isLive({ sha: 'older', built: '2026-12-21T10:01:00Z' }, 'abc', saved), false, 'build time alone never counts');
+  assert.equal(isLive({ sha: 'x', committed: saved }, 'abc', saved), false, 'the same second is not enough');
+  assert.equal(isLive({ sha: 'x', committed: '2026-12-21T18:01:00+08:00' }, 'abc', saved), true, 'any time zone offset');
+  assert.equal(isLive({ sha: 'x', committed: 'not a time' }, 'abc', saved), false);
+  assert.equal(isLive(null, 'abc', saved), false);
+  assert.equal(isLive({ sha: 'x', committed: '2026-12-21T10:01:00Z' }, 'abc', null), false, 'a save without a date waits for its own commit');
 });

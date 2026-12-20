@@ -343,7 +343,7 @@ test('finding 14: GET /api/login answers 200 either way, so a signed-out first l
   } finally { restore(); }
 });
 
-test('finding 14: a save answers with the server time it was saved at', async () => {
+test('review 2: a save answers with its commit date, which the dev server version.json repeats', async () => {
   const root = tempRoot();
   const restore = setEnv({ ...base, CONTENT_BACKEND: 'fs', CONTENT_ROOT: root });
   try {
@@ -351,7 +351,9 @@ test('finding 14: a save answers with the server time it was saved at', async ()
     const before = Date.now();
     const r = await put({ ...data, subheading: 'Timed' });
     assert.equal(r.statusCode, 200, r.body);
-    assert.ok(Date.parse(r.json.at) >= before - 1000 && Date.parse(r.json.at) <= Date.now() + 1000);
+    assert.ok(Date.parse(r.json.committed) >= before - 1000 && Date.parse(r.json.committed) <= Date.now() + 1000);
+    assert.equal(r.json.at, undefined);
+    assert.deepEqual(globalThis.__megLastCommit, { sha: r.json.commit, committed: r.json.committed });
   } finally { restore(); fs.rmSync(root, { recursive: true, force: true }); }
 });
 

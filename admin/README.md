@@ -83,10 +83,12 @@ Tests: `npm test`.
 - The check before saving reads Markdown with marked, the parser the build uses, from the same file:
   `admin/vendor/marked.esm.js`. It is a copy of `node_modules/marked/lib/marked.esm.js` (the browser cannot load
   `node_modules`). After updating marked, run `npm run vendor`; a test fails until the two match.
-- After Publish the editor waits until `/version.json` shows the new commit, or a build that started after the save
-  (`built` later than the save time the API returns), then says "Live on the site". So a newer commit on `main`
-  (Rémi merging something) also counts. One gap: if a build of an older commit starts in the minute after her save,
-  it can say "Live" about a minute early; the next build includes her change.
+- After Publish the editor waits until `/version.json` names the new commit, or names a commit made after it
+  (`committed` in version.json later than the `committed` date the API returns for the save, both commit dates),
+  then says "Live on the site". So a newer commit on `main` (Rémi merging something) also counts, and a build of
+  an older commit that finishes after her save does not. The build reads `committed` with `git log -1` (Vercel's
+  shallow clone has the commit it builds), or asks the GitHub API about `VERCEL_GIT_COMMIT_SHA` when git cannot
+  say (`scripts/commit-date.mjs`). If neither works, version.json has no `committed` and only the exact commit counts.
 - `/admin` has a Content-Security-Policy in `vercel.json`: scripts and requests only to the site itself, styles from
   the site, Fontshare and Google Fonts, fonts from their two file hosts, images from the site, `https:` and `blob:`.
   If the admin ever loads something from a new place (another font service, say), add it there or it will be blocked.

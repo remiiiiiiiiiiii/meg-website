@@ -37,7 +37,7 @@ function fakeGithub({ head = 'a'.repeat(40), moveTo, files = {}, patchStatus = 2
     }
     if (p.startsWith('/git/commits/') && init.method === 'GET') return json({ tree: { sha: 't'.repeat(40) } });
     if (p === '/git/trees') return json({ sha: 'n'.repeat(40) });
-    if (p === '/git/commits') return json({ sha: 'c'.repeat(40) });
+    if (p === '/git/commits') return json({ sha: 'c'.repeat(40), committer: { date: '2026-12-21T02:10:05Z' } });
     if (p === '/git/blobs') return json({ sha: 'b'.repeat(40) });
     if (p === '/git/refs/heads/main') return json({}, patchStatus);
     return json({}, 404);
@@ -57,6 +57,7 @@ test('a save is one commit: tree with the JSON and the images, commit, ref updat
     });
     assert.equal(r.statusCode, 200, r.body);
     assert.equal(r.json.commit, 'c'.repeat(40));
+    assert.equal(r.json.committed, '2026-12-21T02:10:05Z', 'review 2: the commit date GitHub gave the new commit');
     const tree = calls.find((c) => c.path.endsWith('/git/trees'));
     assert.equal(tree.body.base_tree, 't'.repeat(40));
     assert.deepEqual(tree.body.tree.map((e) => e.path), ['content/biography.json', 'assets/img/uploads/new-portrait-12345678.jpg']);

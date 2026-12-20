@@ -12,15 +12,17 @@ export function today(now = new Date()) {
   return todayIn(SITE_ZONE, now);
 }
 
-// Is a save live? Yes when the site's version.json names its commit, or when the live build began
-// after the save (server times on both sides): the site builds the newest commit on the branch,
-// which then includes this one even if someone else's commit arrived on top of it.
-export function isLive(version, commit, savedAt) {
+// Is a save live? Yes when the site's version.json names its commit, or when the deployed commit was
+// made after the save's commit (version.json `committed`, the API's `committed`: both are commit dates
+// from GitHub). The site deploys the newest commit on the branch, and a commit made after hers sits on
+// top of hers, so it includes her change. When build of an older commit finishes late, its commit date
+// is still older, so it never counts. Without `committed` on either side, only the exact commit counts.
+export function isLive(version, commit, committed) {
   if (!version || typeof version !== 'object') return false;
   if (commit && version.sha === commit) return true;
-  const built = Date.parse(version.built);
-  const saved = Date.parse(savedAt);
-  return Number.isFinite(built) && Number.isFinite(saved) && built > saved;
+  const deployed = Date.parse(version.committed);
+  const saved = Date.parse(committed);
+  return Number.isFinite(deployed) && Number.isFinite(saved) && deployed > saved;
 }
 
 // "7:30 pm" <-> "19:30" for the browser's time picker.

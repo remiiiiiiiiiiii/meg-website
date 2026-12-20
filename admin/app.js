@@ -831,7 +831,7 @@ function paintStatus() {
 }
 
 // Waits until the site shows this save (see isLive in time.js), for this section only.
-async function watchLive(cur, commit, at, href) {
+async function watchLive(cur, commit, committed, href) {
   const mine = ++state.watch;
   const started = Date.now();
   const mineStill = () => mine === state.watch && state.cur === cur;
@@ -841,7 +841,7 @@ async function watchLive(cur, commit, at, href) {
     try {
       const r = await fetch(`/version.json?t=${Date.now()}`, { cache: 'no-store' });
       const v = await r.json();
-      if (isLive(v, commit, at)) {
+      if (isLive(v, commit, committed)) {
         if (mineStill() && state.status.kind === 'saved') setStatus('live', 'Live on the site.', href);
         return;
       }
@@ -960,7 +960,7 @@ async function publishNow() {
     if (next.rerender) cur.data = sent; // the saved order, so the form matches the file
     setStatus(next.kind, next.text, next.watch ? href : null);
     if (next.rerender) renderEditor();
-    if (next.watch) watchLive(cur, res.commit, res.at, href);
+    if (next.watch) watchLive(cur, res.commit, res.committed, href);
   } catch (e) {
     if (state.cur !== cur) return;
     const next = afterSaveError(e);

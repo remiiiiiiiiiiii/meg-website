@@ -38,19 +38,21 @@ function productionHeaders(pathname) {
   return out;
 }
 
-let liveSha = 'local';
-let builtAt = new Date().toISOString(); // like the real version.json: when the live build was made
+// Like the real version.json: the commit the live build was made from, its date, and when it was built.
+let live = { sha: 'local', committed: new Date().toISOString() };
+let builtAt = new Date().toISOString();
 let building = false;
 let again = false;
 
 function build() {
   if (building) { again = true; return; }
   building = true;
+  const from = globalThis.__megLastCommit || live; // the save this build starts from, as a real deploy would
   const p = spawn(process.execPath, ['scripts/build.mjs'], { cwd: root, stdio: 'inherit' });
   p.on('exit', () => {
     building = false;
     if (again) { again = false; build(); return; }
-    liveSha = globalThis.__megLastCommit || liveSha;
+    live = from;
     builtAt = new Date().toISOString();
   });
 }
@@ -67,7 +69,7 @@ function serveStatic(url, res) {
   let p = decodeURIComponent(url.pathname);
   if (p === '/version.json') {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-    return res.end(JSON.stringify({ sha: liveSha, built: builtAt }));
+    return res.end(JSON.stringify({ sha: live.sha, built: builtAt, committed: live.committed }));
   }
   const candidates = [p, p + '.html', path.join(p, 'index.html')];
   for (const c of candidates) {

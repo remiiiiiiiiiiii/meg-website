@@ -106,7 +106,8 @@ function githubStore(env) {
         if (e instanceof ApiError && e.code === 'github_ref_moved') throw conflict();
         throw e;
       }
-      return { commit: created.sha, head: created.sha };
+      // The commit's own date (set by GitHub): the admin compares it with version.json `committed`.
+      return { commit: created.sha, head: created.sha, committed: created.committer?.date || null };
     },
   };
 }
@@ -155,8 +156,9 @@ function fsStore(env) {
       if (current === text && uploads.length === 0) return { unchanged: true, head: fileHash(name) };
       fs.writeFileSync(file(name), text);
       const sha = crypto.randomBytes(20).toString('hex');
-      globalThis.__megLastCommit = sha;
-      return { commit: sha, head: fileHash(name) };
+      const committed = new Date().toISOString();
+      globalThis.__megLastCommit = { sha, committed }; // read by scripts/dev.mjs for its /version.json
+      return { commit: sha, head: fileHash(name), committed };
     },
   };
 }

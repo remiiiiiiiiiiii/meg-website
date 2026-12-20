@@ -11,7 +11,7 @@
 // Steps: read every content/*.json (a bad file stops the build and names it),
 // check each against content/schema.json (scripts/validate-content.mjs),
 // render the 11 pages, copy assets/ (and admin/ if present) into dist/,
-// write dist/version.json { sha, built }.
+// write dist/version.json { sha, built, committed } (committed: scripts/commit-date.mjs).
 //
 // Concerts: rows dated before today (build date, in Hong Kong) are dropped from the HTML, and
 // main.js hides any row whose date has passed since the build (also by the date in Hong Kong).
@@ -23,6 +23,7 @@ import * as pages from '../src/templates/pages.mjs';
 import { validate } from './validate-content.mjs';
 import { localFiles } from '../api/_lib/content.js';
 import { SITE_ZONE, todayIn } from '../admin/rules.js';
+import { commitDate } from './commit-date.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -93,9 +94,11 @@ if (fs.existsSync(path.join(root, 'admin'))) {
   });
 }
 
+// `committed` is what the admin compares with a save's own commit date; `built` is kept for people.
+const committed = await commitDate({ cwd: root });
 fs.writeFileSync(
   path.join(dist, 'version.json'),
-  JSON.stringify({ sha: process.env.VERCEL_GIT_COMMIT_SHA || 'local', built: now.toISOString() }) + '\n',
+  JSON.stringify({ sha: process.env.VERCEL_GIT_COMMIT_SHA || 'local', built: now.toISOString(), ...(committed && { committed }) }) + '\n',
 );
 
 console.log(`Built ${Object.keys(PAGES).length} pages into dist/ (${ctx.today})`);
