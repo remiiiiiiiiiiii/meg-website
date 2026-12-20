@@ -1,7 +1,8 @@
-/* Hallmark · shape: Ruled Blocks (home): a Poster hero, then one ruled block per section on alternating paper and paper-2, other pages per DESIGN.md · genre: editorial · theme: Atelier (deal manual, refined by request: no new deal) · redesign: restyle v4 (Atelier's palette, type and pages kept; home blocked by section, native scroll, quicker motion, compact footer, Emil audit applied)
+/* Hallmark · shape: Bento Grid (home): a Poster hero, then six named tiles on the 12-column grid, two to a row (Silver Skies and Biography, Listen & Watch and Schedule, Teaching and Contact), other pages per DESIGN.md · genre: editorial · theme: Atelier (deal manual, refined by request: no new deal) · redesign: restyle v5 (Atelier's palette, type and pages kept; v3's bento back on the home with one heading style per tile, even padding and wide gaps; v4's native scroll, quick reveals, compact footer and Emil fixes kept)
  * hero: Poster (/), the portrait full-bleed below the nav bar, Banner (/listen, /discography, /gallery, /press), Stage (/schedule, /teaching), Split (/album, /biography, /contact, /video) · nav: card-stock bar in the flow, pinned copy on scroll up past the portrait · footer: one compact row on the grid, the flute mouse standing on the last rule · imagery: photographs, the user's own, true colours, still · signature: the black and white studio portrait full-bleed, the name set huge in Sentient 200 in its grey space
- * axes: light/roman-serif/cool · posture: restrained · contrast: pass (body 15.6:1, secondary 8.3:1) · fold: pass · weights: Sentient 200 and 400, Hanken Grotesk 400 and 600 · motion: native scroll, reveals 0.55 to 0.7 s ease-out, nothing scroll-linked · job: hire (book or enquire, then listen) · draw: 671796 · v3.0.0 */
+ * axes: light/roman-serif/cool · posture: restrained · contrast: pass (body 15.6:1, secondary 8.3:1) · fold: pass · weights: Sentient 200 and 400, Hanken Grotesk 400 and 600 · motion: native scroll, reveals 0.55 to 0.7 s ease-out, home tiles rise whole 50 ms apart, nothing scroll-linked · job: hire (book or enquire, then listen) · draw: 671796 · v3.0.0 */
 /* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: P, a soloist site argues by showing; the argument is the portrait and the record first, the enquiry one click away on every page */
+/* Hallmark · answered F15 · the home bento has its own gutters, 56px between tiles and 80px between rows at 1440, so tiles read as separate; inside the tiles and on every other page the column gap stays 32px */
 /* Hallmark · swap: hero Corridor to Poster · the material is one superb landscape portrait with calm grey space on the left, and a centred column would hide it */
 /* Hallmark · answered F19 · four weights, by request: Sentient 200 for display and 400 for small serif, Hanken Grotesk 400 for reading and 600 for labels and controls; the extremes are 200 beside 600 */
 /* Hallmark · waive 83 · /listen, /video · the pictures are album sleeves and film stills: the catalogue is the content */
@@ -227,7 +228,7 @@ a:not([class]):hover { text-decoration-thickness: 2px; }
 .tile__sleeve img { width: 100%; aspect-ratio: 1; object-fit: cover; outline: 1px solid var(--color-photo-edge); outline-offset: -1px; }
 .tile__sleeve .caption { margin-top: var(--space-sm); }
 .tile__lede { font: var(--display-weight) var(--text-xl)/1.3 var(--font-display); letter-spacing: -0.01em; color: var(--color-ink); max-width: 30ch; }
-.tile__email { color: var(--color-ink); text-decoration-color: var(--color-accent); overflow-wrap: anywhere; }
+.tile__email { font-size: clamp(1.125rem, 5.4vw, var(--text-xl)); color: var(--color-ink); text-decoration-color: var(--color-accent); white-space: nowrap; }
 .tile__sub h3 { margin-bottom: var(--space-md); font-size: var(--text-title); }
 .tile p a:not([class]) { color: var(--color-ink); text-decoration-color: var(--color-accent); }
 .tile .facts > div:first-child { border-top-color: var(--color-ink); }
