@@ -5,7 +5,7 @@
 /* Parallax, against craft.md "never parallax": [data-drift] photographs only, 6% of their height, never text or the hero portrait, off under reduced motion. The brief asks for 5 to 8% parallax on photographs. */
 /* Hallmark · waive 83 · /listen, /video, /discography · the pictures are album sleeves and film stills: the catalogue is the content */
 /* Hallmark · waive 77 · /album, /biography, /contact, /video · a record, a biography, a form and a film each read as one long piece, not a run of sections */
-/* Hallmark · answered F20 · /gallery · five photographs in four columns leave one on the second row; it keeps its natural size rather than stretching, and the wall fills as Megan adds pictures in the admin */
+/* Hallmark · answered F20 · /gallery · photographs flow down four columns at their natural shapes, so no row leaves a hole; the wall fills as Megan adds pictures in the admin */
 /* Hallmark · dropped site.footer_blurb from the footer · the brief removed the statement line; the field stays in content and the admin */
 /* Hallmark · dropped Erode 400 · three weights in all: Erode 300, Switzer 400 and 500 */
 /* Hallmark · dropped the photo filter (sepia and contrast on every [data-slot] image) · the brief: photographs show their true colours, page and lightbox */
@@ -379,7 +379,8 @@ section { position: relative; }
 
 /* ------------------------------------------------------------------ gallery: a hang of smaller photographs, natural shapes, true colour */
 .hang { padding-block: var(--space-3xl) var(--section-gap); }
-.hang__wall { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2xl) var(--gap-columns); align-items: end; }
+.hang__wall { list-style: none; columns: 4; column-gap: var(--gap-columns); }
+.hang__item { break-inside: avoid; margin-bottom: var(--gap-columns); }
 .hang__item figure { display: grid; gap: var(--space-xs); }
 .hang__link { display: block; overflow: hidden; background: var(--color-photo-ground); cursor: zoom-in; }
 .hang__link img { width: 100%; height: auto; }
@@ -505,7 +506,7 @@ html.js-motion [data-hero-aside] { opacity: 0; }
   .rail--sleeves { grid-auto-columns: minmax(11rem, 30%); }
   .catalogue__head h2, .catalogue__head p { grid-column: 1 / -1; }
   .index { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .hang__wall { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hang__wall { columns: 3; }
   .review__by, .review__body { grid-column: 1 / -1; }
   .letter__lead, .letter__body { grid-column: 1 / -1; }
   .offer__head, .offers--large, .offer__how { grid-column: 1 / -1; }
@@ -527,7 +528,8 @@ html.js-motion [data-hero-aside] { opacity: 0; }
   .rail { grid-auto-columns: minmax(0, 80%); }
   .rail--sleeves { grid-auto-columns: minmax(0, 58%); }
   .index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hang__wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
+  .hang__wall { columns: 2; column-gap: var(--space-sm); }
+  .hang__item { margin-bottom: var(--space-sm); }
   .tracks__row { grid-template-columns: minmax(0, 2.5rem) minmax(0, 1fr); }
   .tracks__composer { grid-column: 2; justify-self: start; text-align: left; }
   .tracks--audio .tracks__row { grid-template-columns: minmax(0, 3.5rem) minmax(0, 1fr); }
