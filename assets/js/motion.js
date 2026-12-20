@@ -10,7 +10,7 @@
    - Photographs [data-drift]: drift 6% against the scroll. Never text.
    - Secondary blocks [data-rise]: fade and a 18 px rise, 0.6 s, once 15% is in view.
    - Rows [data-row] (concerts, tracks, offerings, photographs): the same rise, 40 ms apart.
-   - The page ground eases between paper, pale sky and sky as [data-tone] sections arrive, 0.6 s. */
+   Links slide their underline on hover and buttons press to 0.97 in CSS; pages crossfade with a view transition. */
 (function () {
   "use strict";
   const root = document.documentElement;
@@ -28,7 +28,7 @@
   const EASE = "expo.out"; // the CSS --ease-out, cubic-bezier(0.16, 1, 0.3, 1)
   const D = {
     lines: ms("--dur-lines", 900), image: ms("--dur-image", 1100), rise: ms("--dur-in", 600),
-    ground: ms("--dur-ground", 600), staggerLines: ms("--stagger-lines", 70), staggerRows: ms("--stagger-rows", 40),
+    staggerLines: ms("--stagger-lines", 70), staggerRows: ms("--stagger-rows", 40),
   };
 
   // ---- Smooth scroll. Lenis drives ScrollTrigger from GSAP's ticker.
@@ -90,33 +90,6 @@
       scrollTrigger: { trigger: fig, start: "top bottom", end: "bottom top", scrub: true },
     });
   });
-
-  // ---- The page ground eases into each section's tone as it arrives.
-  //      Light tones only: the cobalt band keeps its own solid ground, so its text never loses contrast.
-  const tones = {
-    paper: css.getPropertyValue("--color-paper").trim(),
-    pale: css.getPropertyValue("--color-pale").trim(),
-    sky: css.getPropertyValue("--color-sky").trim(),
-  };
-  const ground = (tone) => gsap.to(document.body, { backgroundColor: tones[tone], duration: D.ground, ease: "power2.inOut", overwrite: "auto" });
-  root.classList.add("ground-eases");
-  // Start on the tone of whatever section sits at the reading line, so nothing flashes on load.
-  const atLine = Array.from(document.querySelectorAll("[data-tone]")).find((el) => el.getBoundingClientRect().bottom > window.innerHeight * 0.55);
-  gsap.set(document.body, { backgroundColor: tones[(atLine && atLine.dataset.tone) || "paper"] || tones.paper });
-  document.querySelectorAll("[data-tone]").forEach((section) => {
-    const tone = section.dataset.tone;
-    if (!tones[tone]) return;
-    ScrollTrigger.create({
-      trigger: section,
-      start: "top 55%",
-      end: "bottom 55%",
-      onEnter: () => ground(tone),
-      onEnterBack: () => ground(tone),
-    });
-  });
-  // Footer and anything after the last section sits on paper.
-  const footer = document.querySelector(".footer");
-  if (footer) ScrollTrigger.create({ trigger: footer, start: "top 55%", onEnter: () => ground("paper") });
 
   window.addEventListener("load", () => ScrollTrigger.refresh());
 })();

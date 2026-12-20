@@ -1,11 +1,14 @@
-// Page shell: <head>, skip link, the masthead (in the flow, never over a photograph), the footer and scripts.
+// Page shell: <head>, skip link, the card-stock nav bar (in the flow, so it never covers a photograph), the footer and scripts.
 import { esc, label, dotParts, dims } from './helpers.mjs';
 import { icon } from './icons.mjs';
 
-const CSS_V = 62;
-const JS_V = 30;
-// Erode (display) and Switzer (body and UI), both Fontshare (Indian Type Foundry), one request.
-const FONTS = 'https://api.fontshare.com/v2/css?f[]=erode@300&f[]=switzer@400,500&display=swap';
+const CSS_V = 70;
+const JS_V = 40;
+// Sentient (Fontshare, Indian Type Foundry) for heads at 200 and 400, Hanken Grotesk (Google Fonts) at 400 and 600.
+const FONTS = [
+  'https://api.fontshare.com/v2/css?f[]=sentient@200,400&display=swap',
+  'https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&display=swap',
+];
 // Motion libraries, vendored from npm (assets/js/vendor/README.md). motion.js does nothing under
 // reduced motion, and every page reads in full without any of them.
 const MOTION = ['vendor/gsap.min.js', 'vendor/ScrollTrigger.min.js', 'vendor/SplitText.min.js', 'vendor/lenis.min.js', `motion.js?v=${JS_V}`];
@@ -20,7 +23,7 @@ export function layout(ctx, key, { main, afterMain = '', scripts = [], bodyClass
   const seo = site.pages[key];
   const navLinks = site.nav
     .map((n) => `<li><a href="${esc(n.page)}.html"${n.page === key ? ' aria-current="page"' : ''}>${esc(n.label)}</a></li>`)
-    .join('\n            ');
+    .join('\n          ');
   const footNav = site.nav.map((n) => `<li><a class="link" href="${esc(n.page)}.html">${esc(n.label)}</a></li>`).join('\n            ');
   const elsewhere = [...site.socials, ...site.related_links]
     .map((l) => `<li><a class="link" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a></li>`)
@@ -42,8 +45,9 @@ export function layout(ctx, key, { main, afterMain = '', scripts = [], bodyClass
 <meta name="description" content="${esc(seo.description)}">
 ${og}${BOOT}
 <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
-<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
-<link href="${FONTS}" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+${FONTS.map((f) => `<link href="${f}" rel="stylesheet">`).join('\n')}
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="stylesheet" href="assets/css/styles.css?v=${CSS_V}">
 </head>
@@ -51,20 +55,21 @@ ${og}${BOOT}
 
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="masthead" data-nav>
-  <div class="masthead__bar" data-nav-bar>
-    <div class="container masthead__inner">
-      <a href="index.html" class="wordmark" aria-label="${esc(site.name)}, home">${esc(site.name)}<span class="wordmark__sub" aria-hidden="true">${esc(site.instrument)}</span></a>
-      <button class="masthead__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-menu">
-        <span class="masthead__toggle-open">Menu${icon.menu(18)}</span>
-        <span class="masthead__toggle-close">Close${icon.x(18)}</span>
-      </button>
-      <nav class="masthead__menu" id="site-menu" aria-label="Main">
-        <ul class="masthead__links">
-            ${navLinks}
-        </ul>
-      </nav>
-    </div>
+<header class="nav" data-nav>
+  <div class="nav__bar" data-nav-bar>
+    <a href="index.html" class="wordmark" aria-label="${esc(site.name)}, home">
+      <span class="wordmark__name">${esc(site.name)}</span>
+      <span class="wordmark__sub">${esc(site.instrument)}</span>
+    </a>
+    <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-menu">
+      <span class="nav__toggle-open">${icon.menu(20)}<span class="visually-hidden">Open menu</span></span>
+      <span class="nav__toggle-close">${icon.x(20)}<span class="visually-hidden">Close menu</span></span>
+    </button>
+    <nav class="nav__menu" id="site-menu" aria-label="Main">
+      <ul class="nav__links">
+          ${navLinks}
+      </ul>
+    </nav>
   </div>
 </header>
 
@@ -74,7 +79,7 @@ ${main}
 ${afterMain}
 <footer class="footer">
   <div class="container">
-    <div class="footer__grid">
+    <div class="footer__cols">
       <div class="footer__who">
         <p class="footer__name">${esc(site.name)}</p>
         <p class="footer__role">${role}</p>
