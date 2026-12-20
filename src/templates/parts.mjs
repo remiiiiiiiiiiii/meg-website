@@ -48,16 +48,19 @@ export function archiveRow(x) {
         </li>`;
 }
 
-/** The album cover, flat on the page, the edition beneath. */
-export function cover(a, { eager = false, caption = '', cls = '' } = {}) {
-  return `<figure class="cover ${cls}">
-          <img src="${esc(a.cover)}"${dims(a.cover, { w: 900, h: 900 })} alt="${esc(a.cover_alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+/** The album cover as a matted print on cotton stock, the edition pencilled beneath. */
+export function coverPrint(a, { eager = false, caption = '' } = {}) {
+  return `<figure class="print">
+          <div class="print__mat stock">
+            <img src="${esc(a.cover)}"${dims(a.cover, { w: 900, h: 900 })} alt="${esc(a.cover_alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+            <p class="print__edition"><span class="print__run">${esc(a.catalogue_number)}</span><span>${esc(a.label)}</span></p>
+          </div>
           ${caption ? `<figcaption class="caption">${caption}</figcaption>` : ''}
         </figure>`;
 }
 
 /**
- * A photograph. With motion on, the inner layer drifts 5 to 8% against the scroll (never the text).
+ * A photograph in the theme's frame. With motion on, the inner layer drifts 6% against the scroll (never the text).
  * Photographs show their true colours: no filter, overlay, tint or blend on any of them.
  */
 export function photo(src, alt, { cls = '', eager = false, pos = '', drift = true } = {}) {

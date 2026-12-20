@@ -1,13 +1,13 @@
 /* Megan Sterling: page behaviour.
    Every block checks for its own markup, so one file serves every page.
    With scripting off the pages still read in full: nothing here reveals content.
-   Motion (smooth scroll, reveals, the page ground) lives in motion.js. */
+   Motion (smooth scroll, line reveals, the hero wipe, drift) lives in motion.js. */
 (function () {
   "use strict";
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const lenis = () => window.__megLenis || null;
 
-  // ---- Masthead. It sits in the page flow, so it never covers the first photograph.
+  // ---- Nav bar. It sits in the page flow, so it never covers the first photograph.
   //      Past the first screen, scrolling up brings a copy of the bar down from the top;
   //      scrolling down or returning to the top puts it back in the flow.
   const nav = document.querySelector("[data-nav]");
@@ -25,7 +25,7 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && nav.classList.contains("is-open")) { setOpen(false); toggle.focus(); }
     });
-    nav.querySelectorAll(".masthead__menu a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+    nav.querySelectorAll(".nav__menu a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
     window.matchMedia("(min-width: 60.0625rem)").addEventListener("change", (e) => { if (e.matches) setOpen(false); });
   }
   if (nav && bar) {
@@ -172,7 +172,7 @@
       fetch(endpoint, { method: "POST", body: data, headers: { Accept: "application/json" } })
         .then((r) => {
           if (!r.ok) throw new Error(String(r.status));
-          form.querySelectorAll(".field, .field-row, .letter-form__send").forEach((el) => { el.hidden = true; });
+          form.querySelectorAll(".field, .field-row, .letterpress__send").forEach((el) => { el.hidden = true; });
           thanks.hidden = false;
           thanks.focus();
         })
@@ -198,7 +198,7 @@
       row.hidden = !show;
       if (show) shown += 1;
     });
-    const scope = list.closest(".dates-band, .dates") || document;
+    const scope = list.closest(".tile, .dates") || document;
     const empty = scope.querySelector("[data-concert-empty]");
     const more = scope.querySelector("[data-concert-more]");
     if (list.id === "concert-list-full") list.hidden = shown === 0;
