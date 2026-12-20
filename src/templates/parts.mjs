@@ -8,6 +8,10 @@ const MONTHS_LONG = ['January','February','March','April','May','June','July','A
 export const upcoming = (concerts, today) =>
   concerts.filter((c) => c.date >= today).sort((a, b) => a.date.localeCompare(b.date));
 
+/** Concerts before today, latest first. */
+export const past = (concerts, today) =>
+  concerts.filter((c) => c.date < today).sort((a, b) => b.date.localeCompare(a.date));
+
 /**
  * Every concert as a row, in two lists the page script keeps honest:
  * the upcoming list shows rows dated today or later, the past list the rest.
@@ -20,8 +24,8 @@ export function concertRow(c, today, mode) {
   const cta = mode === 'upcoming' && c.url
     ? `<a class="link" href="${esc(c.url)}"${out(c.url)}>${esc(label(c.cta))}</a>`
     : '';
-  return `<li class="gig gig--${mode}" data-concert-date="${esc(c.date)}" data-concert-mode="${mode}"${hidden ? ' hidden' : ''}>
-          <time class="gig__date" datetime="${esc(c.date)}"><span class="gig__day">${Number(day)}</span><span class="gig__month">${month} ${year}</span></time>
+  return `<li class="gig gig--${mode}" data-row data-concert-date="${esc(c.date)}" data-concert-mode="${mode}"${hidden ? ' hidden' : ''}>
+          <time class="gig__date" datetime="${esc(c.date)}"><span class="gig__day num">${Number(day)}</span><span class="gig__month">${month} ${year}</span></time>
           <div class="gig__what">
             <h3 class="gig__title">${esc(c.title)}</h3>
             <p class="gig__venue">${esc(c.venue)}${c.details ? `<br><span class="gig__details">${esc(c.details)}</span>` : ''}</p>
@@ -33,7 +37,7 @@ export function concertRow(c, today, mode) {
 
 /** Archive entries (free-text dates) as rows of the past list. */
 export function archiveRow(x) {
-  return `<li class="gig gig--past gig--archive">
+  return `<li class="gig gig--past gig--archive" data-row>
           <p class="gig__date"><span class="gig__month">${esc(x.date_text)}</span></p>
           <div class="gig__what">
             <h3 class="gig__title">${esc(x.title)}</h3>
@@ -44,21 +48,21 @@ export function archiveRow(x) {
         </li>`;
 }
 
-/** The album cover as a matted print on cotton stock, the edition pencilled beneath. */
-export function coverPrint(a, { eager = false, caption = '' } = {}) {
-  return `<figure class="print">
-          <div class="print__mat stock">
-            <img src="${esc(a.cover)}"${dims(a.cover, { w: 900, h: 900 })} alt="${esc(a.cover_alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
-            <p class="print__edition"><span class="print__run">${esc(a.catalogue_number)}</span><span>${esc(a.label)}</span></p>
-          </div>
+/** The album cover, flat on the page, the edition beneath. */
+export function cover(a, { eager = false, caption = '', cls = '' } = {}) {
+  return `<figure class="cover ${cls}">
+          <img src="${esc(a.cover)}"${dims(a.cover, { w: 900, h: 900 })} alt="${esc(a.cover_alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
           ${caption ? `<figcaption class="caption">${caption}</figcaption>` : ''}
         </figure>`;
 }
 
-/** A photograph in the theme's frame. */
-export function photo(src, alt, { cls = '', eager = false, pos = '' } = {}) {
-  return `<figure class="photo ${cls}" data-slot>
-          <img src="${esc(src)}"${dims(src)} alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"${pos ? ` style="object-position:${pos}"` : ''}>
+/**
+ * A photograph. With motion on, the inner layer drifts 5 to 8% against the scroll (never the text).
+ * Photographs show their true colours: no filter, overlay, tint or blend on any of them.
+ */
+export function photo(src, alt, { cls = '', eager = false, pos = '', drift = true } = {}) {
+  return `<figure class="photo ${cls}"${drift ? ' data-drift' : ''}>
+          <span class="photo__move"><img src="${esc(src)}"${dims(src)} alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"${pos ? ` style="object-position:${pos}"` : ''}></span>
         </figure>`;
 }
 
