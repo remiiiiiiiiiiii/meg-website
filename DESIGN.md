@@ -8,9 +8,11 @@ v4 (20 December 2026) kept all of that and changed five things on review: the pa
 
 v5 (21 December 2026) brings back v3's bento on the home page, on review ("I liked the bento box layout", "enough space separating everything"). The six sections are tiles again, two to a row, and each tile now names itself with the same heading in the same place, the fix for v3's "I get confused as to what is in each section". Everything else from v4 stays: native scroll and its reveal timings, the compact footer, no home quote, the Emil fixes, true-colour photographs and the Poster hero.
 
+v6 (21 December 2026) turns the bento into a mosaic, on review ("the bento boxes dont have to all share the same height or width", "no boxes that stick out", "a bit less space below the header"). The tiles now differ in width and height and are sized to their content, on one grid with one gap, inside a clean rectangle. The space under the hero drops from 192px to 104px at 1440. The tile look, the headings, the actions on the bottom edge, the motion and the footer are v5's.
+
 ## System
 - Genre: editorial
-- Shape of the first page: a Poster hero, then a Bento Grid: six tiles on the 12-column grid, two to a row (Silver Skies and Biography, Listen & Watch and Schedule, Teaching and Contact), each a paper-2 well with a hairline edge that opens with its own name
+- Shape of the first page: a Poster hero, then a Bento Grid as a mosaic: six tiles of different widths and heights on one 12-column grid, one gap between them, the outline a clean rectangle (Silver Skies and Biography on top, Teaching, Schedule, Listen & Watch and Contact interlocking below), each a paper-2 well with a hairline edge that opens with its own name
 - Theme: Atelier (dealt by hand). Limewash paper, a deep warm near-black ink, one slate accent, card stock for anything you could hold
 - Axes: light/roman-serif/cool · posture: restrained
 - Job: book or enquire first, then listen. "Booking enquiries" is the first button on the home page and every page ends one click from Contact
@@ -67,9 +69,9 @@ Every display size stops growing at its 1440 value, so 1920 shows the same type 
 ## Space
 - Sections: `--section-gap-s` 144px, `--section-gap` 192px, `--section-gap-l` 256px at desktop; 96, 128 and 160 at tablet; 72, 96 and 120 on phones.
 - Home bento, all in `styles.css` `:root`:
-  - above and below the bento, `--bento-pad` (the same as `--section-gap`): 192px at desktop, 128 at tablet, 96 on phones;
-  - between tiles in a row, `--bento-gap-x`: 56px from 1361px up, 48px from 1201 to 1360px. From 1200px down the tiles stack;
-  - between rows, `--bento-gap-y`: 80px at desktop, 64 from 961 to 1200px, 56 at tablet, 40 on phones;
+  - above the bento, under the hero, `--bento-pad-top`: 104px from 1201px up, 88 from 961 to 1200px, 72 from 641 to 960px, 56 on phones;
+  - below the bento, before the footer, `--bento-pad-bottom`: 144px (`--section-gap-s`) from 1201px up, 120 from 961 to 1200px, 96 from 641 to 960px, 72 on phones;
+  - between tiles, `--bento-gap`, the same value across and down: 40px from 1201px up, 32px from 641 to 1200px, 24px on phones;
   - inside every tile, `--tile-pad`: 48px from 1361px up, 40px from 641 to 1360px, 24px on phones;
   - heading to content, `--tile-head-gap`: 40px (24px on phones); 24px between items in a tile; 40px above the actions, which sit on the tile's bottom edge in a 48px row.
 - Page openings start 144px below the nav (96px under 60rem).
@@ -80,18 +82,29 @@ Every display size stops growing at its 1440 value, so 1920 shows the same type 
 Every tile below the hero uses the same `tile()` in `src/templates/pages.mjs`:
 - a paper-2 well with a 1px `--color-rule-soft` edge, square corners, no shadow, `--tile-pad` on every side. Nothing inside a tile is a card: the album sleeve is a plain image with a 1px photo edge, not the matted card stock;
 - the tile's name as its h2 in Sentient 200 at `--text-tile`, top left, at the same offset in every tile. No eyebrow and no label above it: the heading names the tile;
-- the content, then the actions in one 48px row on the tile's bottom edge, so every button and link in a row of tiles sits on one line;
-- tiles in a row share their top edge and height (the grid stretches them); the film grows from 16:9 to fill the Listen & Watch tile, so no hole opens under its pitch.
+- the content, then the actions in one 48px row on the tile's bottom edge.
 
-| Row | Columns 1 to 7 | Columns 8 to 12 |
+The mosaic is one CSS grid of 12 columns with `grid-template-areas`. The rules:
+- the outline is a rectangle: its left and right edges sit on the container edges, its top and bottom are straight lines;
+- every tile edge sits on a grid line, and one gap (`--bento-gap`) runs between all tiles, across and down;
+- tiles stretch to fill their areas, and the spans are chosen so their content heights balance. Two pictures may grow to take up a difference: the film and the foyer photograph both start from the film's 2.39:1 frame (`aspect-ratio: 1280 / 536`) and grow to fill, so no tile shows an empty band above its actions. The photograph keeps Megan's face in frame (`object-position: 50% 25%`);
+- the source order is Silver Skies, Biography, Teaching, Schedule, Listen & Watch, Contact, the order the tiles read in when stacked.
+
+From 1361px up (1440 measured, December 2026):
+
+| Band | Columns 1 to 7 or 8 | Columns 8 or 9 to 12 |
 | --- | --- | --- |
-| 1 | Silver Skies (`album.title`): the sleeve on the left 3/5 with its caption (release, catalogue and label) beneath, the artists and the pitch on the right; Listen on all platforms and Tracklist and credits | Biography (`biography.eyebrow`): the foyer photograph at 16:9, the intro lede and its continuation; Read the full biography |
-| 2 | Listen & Watch (`home.listen_label`): the looping film, the pitch; Browse recordings & videos | Schedule (`home.schedule_label`): the next three concerts, or "No upcoming concerts at this time.", the booking note and "Recent performances" with the last three; See the schedule |
-| 3 | Teaching (`teaching.eyebrow`): the intro as a lead, the offerings as ruled rows; Studying with Megan | Contact (`contact.eyebrow`): the email, Bookings and Based in as ruled facts; Booking enquiries |
+| Top | Silver Skies on 1 to 8 (`album.title`): the sleeve on the left two thirds with its caption beneath, the artists and the pitch on the right; Listen on all platforms and Tracklist and credits | Biography on 9 to 12 (`biography.eyebrow`): the foyer photograph, the intro lede and its continuation; Read the full biography |
+| Below, no upcoming concerts | Teaching on 1 to 7 (the intro, the offerings as ruled rows; Studying with Megan), then Listen & Watch on 1 to 7 (the looping film, the pitch; Browse recordings & videos) | Schedule on 8 to 12, the tall tile ("No upcoming concerts at this time.", the booking note, "Recent performances" with the last three; See the schedule), then Contact on 8 to 12 (the email, Bookings and Based in as ruled facts; Booking enquiries) |
+| Below, concerts coming up | Schedule on 1 to 7 (the next one to three concerts), then Listen & Watch | Teaching on 8 to 12, then Contact |
 
-From 1200px down the tiles stack in the same order across the full width. At tablet the album keeps its sleeve beside the text and the Biography sets its photograph at 4:5 beside the text; on phones everything inside a tile is one column.
+The swap is `.bento__grid:has(#concert-list-home:not([hidden]))`, so it follows main.js when it re-checks the dates in the browser. In both states Listen & Watch and Contact share the bottom edge, and the film takes up whatever height is left: 37px over its own frame with no upcoming concerts, 0 to 161px with one to three.
 
-The bento has its own gutters (56px and 80px at 1440) so tiles read as separate; inside the tiles and on every other page the column gap stays 32px.
+Measured at 1440 with no upcoming concerts (left, top within the page, width, height): Silver Skies 64, 1004, 861 x 808; Biography 965, 1004, 411 x 808; Teaching 64, 1852, 749 x 595; Schedule 853, 1852, 523 x 790; Listen & Watch 64, 2487, 749 x 668; Contact 853, 2681, 523 x 473. The outline runs from 64 to 1376 across, the container's own edges. No tile shows more than 0px of empty space above its actions.
+
+From 961 to 1360px Silver Skies and the Biography each take the full width (the sleeve and the photograph at half the tile, the words beside them; the photograph at its own 3:2), then the same four tiles interlock on two columns of six with the same swap. Under 960px the tiles stack in the source order with the same gap; on phones everything inside a tile is one column, the film at 16:9.
+
+The arrangement was picked from four built and measured at 1440 (`.screens-v6/arrangement-*.png`, not in git). The others lost on balance: Silver Skies and Teaching beside Biography and Contact left the film 210px over its frame under them; a two-column stack left 293px empty in Teaching; Silver Skies beside the film balanced but made the record share the top row at equal size and cropped the film to 1.6:1.
 
 `home.closing_quote` and `home.quote_link_label` stay in the content and the admin but do not render on home; the review is on /press.
 
@@ -125,7 +138,7 @@ GSAP 3.15.1 (ScrollTrigger, SplitText), vendored in `assets/js/vendor/`, driven 
 - Every scroll reveal starts when the element's top passes 90% of the screen
 - Display heads `[data-split]`: lines rise inside a mask, 0.7s, 50ms apart. They split when the fonts are in, or after 800ms at most
 - Blocks `[data-rise]` and rows `[data-row]`: fade and a 12px rise, 0.55s, rows 40ms apart, gathered every 50ms
-- Home tiles are `[data-rise]` blocks: each rises whole, 50ms after its neighbour, once. Tile heads do not split and the rows inside a tile do not rise on their own
+- Home tiles are `[data-rise]` blocks: each rises whole, 50ms after its neighbour in source order, once. Tile heads do not split and the rows inside a tile do not rise on their own
 - The portrait `[data-hero-photo]`: a clip-path wipe up from the bottom, 0.8s, the image settling from 1.04 to 1. The line and buttons beside the name follow after 0.3s
 - Photographs never drift or parallax
 - Pages crossfade with a view transition, 240ms
