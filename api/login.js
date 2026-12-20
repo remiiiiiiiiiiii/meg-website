@@ -1,16 +1,24 @@
 import { route, send, requireMethod, readJson, checkCsrf, ApiError } from './_lib/http.js';
-import { passwordMatches, requirePasswordConfigured, sessionCookie, isSignedIn } from './_lib/auth.js';
+import {
+  passwordMatches, requirePasswordConfigured, sessionCookie, isSignedIn, deviceCookie, verifyDevice, parseCookies, DEVICE_COOKIE,
+} from './_lib/auth.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Best effort against guessing many passwords at once: after 8 wrong tries from one address in
-// 15 minutes, further tries are refused for the rest of that window. (Each server instance counts
-// on its own; together with the 1 second delay and a long password this is enough for one user.)
+// Best effort against guessing many passwords: after 8 wrong tries in 15 minutes, further tries are
+// refused for the rest of that window, the right password included (checking it while locked would let
+// a guesser keep going). The counter is per "known device" when the browser has signed in here before
+// (a signed cookie, see auth.js), otherwise per address. So wrong guesses from someone else on the same
+// school or cafe Wi-Fi only lock out browsers that have never signed in, not Megan's own phone or laptop,
+// and a guesser without that cookie still gets 8 tries per address. Each server instance counts on its own;
+// together with the 1 second delay and a long password this is enough for one user.
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_FAILS = 8;
 export const fails = new Map();
 function who(req) {
-  return String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
+  const device = verifyDevice(parseCookies(req.headers.cookie)[DEVICE_COOKIE]);
+  if (device) return `device:${device}`;
+  return 'ip:' + String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
 }
 function tooMany(key, now = Date.now()) {
   const e = fails.get(key);
@@ -40,5 +48,5 @@ export default route(async (req, res) => {
     throw new ApiError(401, 'wrong_password', "That password didn't work. Check it and try again.");
   }
   fails.delete(key);
-  send(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie() });
+  send(res, 200, { ok: true }, { 'Set-Cookie': [sessionCookie(), deviceCookie(process.env, parseCookies(req.headers.cookie)[DEVICE_COOKIE])] });
 });

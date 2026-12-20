@@ -49,6 +49,33 @@ export function verifySession(value, env = process.env, now = Date.now()) {
   return Number(parts[1]) * 1000 > now;
 }
 
+// A "known device" cookie, set when a browser signs in. It grants nothing by itself: it only gives that
+// browser its own wrong-password counter, so someone guessing from the same Wi-Fi cannot lock Megan out.
+// Value: d1.<random id>.<hmac of "device:d1.<id>">
+export const DEVICE_COOKIE = 'meg_device';
+export const DEVICE_SECONDS = 365 * 24 * 60 * 60;
+
+export function signDevice(env = process.env, id = crypto.randomBytes(12).toString('hex')) {
+  const payload = `d1.${id}`;
+  return `${payload}.${mac(secretKey(env), `device:${payload}`)}`;
+}
+
+export function verifyDevice(value, env = process.env) {
+  const key = secretKey(env);
+  if (!key || typeof value !== 'string') return null;
+  const m = /^d1\.([0-9a-f]{24})\.([0-9a-f]{64})$/.exec(value);
+  if (!m) return null;
+  const expected = Buffer.from(mac(key, `device:d1.${m[1]}`));
+  const given = Buffer.from(m[2]);
+  return expected.length === given.length && crypto.timingSafeEqual(expected, given) ? m[1] : null;
+}
+
+export function deviceCookie(env = process.env, existing = null) {
+  const value = existing && verifyDevice(existing, env) ? existing : signDevice(env);
+  const secure = env.ADMIN_COOKIE_SECURE === '0' ? '' : '; Secure';
+  return `${DEVICE_COOKIE}=${value}; Path=/api/login; HttpOnly${secure}; SameSite=Strict; Max-Age=${DEVICE_SECONDS}`;
+}
+
 export function parseCookies(header) {
   const out = {};
   for (const part of String(header || '').split(';')) {

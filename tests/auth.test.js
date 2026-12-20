@@ -51,3 +51,14 @@ test('cookie flags: HttpOnly, Secure, SameSite=Strict, 30 days', () => {
 test('parseCookies reads a header', () => {
   assert.deepEqual(parseCookies('a=1; meg_admin=xyz; b=2'), { a: '1', meg_admin: 'xyz', b: '2' });
 });
+
+test('finding 10: device cookies verify, and refuse tampering or another secret', async () => {
+  const { signDevice, verifyDevice } = await import('../api/_lib/auth.js');
+  const d = signDevice(env, 'c'.repeat(24));
+  assert.equal(verifyDevice(d, env), 'c'.repeat(24));
+  assert.equal(verifyDevice(d.replace(/c/, 'd'), env), null);
+  assert.equal(verifyDevice(d, { ...env, ADMIN_SECRET: 'other' }), null);
+  // A session cookie is not a device cookie and the other way round.
+  assert.equal(verifyDevice(signSession(env), env), null);
+  assert.equal(verifySession(d, env), false);
+});

@@ -19,7 +19,8 @@ test('login: wrong password 401, right password sets the cookie', async () => {
     assert.equal(r.headers['set-cookie'], undefined);
     r = await call(login, { method: 'POST', headers: CSRF, body: { password: 'pw-test' } });
     assert.equal(r.statusCode, 200);
-    assert.match(r.headers['set-cookie'], /HttpOnly; Secure; SameSite=Strict/);
+    const session = [].concat(r.headers['set-cookie']).find((c) => c.startsWith('meg_admin='));
+    assert.match(session, /HttpOnly; Secure; SameSite=Strict/);
   } finally { restore(); }
 });
 
@@ -352,4 +353,30 @@ test('finding 14: a save answers with the server time it was saved at', async ()
     assert.equal(r.statusCode, 200, r.body);
     assert.ok(Date.parse(r.json.at) >= before - 1000 && Date.parse(r.json.at) <= Date.now() + 1000);
   } finally { restore(); fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('finding 10: a browser that signed in before keeps its own counter, so others on the same address cannot lock it out', async () => {
+  const restore = setEnv(base);
+  try {
+    fails.clear();
+    const ip = { ...CSRF, 'x-forwarded-for': '203.0.113.50' };
+    // Megan signs in once on her phone and gets the device cookie.
+    let r = await call(login, { method: 'POST', headers: ip, body: { password: 'pw-test' } });
+    const device = [].concat(r.headers['set-cookie']).find((c) => c.startsWith('meg_device='));
+    assert.match(device, /^meg_device=d1\.[0-9a-f]{24}\.[0-9a-f]{64}; Path=\/api\/login; HttpOnly; Secure; SameSite=Strict; Max-Age=31536000$/);
+    const mine = { ...ip, cookie: device.split(';')[0] };
+    // Someone else on the same Wi-Fi guesses 8 times.
+    for (let i = 0; i < 8; i++) assert.equal((await call(login, { method: 'POST', headers: ip, body: { password: 'guess' } })).statusCode, 401);
+    assert.equal((await call(login, { method: 'POST', headers: ip, body: { password: 'pw-test' } })).statusCode, 429, 'the address is still locked');
+    r = await call(login, { method: 'POST', headers: mine, body: { password: 'pw-test' } });
+    assert.equal(r.statusCode, 200, 'Megan still gets in');
+    // A forged or edited device cookie counts as the address.
+    const forged = { ...ip, cookie: 'meg_device=d1.' + 'a'.repeat(24) + '.' + 'b'.repeat(64) };
+    assert.equal((await call(login, { method: 'POST', headers: forged, body: { password: 'pw-test' } })).statusCode, 429);
+    // Wrong tries with the device cookie are limited too, from any address.
+    fails.clear();
+    for (let i = 0; i < 8; i++) assert.equal((await call(login, { method: 'POST', headers: mine, body: { password: 'guess' } })).statusCode, 401);
+    const elsewhere = { ...CSRF, 'x-forwarded-for': '198.51.100.7', cookie: mine.cookie };
+    assert.equal((await call(login, { method: 'POST', headers: elsewhere, body: { password: 'pw-test' } })).statusCode, 429);
+  } finally { fails.clear(); restore(); }
 });
