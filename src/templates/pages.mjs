@@ -228,9 +228,6 @@ export function biography(ctx) {
           ${first}
         </div>
         <p class="actions" data-rise><a class="btn" href="contact.html">${esc(b.cta_label)}</a></p>
-        ${rest.trim() ? `<div class="prose bio__rest">
-          ${rest}
-        </div>` : ''}
       </div>
       <div class="bio__art">
         <figure class="bio__portrait" data-wipe>
@@ -240,6 +237,13 @@ export function biography(ctx) {
       </div>
     </div>
   </section>
+  ${rest.trim() ? `<section class="bio-more" data-tone="paper" aria-label="${esc(b.heading)}, continued">
+    <div class="container bio-more__grid">
+      <div class="prose" data-rise>
+        ${rest}
+      </div>
+    </div>
+  </section>` : ''}
   <section class="bio-facts" data-tone="sky" aria-label="${esc(b.heading)}, in brief">
     <div class="container">
       <dl class="facts facts--wide" data-rise>
@@ -264,6 +268,7 @@ export function schedule(ctx) {
 
   <section class="dates" data-tone="sky" aria-label="${esc(c.eyebrow)}">
     <div class="container dates__grid">
+      <h2 class="visually-hidden">${esc(c.eyebrow)}</h2>
       <ul class="gigs gigs--large" id="concert-list-full"${next.length ? '' : ' hidden'} data-concert-list>
         ${c.concerts.map((x) => concertRow(x, ctx.today, 'upcoming')).join('\n        ')}
       </ul>
@@ -431,11 +436,11 @@ export function press(ctx) {
   const main = `${opening({ heading: p.heading, intro: p.intro, name: p.eyebrow, cls: 'opening--wide', extra: p.footnote ? `<p class="opening__note" data-rise>${mdi(p.footnote)}</p>` : '' })}
 
   ${p.reviews.map((r) => `<article class="review" aria-label="${esc(r.publication)}">
-    <div class="review__band" data-tone="sky">
+    <section class="review__band" data-tone="sky" aria-label="${esc(r.publication)}, quoted">
       <div class="container">
         <blockquote class="review__quote"><p data-split>&ldquo;${esc(r.quote)}&rdquo;</p></blockquote>
       </div>
-    </div>
+    </section>
     <div class="container review__grid">
       <p class="review__by" data-rise>
         <span class="review__pub">${esc(r.publication)}</span>

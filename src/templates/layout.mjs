@@ -2,7 +2,7 @@
 import { esc, label, dotParts, dims } from './helpers.mjs';
 import { icon } from './icons.mjs';
 
-const CSS_V = 60;
+const CSS_V = 61;
 const JS_V = 30;
 // Erode (display) and Switzer (body and UI), both Fontshare (Indian Type Foundry), one request.
 const FONTS = 'https://api.fontshare.com/v2/css?f[]=erode@300&f[]=switzer@400,500&display=swap';

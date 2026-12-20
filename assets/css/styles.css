@@ -2,7 +2,7 @@
  * paper: oklch(96.6% 0.008 106), the painting's own cool ivory · accent: vermilion oklch(55% 0.185 31), buttons, link underlines and the current page only · faces: Erode light (display, Fontshare) and Switzer 400/500 (body and UI, Fontshare) · hero: the name in Erode light set against the black and white portrait on a sky block (/), openings with one photograph elsewhere · nav: masthead in the page flow, wordmark left and links right, pinned only when scrolling up past the first photograph · footer: pale sky, three columns, the mouse drawing standing on the closing rule · imagery: photographs, Megan's own, true colour, never filtered · signature: the name in Erode light against the portrait, on sky
  * axes: light/high-contrast-serif/chromatic-vermilion · posture: committed (60 paper, 30 sky and pale sky, 10 vermilion on things you press; deep cobalt one band a page) · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H5 E4 S4 R4 V5 · weakest: P, a soloist site argues by showing; the argument is the portrait and the record first, the enquiry one press away on every page */
-/* Hallmark · waive parallax (craft.md "never parallax") · [data-drift] figures only, 6% of their height, never text or the hero portrait, off under reduced motion · the brief asks for 5 to 8% parallax on photographs */
+/* Parallax, against craft.md "never parallax": [data-drift] photographs only, 6% of their height, never text or the hero portrait, off under reduced motion. The brief asks for 5 to 8% parallax on photographs. */
 /* Hallmark · waive 83 · /listen, /video, /discography · the pictures are album sleeves and film stills: the catalogue is the content */
 /* Hallmark · waive 77 · /album, /biography, /contact, /video · a record, a biography, a form and a film each read as one long piece, not a run of sections */
 /* Hallmark · answered F20 · /gallery · five photographs in four columns leave one on the second row; it keeps its natural size rather than stretching, and the wall fills as Megan adds pictures in the admin */
@@ -10,6 +10,9 @@
 /* Hallmark · dropped Erode 400 · three weights in all: Erode 300, Switzer 400 and 500 */
 /* Hallmark · dropped the photo filter (sepia and contrast on every [data-slot] image) · the brief: photographs show their true colours, page and lightbox */
 /* Hallmark · reworded "Past performances" to "Recent performances" · kept from the previous build, the content's own archive heading */
+/* Hallmark · waive 49b · index.html "Studying with Megan" · the teaching heading is itself the link, and a heading may wrap at 320px */
+/* Hallmark · dismissed 25 · the short measures are display statements and pull quotes set in Erode at 28px and up, plus two one-sentence ledes */
+/* Hallmark · dismissed 19 · "All rights reserved" is Megan's own copyright_text from the admin, kept as written */
 /* Hallmark · reworded links ending in arrows to plain labels · gate 63, no arrows glued to link text */
 @import url("./tokens.css");
 @import url("./base.css");
@@ -64,7 +67,7 @@ h3 { font-size: var(--text-title); line-height: 1.15; letter-spacing: var(--trac
 .icon-btn:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
 .icon-btn:active { transform: scale(0.97); }
 .icon-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; transition: none; }
-.icon-btn:disabled { opacity: 0.35; cursor: default; background: transparent; border-color: currentColor; color: inherit; }
+.icon-btn:disabled { cursor: not-allowed; background: var(--color-paper-2); border-color: var(--color-rule); color: var(--color-muted); }
 .icon-btn svg { width: 20px; height: 20px; }
 
 .band--cobalt :focus-visible, .band--cobalt .btn:focus-visible, .band--cobalt .link:focus-visible { outline-color: var(--color-focus-on-cobalt); }
@@ -159,11 +162,15 @@ section { position: relative; }
 /* ------------------------------------------------------------------ the album cover and the cobalt band */
 .cover img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
 .cover .caption { margin-top: var(--space-sm); }
-.album-band, .solo { padding-block: var(--section-gap); }
+.album-band { padding-block: var(--section-gap); }
+.solo { padding-block: var(--section-gap-s); }
 .record { padding-block: var(--space-2xl) var(--section-gap); }
 .album-band__grid, .record__grid, .solo__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); align-items: center; }
-.album-band__cover, .record__cover, .solo__cover { grid-column: 1 / 6; }
-.album-band__text, .record__meta, .solo__text { grid-column: 7 / 13; display: grid; gap: var(--space-md); align-content: center; justify-items: start; }
+.album-band__cover, .solo__cover { grid-column: 1 / 6; }
+.record__cover { grid-column: 1 / 7; }
+.album-band__text, .solo__text { grid-column: 7 / 13; }
+.record__meta { grid-column: 8 / 13; }
+.album-band__text, .record__meta, .solo__text { display: grid; gap: var(--space-md); align-content: center; justify-items: start; }
 .album-band__text h2, .record__meta h1, .solo__text h2 { margin-bottom: var(--space-sm); }
 .album-band__artists { font-size: var(--text-lead); }
 .album-band__when, .record__label { font-size: var(--text-sm); }
@@ -222,7 +229,7 @@ section { position: relative; }
 .teach-band__head h2 a { text-decoration: none; }
 .teach-band__head h2 a:hover { text-decoration: underline; text-decoration-color: var(--color-accent); text-decoration-thickness: 2px; text-underline-offset: 0.12em; }
 .teach-band__head h2 a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
-.teach-band__head p { max-width: 38ch; color: var(--color-ink-2); }
+.teach-band__head p { max-width: 46ch; color: var(--color-ink-2); }
 .offers { grid-column: 7 / 13; list-style: none; border-top: 1px solid var(--color-ink); }
 .offers__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); column-gap: var(--gap-columns); row-gap: var(--space-2xs); padding-block: var(--space-lg); border-bottom: 1px solid var(--color-pale-rule); }
 .offers__title { font-family: var(--font-display); font-weight: var(--title-weight); font-size: var(--text-title); line-height: 1.15; letter-spacing: var(--tracking-title); }
@@ -270,7 +277,7 @@ section { position: relative; }
 .footer__legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-xs) var(--space-lg); margin: 0; padding-block: var(--space-md) var(--space-xl); border-top: 1px solid var(--color-ink); font-size: var(--text-sm); color: var(--color-ink-2); max-width: none; }
 
 /* ------------------------------------------------------------------ page openings */
-.opening { padding-block: var(--space-2xl) var(--section-gap-s); }
+.opening { padding-block: var(--space-2xl) var(--space-lg); }
 .opening__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); align-items: end; }
 .opening__text { grid-column: 1 / 9; display: grid; gap: var(--space-lg); align-content: end; }
 .opening--wide .opening__text { grid-column: 1 / 11; }
@@ -281,7 +288,6 @@ section { position: relative; }
 .opening .lead { max-width: 44ch; }
 .opening__note { font-size: var(--text-sm); color: var(--color-ink-2); }
 .inline-links { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); }
-.opening--gallery { padding-bottom: var(--space-2xl); }
 
 /* ------------------------------------------------------------------ schedule */
 .dates { padding-block: var(--section-gap-s) var(--section-gap); }
@@ -312,13 +318,15 @@ section { position: relative; }
 .essay .facts > div { border-top-color: var(--color-pale-rule); }
 
 /* ------------------------------------------------------------------ biography */
-.bio { padding-block: var(--space-2xl) var(--section-gap); }
+.bio { padding-block: var(--space-2xl) var(--space-lg); }
+.bio-more { padding-block: var(--section-gap-s); }
+.bio-more__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); }
+.bio-more .prose { grid-column: 3 / 10; }
 .bio__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-2xl); align-items: start; }
 .bio__text { grid-column: 1 / 7; display: grid; gap: var(--space-lg); }
 .bio__sub { font-size: var(--text-lead); color: var(--color-ink-2); }
 .bio__first p { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-title); line-height: 1.35; max-width: 34ch; }
-.bio__rest { margin-top: var(--space-xl); }
-.bio__art { grid-column: 8 / 13; position: sticky; top: var(--space-xl); }
+.bio__art { grid-column: 8 / 13; }
 .bio__portrait { overflow: hidden; background: var(--color-photo-ground); }
 .bio__portrait img { width: 100%; height: auto; }
 .bio-facts .facts > div { border-top-color: var(--color-ink); }
@@ -326,7 +334,7 @@ section { position: relative; }
 /* ------------------------------------------------------------------ listen */
 .audio__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); }
 .audio__head { grid-column: 1 / 6; display: grid; gap: var(--space-lg); align-content: start; }
-.audio__head p { color: var(--color-ink-2); max-width: 36ch; }
+.audio__head p { color: var(--color-ink-2); max-width: 46ch; }
 .tracks--audio { grid-column: 6 / 13; }
 .tracks--audio .tracks__row { grid-template-columns: minmax(0, 3.5rem) minmax(0, 1fr) minmax(0, 14rem); border-bottom-color: var(--color-pale-rule); }
 .tracks--audio .tracks__title { font-size: var(--text-title); }
@@ -346,15 +354,14 @@ section { position: relative; }
 
 .clip__link, .sleeve__link { display: grid; gap: var(--space-xs); text-decoration: none; }
 .clip__thumb { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--color-ink); }
-.clip__thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-long) var(--ease-out); }
+.clip__thumb img { width: 100%; height: 100%; object-fit: cover; }
 .clip__play { position: absolute; left: var(--space-sm); bottom: var(--space-sm); display: grid; place-items: center; width: 44px; height: 44px; background: var(--color-paper); color: var(--color-ink); transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
-.clip__link:hover .clip__thumb img, .sleeve__link:hover img { transform: scale(1.03); }
 .clip__link:hover .clip__play { background: var(--color-accent); color: var(--color-accent-ink); }
 .clip__title, .sleeve__title { margin-top: var(--space-xs); font-family: var(--font-display); font-weight: var(--title-weight); font-size: var(--text-title); line-height: 1.15; letter-spacing: var(--tracking-title); }
 .clip__sub, .sleeve__sub { font-size: var(--text-sm); color: var(--color-ink-2); }
 .clip__link:focus-visible, .sleeve__link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
 .clip__link:hover .clip__title, .sleeve__link:hover .sleeve__title { text-decoration: underline; text-decoration-color: var(--color-accent); text-decoration-thickness: 2px; text-underline-offset: 0.15em; }
-.sleeve__link img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; transition: transform var(--dur-long) var(--ease-out); }
+.sleeve__link img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
 .sleeve__title { font-size: var(--text-lg); }
 
 /* ------------------------------------------------------------------ discography */
@@ -371,12 +378,12 @@ section { position: relative; }
 .index__row:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
 
 /* ------------------------------------------------------------------ gallery: a hang of smaller photographs, natural shapes, true colour */
-.hang { padding-block: 0 var(--section-gap); }
+.hang { padding-block: var(--space-3xl) var(--section-gap); }
 .hang__wall { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-columns); align-items: start; }
 .hang__item figure { display: grid; gap: var(--space-xs); }
 .hang__link { display: block; overflow: hidden; background: var(--color-photo-ground); cursor: zoom-in; }
-.hang__link img { width: 100%; height: auto; transition: transform var(--dur-long) var(--ease-out); }
-.hang__link:hover img { transform: scale(1.025); }
+.hang__link img { width: 100%; height: auto; }
+.hang__link:hover { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 .hang__link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 .hang__note { margin-top: var(--space-2xl); color: var(--color-ink-2); }
 
@@ -403,6 +410,7 @@ html.js-motion .lightbox.is-closing { animation: lightbox-out var(--dur-short-ou
 .review__body { grid-column: 5 / 12; }
 
 /* ------------------------------------------------------------------ teaching page */
+.letter { padding-block: var(--section-gap); }
 .letter__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-2xl); }
 .letter__lead { grid-column: 1 / 11; font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-statement); line-height: 1.16; letter-spacing: var(--tracking-title); max-width: 30ch; }
 .letter__body { grid-column: 5 / 12; }
@@ -429,7 +437,7 @@ html.js-motion .lightbox.is-closing { animation: lightbox-out var(--dur-short-ou
 .field input:hover, .field textarea:hover { border-color: var(--color-ink-2); }
 .field input:focus-visible, .field textarea:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 0; border-color: var(--color-ink); transition: none; }
 .field [aria-invalid] { border-color: var(--color-error); border-bottom-width: 2px; }
-.field input:disabled, .field textarea:disabled { opacity: 0.5; }
+.field input:disabled, .field textarea:disabled { cursor: not-allowed; background: var(--color-paper-2); border-color: var(--color-rule); color: var(--color-muted); }
 .choice__set { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
 .choice__item { position: relative; }
 .choice__item input { position: absolute; opacity: 0; width: 1px; height: 1px; }
@@ -445,7 +453,7 @@ html.js-motion .lightbox.is-closing { animation: lightbox-out var(--dur-short-ou
 .form-thanks:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
 
 /* ------------------------------------------------------------------ video page */
-.watch { padding-block: var(--space-xl) var(--section-gap-s); }
+.watch { padding-block: var(--space-xl) var(--space-lg); }
 .watch__back { margin-bottom: var(--space-xl); }
 .watch__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); align-items: start; }
 .watch__screen { grid-column: 1 / 9; aspect-ratio: 16 / 9; background: var(--color-ink); position: relative; overflow: hidden; }
@@ -470,8 +478,8 @@ html.js-motion [data-hero-aside] { opacity: 0; }
 
 /* ------------------------------------------------------------------ responsive */
 @media (max-width: 60rem) {
-  .album-band__cover, .record__cover, .solo__cover { grid-column: 1 / 8; }
-  .album-band__text, .record__meta, .solo__text { grid-column: 1 / -1; }
+  .album-band__cover, .solo__cover { grid-column: 1 / 8; }
+  .album-band__text, .solo__text { grid-column: 1 / -1; }
   .intro__lede, .intro__photo, .intro__more { grid-column: 1 / -1; grid-row: auto; }
   .dates-band__head, .dates-band__body { grid-column: 1 / -1; }
   .listen-band__head, .listen-band__text { grid-column: 1 / -1; }
@@ -487,7 +495,10 @@ html.js-motion [data-hero-aside] { opacity: 0; }
   .archive .gigs { grid-column: 1 / -1; }
   .essay__head, .essay__body, .essay__side { grid-column: 1 / -1; }
   .bio__text { grid-column: 1 / -1; }
-  .bio__art { grid-column: 1 / 9; grid-row: 1; position: static; }
+  .bio__art { grid-column: 1 / 9; grid-row: 1; }
+  .bio-more .prose { grid-column: 1 / -1; }
+  .record__cover { grid-column: 1 / 8; }
+  .record__meta { grid-column: 1 / -1; }
   .facts--wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .audio__head, .tracks--audio, .audio__note { grid-column: 1 / -1; }
   .rail { grid-auto-columns: minmax(15rem, 42%); }
