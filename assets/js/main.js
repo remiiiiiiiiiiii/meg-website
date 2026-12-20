@@ -1,11 +1,10 @@
 /* Megan Sterling: page behaviour.
    Every block checks for its own markup, so one file serves every page.
    With scripting off the pages still read in full: nothing here reveals content.
-   Motion (smooth scroll, line reveals, the hero wipe, drift) lives in motion.js. */
+   Motion (line reveals, the hero wipe, block and row rises) lives in motion.js. The page scrolls natively. */
 (function () {
   "use strict";
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const lenis = () => window.__megLenis || null;
 
   // ---- Nav bar. It sits in the page flow, so it never covers the first photograph.
   //      Past the first screen, scrolling up brings a copy of the bar down from the top;
@@ -18,8 +17,6 @@
       nav.classList.toggle("is-open", open);
       document.documentElement.classList.toggle("menu-open", open);
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
-      const l = lenis();
-      if (l) open ? l.stop() : l.start();
     };
     toggle.addEventListener("click", () => setOpen(!nav.classList.contains("is-open")));
     document.addEventListener("keydown", (e) => {
@@ -45,12 +42,12 @@
       const goingDown = y > lastY + 2;
       const open = nav.classList.contains("is-open");
       if (y <= nav.offsetHeight) {
-        nav.classList.remove("is-pinned", "is-shown");
+        nav.classList.remove("is-pinned", "is-shown", "was-shown");
       } else if (y > Math.max(window.innerHeight, 600)) {
         nav.classList.add("is-pinned");
       }
       if (nav.classList.contains("is-pinned") && !open) {
-        if (goingUp && !heroSeen) nav.classList.add("is-shown");
+        if (goingUp && !heroSeen) nav.classList.add("is-shown", "was-shown");
         else if (goingDown || heroSeen) nav.classList.remove("is-shown");
       }
       lastY = y;
@@ -123,19 +120,23 @@
         if (src) { img.width = src.naturalWidth || src.width; img.height = src.naturalHeight || src.height; }
         box.classList.remove("is-closing");
         box.showModal();
-        const l = lenis(); if (l) l.stop();
         close.focus();
       });
     });
+    // Close when the exit animation ends (180 ms, a fifth shorter than the 220 ms entrance), with a timer as backstop.
     const shut = () => {
-      if (reduced) { box.close(); return; }
+      if (reduced || !box.open) { box.close(); return; }
+      if (box.classList.contains("is-closing")) return;
       box.classList.add("is-closing");
-      setTimeout(() => { box.close(); box.classList.remove("is-closing"); }, 200);
+      let done = false;
+      const finish = () => { if (done) return; done = true; box.close(); box.classList.remove("is-closing"); };
+      box.addEventListener("animationend", (e) => { if (e.target === box) finish(); }, { once: true });
+      setTimeout(finish, 260);
     };
     close.addEventListener("click", shut);
     box.addEventListener("click", (e) => { if (e.target === box) shut(); });
     box.addEventListener("cancel", (e) => { e.preventDefault(); shut(); });
-    box.addEventListener("close", () => { const l = lenis(); if (l) l.start(); if (opener) opener.focus(); });
+    box.addEventListener("close", () => { if (opener) opener.focus(); });
   }
 
   // ---- Contact form. With a delivery address set in the admin it posts there;
@@ -198,11 +199,10 @@
       row.hidden = !show;
       if (show) shown += 1;
     });
-    const scope = list.closest(".tile, .dates") || document;
-    const empty = scope.querySelector("[data-concert-empty]");
+    const scope = list.closest("[data-concert-scope], .dates") || document;
     const more = scope.querySelector("[data-concert-more]");
-    if (list.id === "concert-list-full") list.hidden = shown === 0;
-    if (empty) empty.hidden = shown > 0;
+    list.hidden = shown === 0;
+    scope.querySelectorAll("[data-concert-empty]").forEach((el) => { el.hidden = shown > 0; });
     if (more) more.hidden = shown === 0;
   });
   document.querySelectorAll("[data-concert-past]").forEach((list) => {

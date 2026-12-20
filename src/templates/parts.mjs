@@ -60,12 +60,12 @@ export function coverPrint(a, { eager = false, caption = '' } = {}) {
 }
 
 /**
- * A photograph in the theme's frame. With motion on, the inner layer drifts 6% against the scroll (never the text).
+ * A photograph in the theme's frame, still: nothing moves with the scroll.
  * Photographs show their true colours: no filter, overlay, tint or blend on any of them.
  */
-export function photo(src, alt, { cls = '', eager = false, pos = '', drift = true } = {}) {
-  return `<figure class="photo ${cls}"${drift ? ' data-drift' : ''}>
-          <span class="photo__move"><img src="${esc(src)}"${dims(src)} alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"${pos ? ` style="object-position:${pos}"` : ''}></span>
+export function photo(src, alt, { cls = '', eager = false, pos = '' } = {}) {
+  return `<figure class="photo ${cls}">
+          <img src="${esc(src)}"${dims(src)} alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"${pos ? ` style="object-position:${pos}"` : ''}>
         </figure>`;
 }
 

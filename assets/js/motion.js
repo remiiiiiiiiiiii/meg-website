@@ -1,14 +1,13 @@
-/* Megan Sterling: motion. GSAP 3 (ScrollTrigger, SplitText) and Lenis, vendored in assets/js/vendor/.
-   One moving thing per screen, transform, opacity and clip-path only, every move once.
+/* Megan Sterling: motion. GSAP 3 (ScrollTrigger, SplitText), vendored in assets/js/vendor/.
+   The page scrolls natively: nothing here touches scrolling, and nothing is tied to the scroll position.
+   Every move plays once, on transform, opacity and clip-path only, with a strong ease-out.
    Under prefers-reduced-motion nothing here runs, and the boot script in <head> never adds
    html.js-motion, so the CSS shows every element at its end state. Without scripts the same.
 
    What moves:
-   - Smooth scroll (Lenis, lerp 0.09), native scrollbar.
-   - Display heads [data-split]: lines rise inside a mask, 0.9 s, expo out, 70 ms apart.
-   - The first photograph [data-hero-photo]: a clip-path wipe from the bottom, 1.1 s, the image settling from 1.08 to 1.
-   - Photographs [data-drift]: drift 6% against the scroll. Never text.
-   - Secondary blocks [data-rise]: fade and a 18 px rise, 0.6 s, once 15% is in view.
+   - The first photograph [data-hero-photo]: a clip-path wipe from the bottom, 0.8 s, the image settling from 1.04 to 1.
+   - Display heads [data-split]: lines rise inside a mask, 0.7 s, 50 ms apart, as their top passes 90% of the screen.
+   - Blocks [data-rise]: fade and a 12 px rise, 0.55 s, at the same point.
    - Rows [data-row] (concerts, tracks, offerings, photographs): the same rise, 40 ms apart.
    Links slide their underline on hover and buttons press to 0.97 in CSS; pages crossfade with a view transition. */
 (function () {
@@ -25,33 +24,30 @@
 
   const css = getComputedStyle(root);
   const ms = (name, fallback) => (parseFloat(css.getPropertyValue(name)) || fallback) / 1000;
-  const EASE = "expo.out"; // the CSS --ease-out, cubic-bezier(0.16, 1, 0.3, 1)
+  // Quart out, close to the CSS --ease-out, cubic-bezier(0.23, 1, 0.32, 1): a fast start, a short settle, no overshoot.
+  const EASE = "power4.out";
+  const START = "top 90%";
+  const RISE = 12;
   const D = {
-    lines: ms("--dur-lines", 900), image: ms("--dur-image", 1100), rise: ms("--dur-in", 600),
-    staggerLines: ms("--stagger-lines", 70), staggerRows: ms("--stagger-rows", 40),
+    lines: ms("--dur-lines", 700), image: ms("--dur-image", 800), rise: ms("--dur-in", 550),
+    staggerLines: ms("--stagger-lines", 50), staggerRows: ms("--stagger-rows", 40),
   };
 
-  // ---- Smooth scroll. Lenis drives ScrollTrigger from GSAP's ticker.
-  if (window.Lenis) {
-    const lenis = new window.Lenis({ lerp: 0.09, smoothWheel: true, anchors: true });
-    window.__megLenis = lenis;
-    lenis.on("scroll", ScrollTrigger.update);
-    gsap.ticker.add((t) => lenis.raf(t * 1000));
-    gsap.ticker.lagSmoothing(0);
-  }
-
   // ---- The first photograph: clip-path wipe up from the bottom edge while the image settles.
-  document.querySelectorAll("[data-hero-photo], [data-wipe]").forEach((fig) => {
+  document.querySelectorAll("[data-hero-photo]").forEach((fig) => {
     const img = fig.querySelector("img");
     gsap.timeline({ defaults: { duration: D.image, ease: EASE } })
-      .fromTo(fig, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)" }, 0.05)
-      .fromTo(img, { scale: 1.08 }, { scale: 1 }, 0.05);
+      .fromTo(fig, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)" }, 0)
+      .fromTo(img, { scale: 1.04 }, { scale: 1 }, 0);
   });
   const heroAside = document.querySelector("[data-hero-aside]");
-  if (heroAside) gsap.fromTo(heroAside, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: D.rise, ease: EASE, delay: 0.55 });
+  if (heroAside) gsap.fromTo(heroAside, { autoAlpha: 0, y: RISE }, { autoAlpha: 1, y: 0, duration: D.rise, ease: EASE, delay: 0.3 });
 
   // ---- Display heads: lines rise inside a mask, once. The first screen plays on load.
+  let split = false;
   const splitHeads = () => {
+    if (split) return;
+    split = true;
     document.querySelectorAll("[data-split]").forEach((el) => {
       const onLoad = el.dataset.split === "hero" || el.getBoundingClientRect().top < window.innerHeight * 0.9;
       SplitText.create(el, {
@@ -61,35 +57,31 @@
         autoSplit: true,
         onSplit(self) {
           el.classList.add("is-split");
-          return gsap.fromTo(self.lines, { yPercent: 110 }, {
+          return gsap.fromTo(self.lines, { yPercent: 105 }, {
             yPercent: 0, duration: D.lines, ease: EASE, stagger: D.staggerLines,
-            delay: onLoad ? 0.15 : 0,
-            scrollTrigger: onLoad ? undefined : { trigger: el, start: "top 85%", once: true },
+            delay: onLoad ? 0.1 : 0,
+            scrollTrigger: onLoad ? undefined : { trigger: el, start: START, once: true },
           });
         },
       });
     });
   };
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(splitHeads); else splitHeads();
+  // Split once the fonts are in, but never hold a heading hidden for a slow font:
+  // after 800 ms it splits anyway, and autoSplit splits again when the font arrives.
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(splitHeads);
+    setTimeout(splitHeads, 800);
+  } else splitHeads();
 
-  // ---- Secondary blocks and rows: fade and rise once about 15% is in view.
+  // ---- Blocks and rows: fade and rise once their top passes 90% of the screen.
   const rise = (selector, stagger) => ScrollTrigger.batch(selector, {
-    start: "top 85%",
+    start: START,
+    interval: 0.05, // gather rows that enter together for 50 ms, not the default 100 ms
     once: true,
-    onEnter: (els) => gsap.fromTo(els, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: D.rise, ease: EASE, stagger, overwrite: true }),
+    onEnter: (els) => gsap.fromTo(els, { autoAlpha: 0, y: RISE }, { autoAlpha: 1, y: 0, duration: D.rise, ease: EASE, stagger, overwrite: true }),
   });
-  rise("[data-rise]", 0.06);
+  rise("[data-rise]", D.staggerLines);
   rise("[data-row]", D.staggerRows);
-
-  // ---- Photographs drift against the scroll: 6% of their height, scrubbed.
-  document.querySelectorAll("[data-drift]").forEach((fig) => {
-    const inner = fig.querySelector(".photo__move");
-    if (!inner) return;
-    gsap.fromTo(inner, { yPercent: -6 }, {
-      yPercent: 6, ease: "none",
-      scrollTrigger: { trigger: fig, start: "top bottom", end: "bottom top", scrub: true },
-    });
-  });
 
   window.addEventListener("load", () => ScrollTrigger.refresh());
 })();
