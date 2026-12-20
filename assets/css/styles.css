@@ -161,22 +161,24 @@ a:not([class]):hover { text-decoration-thickness: 2px; }
 .nav.is-open .nav__toggle-open { display: none; }
 .nav.is-open .nav__toggle-close { display: grid; }
 
-/* ------------------------------------------------------------ footer: columns, the mouse on the last rule */
-.footer { padding: var(--section-gap-s) 0 0; border-top: var(--rule-hair) solid var(--color-rule); }
-.footer__cols { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); }
-.footer__who { grid-column: 1 / span 5; display: grid; gap: var(--space-xs); align-content: start; }
-.footer__name { font: var(--display-weight) var(--text-3xl)/1.05 var(--font-display); letter-spacing: var(--tracking-display); color: var(--color-ink); }
+/* ------------------------------------------------------------ footer: compact columns, the mouse on the last rule
+   One row on the 12-column grid: name and role on 1 to 4, the site links in two columns on 5 to 8, elsewhere on 9 to 11,
+   and the flute mouse in column 12, its bottom edge standing exactly on the ink rule above the copyright line. */
+.footer { padding: var(--space-2xl) 0 0; border-top: var(--rule-hair) solid var(--color-rule); }
+.footer__main { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-lg); align-items: start; }
+.footer__who, .footer__col { padding-bottom: var(--space-xl); }
+.footer__who { grid-column: 1 / span 4; display: grid; gap: var(--space-xs); align-content: start; }
+.footer__name { font: var(--serif-small) var(--text-xl)/1.1 var(--font-display); letter-spacing: -0.01em; color: var(--color-ink); }
 .footer__role { color: var(--color-ink-2); }
-.footer__who .link { justify-self: start; margin-top: var(--space-sm); }
-.footer__col { grid-column: span 3; }
-.footer__col:nth-child(2) { grid-column: 7 / span 3; }
+.footer__who .link { justify-self: start; margin-top: var(--space-2xs); }
+.footer__col { grid-column: 9 / span 3; }
+.footer__col--site { grid-column: 5 / span 4; }
 .footer__col ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-xs); justify-items: start; }
+.footer__col--site ul { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: var(--gap-columns); }
 .footer__col .link { font-weight: var(--body-weight); color: var(--color-ink-2); }
 .footer__col .link::before { opacity: 0; }
-.footer__col .link:hover { color: var(--color-ink); }
-.footer__ground { display: flex; justify-content: flex-end; margin-top: var(--space-3xl); line-height: 0; }
-.footer__mouse { display: block; width: 74px; height: 74px; margin: 0; }
-.footer__legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-xs) var(--space-lg); margin: 0; padding-block: var(--space-md) var(--space-xl); border-top: 1px solid var(--color-ink); font-size: var(--text-sm); font-weight: var(--ui-weight); color: var(--color-ink-2); }
+.footer__mouse { grid-column: 12; justify-self: end; align-self: end; display: block; width: 74px; height: 74px; margin: 0; }
+.footer__legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-xs) var(--space-lg); margin: 0; padding-block: var(--space-md) var(--space-lg); border-top: 1px solid var(--color-ink); font-size: var(--text-sm); font-weight: var(--ui-weight); color: var(--color-ink-2); }
 
 /* ------------------------------------------------------------ home: the Poster hero, below the nav */
 .hero { position: relative; height: calc(100svh - var(--nav-block)); min-height: 34rem; max-height: 68rem; display: grid; }
@@ -498,9 +500,12 @@ html.js-motion [data-hero-aside] { opacity: 0; }
   .hero__name { font-size: clamp(3.75rem, 15vw, 7rem); }
   .hero__line { margin-top: var(--space-lg); }
 
-  .block__body, .footer__cols, .opening__grid, .opening__text, .record__grid, .essay__grid, .bio__grid, .bio-more__grid, .archive__grid, .audio__grid, .solo__grid, .catalogue__head, .review__grid, .letter__grid, .offer__grid, .enquiry__grid, .watch__grid { grid-template-columns: minmax(0, 1fr); }
-  .block__body > *, .footer__cols > *, .opening__grid > *, .opening__text > *, .record__grid > *, .essay__grid > *, .bio__grid > *, .bio-more__grid > *, .archive__grid > *, .audio__grid > *, .solo__grid > *, .catalogue__head > *, .review__grid > *, .letter__grid > *, .offer__grid > *, .enquiry__grid > *, .watch__grid > *, .archive .gigs, .audio .tracks, .audio__note { grid-column: 1 / -1 !important; grid-row: auto !important; }
+  .block__body, .opening__grid, .opening__text, .record__grid, .essay__grid, .bio__grid, .bio-more__grid, .archive__grid, .audio__grid, .solo__grid, .catalogue__head, .review__grid, .letter__grid, .offer__grid, .enquiry__grid, .watch__grid { grid-template-columns: minmax(0, 1fr); }
+  .block__body > *, .opening__grid > *, .opening__text > *, .record__grid > *, .essay__grid > *, .bio__grid > *, .bio-more__grid > *, .archive__grid > *, .audio__grid > *, .solo__grid > *, .catalogue__head > *, .review__grid > *, .letter__grid > *, .offer__grid > *, .enquiry__grid > *, .watch__grid > *, .archive .gigs, .audio .tracks, .audio__note { grid-column: 1 / -1 !important; grid-row: auto !important; }
   .block__body { margin-top: var(--space-xl); }
+  .footer__who { grid-column: 1 / -1; padding-bottom: 0; }
+  .footer__col--site { grid-column: 1 / span 6; }
+  .footer__col { grid-column: 7 / span 6; }
   .opening__text { row-gap: var(--space-xl); }
   .record__art, .bio__art, .archive h2, .bio-more__facts { position: static; }
   .record__art, .bio__art { max-width: 32rem; }
@@ -535,6 +540,8 @@ html.js-motion [data-hero-aside] { opacity: 0; }
   .hang__wall { columns: 2; column-gap: var(--space-sm); }
   .hang__item { margin-bottom: var(--space-lg); }
   .footer__legal { flex-direction: column; }
+  .footer__col--site, .footer__col { grid-column: 1 / -1; }
+  .footer__col--site { padding-bottom: 0; }
 }
 
 /* ------------------------------------------------------------ reduced motion: everything ends at once */

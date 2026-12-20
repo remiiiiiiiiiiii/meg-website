@@ -79,13 +79,13 @@ ${main}
 ${afterMain}
 <footer class="footer">
   <div class="container">
-    <div class="footer__cols">
+    <div class="footer__main">
       <div class="footer__who">
         <p class="footer__name">${esc(site.name)}</p>
         <p class="footer__role">${role}</p>
         ${bioLink}
       </div>
-      <nav class="footer__col" aria-label="Site">
+      <nav class="footer__col footer__col--site" aria-label="Site">
         <ul>
             ${footNav}
         </ul>
@@ -96,9 +96,9 @@ ${afterMain}
             <li><a class="link" href="mailto:${esc(site.email)}">${esc(site.email)}</a></li>
         </ul>
       </div>
+      <img class="footer__mouse" src="assets/img/drawing-2-small.png"${dims('assets/img/drawing-2-small.png')} alt="" loading="lazy" decoding="async">
     </div>
-    <div class="footer__ground"><img class="footer__mouse" src="assets/img/drawing-2-small.png"${dims('assets/img/drawing-2-small.png')} alt="" loading="lazy" decoding="async"></div>
-    <p class="footer__legal"><span>© <span data-year>${ctx.year}</span> ${esc(site.copyright_text)}</span> <span>${esc(site.location)}</span></p>
+    <p class="footer__legal"><span>© <span class="num" data-year>${ctx.year}</span> ${esc(site.copyright_text)}</span> <span>${esc(site.location)}</span></p>
   </div>
 </footer>
 
