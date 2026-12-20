@@ -4,7 +4,6 @@
 /* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: P, a soloist site argues by showing; the argument is the portrait and the record first, the enquiry one click away on every page */
 /* Hallmark · swap: hero Corridor to Poster · the material is one superb landscape portrait with calm grey space on the left, and a centred column would hide it */
 /* Hallmark · answered F19 · four weights, by request: Sentient 200 for display and 400 for small serif, Hanken Grotesk 400 for reading and 600 for labels and controls; the extremes are 200 beside 600 */
-/* Parallax, against craft.md "never parallax": [data-drift] photographs only, 6% of their height, never text or the hero portrait, off under reduced motion. The brief asks for 6% drift on photographs. */
 /* Hallmark · waive 83 · /listen, /video · the pictures are album sleeves and film stills: the catalogue is the content */
 /* Hallmark · waive 77 · /schedule archive, /teaching letter · a heading column sits beside the rows, and the letter is set as a statement in type */
 /* Hallmark · answered F20 · /gallery · photographs flow down four columns at their natural shapes, so no row leaves a hole; the wall fills as Megan adds pictures in the admin */
@@ -22,12 +21,6 @@
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--dur-page); animation-timing-function: var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
-
-/* Lenis (smooth scroll), the library's own rules. The native scrollbar stays. */
-html.lenis, html.lenis body { height: auto; }
-.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
-.lenis [data-lenis-prevent], .lenis [data-lenis-prevent-wheel], .lenis [data-lenis-prevent-horizontal] { overscroll-behavior: contain; }
-.lenis.lenis-smooth iframe { pointer-events: none; }
 
 :root {
   --nav-h: 60px;
@@ -96,10 +89,9 @@ a:not([class]):hover { text-decoration-thickness: 2px; }
 .ruled { border-top: var(--rule-head) solid var(--color-ink); }
 .ruled > * + * { border-top: var(--rule-hair) solid var(--color-rule); }
 
-/* a photograph: the frame clips, the inner layer may drift */
+/* a photograph: the frame clips, the picture stays still */
 .photo { position: relative; margin: 0; overflow: hidden; background: var(--color-paper-3); }
-.photo__move { position: absolute; inset: -8% 0; display: block; }
-.photo__move img { width: 100%; height: 100%; object-fit: cover; }
+.photo > img { width: 100%; height: 100%; object-fit: cover; }
 .photo::after { content: ""; position: absolute; inset: 0; z-index: var(--z-raised); outline: 1px solid var(--color-photo-edge); outline-offset: -1px; pointer-events: none; }
 .photo--wide { aspect-ratio: 3 / 2; }
 
@@ -408,7 +400,7 @@ html:not(.js) .rail-ctl { display: none; }
 
 .lightbox { width: 100%; max-width: 100%; height: 100%; max-height: 100%; margin: 0; padding: var(--space-2xl) var(--gutter); border: 0; background: transparent; place-items: center; }
 .lightbox[open] { display: grid; animation: lb-in var(--dur-short) var(--ease-out); }
-.lightbox.is-closing { animation: lb-out var(--dur-short-out) var(--ease-in) forwards; }
+.lightbox.is-closing { animation: lb-out var(--dur-short-out) var(--ease-out) forwards; }
 .lightbox::backdrop { background: var(--color-backdrop); }
 .lightbox img { max-height: calc(100dvh - 2 * var(--space-2xl)); width: auto; max-width: 100%; height: auto; object-fit: contain; box-shadow: var(--shadow-card); }
 .lightbox__close { position: fixed; top: var(--space-lg); right: var(--space-lg); background: var(--color-card); }
@@ -498,8 +490,8 @@ iframe:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3p
    Only under html.js-motion: with scripts off or reduced motion, every element shows as it ends. */
 html.js-motion [data-split]:not(.is-split) { opacity: 0; }
 html.js-motion [data-rise], html.js-motion [data-row] { opacity: 0; }
-html.js-motion [data-hero-photo], html.js-motion [data-wipe] { clip-path: inset(100% 0 0 0); }
-html.js-motion [data-hero-photo] img, html.js-motion [data-wipe] img { transform: scale(1.08); }
+html.js-motion [data-hero-photo] { clip-path: inset(100% 0 0 0); }
+html.js-motion [data-hero-photo] img { transform: scale(1.04); }
 html.js-motion [data-hero-aside] { opacity: 0; }
 
 /* ------------------------------------------------------------ tablet and phone */
@@ -511,7 +503,7 @@ html.js-motion [data-hero-aside] { opacity: 0; }
   :root { --nav-h: 56px; --nav-top: var(--space-xs); --page-top: var(--space-3xl); }
   .nav__toggle { display: inline-grid; }
   .nav__bar { flex-wrap: wrap; }
-  html.js .nav__menu { position: absolute; top: calc(100% + var(--space-xs)); left: 0; right: 0; padding: var(--space-lg); border-radius: var(--radius-pill); background: var(--fibre) 0 0 / 220px, var(--color-card); box-shadow: var(--shadow-card); opacity: 0; visibility: hidden; transform: scale(0.95); transform-origin: top right; transition: opacity var(--dur-short-out) var(--ease-in), transform var(--dur-short-out) var(--ease-in), visibility 0s linear var(--dur-short-out); }
+  html.js .nav__menu { position: absolute; top: calc(100% + var(--space-xs)); left: 0; right: 0; padding: var(--space-lg); border-radius: var(--radius-pill); background: var(--fibre) 0 0 / 220px, var(--color-card); box-shadow: var(--shadow-card); opacity: 0; visibility: hidden; transform: scale(0.95); transform-origin: top right; transition: opacity var(--dur-short-out) var(--ease-out), transform var(--dur-short-out) var(--ease-out), visibility 0s linear var(--dur-short-out); }
   html.js .nav.is-open .nav__menu { opacity: 1; visibility: visible; transform: none; transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out), visibility 0s; }
   html:not(.js) .nav__menu { flex-basis: 100%; padding-bottom: var(--space-md); }
   html:not(.js) .nav__toggle { display: none; }

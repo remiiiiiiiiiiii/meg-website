@@ -2,8 +2,8 @@
 import { esc, label, dotParts, dims } from './helpers.mjs';
 import { icon } from './icons.mjs';
 
-const CSS_V = 70;
-const JS_V = 40;
+const CSS_V = 71;
+const JS_V = 41;
 // Sentient (Fontshare, Indian Type Foundry) for heads at 200 and 400, Hanken Grotesk (Google Fonts) at 400 and 600.
 const FONTS = [
   'https://api.fontshare.com/v2/css?f[]=sentient@200,400&display=swap',
@@ -11,7 +11,7 @@ const FONTS = [
 ];
 // Motion libraries, vendored from npm (assets/js/vendor/README.md). motion.js does nothing under
 // reduced motion, and every page reads in full without any of them.
-const MOTION = ['vendor/gsap.min.js', 'vendor/ScrollTrigger.min.js', 'vendor/SplitText.min.js', 'vendor/lenis.min.js', `motion.js?v=${JS_V}`];
+const MOTION = ['vendor/gsap.min.js', 'vendor/ScrollTrigger.min.js', 'vendor/SplitText.min.js', `motion.js?v=${JS_V}`];
 
 // Runs before first paint. "js" means scripts run; "js-motion" allows the hidden start states the
 // motion script animates from. If motion.js has not started within 2.5 s the class comes off and

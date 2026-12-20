@@ -1,11 +1,10 @@
 /* Megan Sterling: page behaviour.
    Every block checks for its own markup, so one file serves every page.
    With scripting off the pages still read in full: nothing here reveals content.
-   Motion (smooth scroll, line reveals, the hero wipe, drift) lives in motion.js. */
+   Motion (line reveals, the hero wipe, block and row rises) lives in motion.js. The page scrolls natively. */
 (function () {
   "use strict";
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const lenis = () => window.__megLenis || null;
 
   // ---- Nav bar. It sits in the page flow, so it never covers the first photograph.
   //      Past the first screen, scrolling up brings a copy of the bar down from the top;
@@ -18,8 +17,6 @@
       nav.classList.toggle("is-open", open);
       document.documentElement.classList.toggle("menu-open", open);
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
-      const l = lenis();
-      if (l) open ? l.stop() : l.start();
     };
     toggle.addEventListener("click", () => setOpen(!nav.classList.contains("is-open")));
     document.addEventListener("keydown", (e) => {
@@ -123,7 +120,6 @@
         if (src) { img.width = src.naturalWidth || src.width; img.height = src.naturalHeight || src.height; }
         box.classList.remove("is-closing");
         box.showModal();
-        const l = lenis(); if (l) l.stop();
         close.focus();
       });
     });
@@ -135,7 +131,7 @@
     close.addEventListener("click", shut);
     box.addEventListener("click", (e) => { if (e.target === box) shut(); });
     box.addEventListener("cancel", (e) => { e.preventDefault(); shut(); });
-    box.addEventListener("close", () => { const l = lenis(); if (l) l.start(); if (opener) opener.focus(); });
+    box.addEventListener("close", () => { if (opener) opener.focus(); });
   }
 
   // ---- Contact form. With a delivery address set in the admin it posts there;
