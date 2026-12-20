@@ -100,6 +100,9 @@
   };
   const ground = (tone) => gsap.to(document.body, { backgroundColor: tones[tone], duration: D.ground, ease: "power2.inOut", overwrite: "auto" });
   root.classList.add("ground-eases");
+  // Start on the tone of whatever section sits at the reading line, so nothing flashes on load.
+  const atLine = Array.from(document.querySelectorAll("[data-tone]")).find((el) => el.getBoundingClientRect().bottom > window.innerHeight * 0.55);
+  gsap.set(document.body, { backgroundColor: tones[(atLine && atLine.dataset.tone) || "paper"] || tones.paper });
   document.querySelectorAll("[data-tone]").forEach((section) => {
     const tone = section.dataset.tone;
     if (!tones[tone]) return;
