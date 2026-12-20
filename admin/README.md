@@ -77,8 +77,12 @@ Tests: `npm test`.
   and a "Reload this section" button shows the saved version once she confirms.
 - If her sign-in runs out while she edits, the sign-in form appears and, after signing in, she is back in the same
   section with her edits.
-- Markdown fields never reach the site as raw HTML: the build shows HTML in the text as text and keeps only
-  http, https, mailto, tel and relative links. The admin preview uses the same link rule.
+- Markdown fields never reach the site as raw HTML: the build shows HTML in the text as text, escapes all other
+  text too, and keeps only the links `isLink()` in `admin/rules.js` accepts (http, https, mailto, tel, a page of
+  this site, `#part`, a file under `assets/`). The admin preview uses the same link rule.
+- The check before saving reads Markdown with marked, the parser the build uses, from the same file:
+  `admin/vendor/marked.esm.js`. It is a copy of `node_modules/marked/lib/marked.esm.js` (the browser cannot load
+  `node_modules`). After updating marked, run `npm run vendor`; a test fails until the two match.
 - After Publish the editor waits until `/version.json` shows the new commit, or a build that started after the save
   (`built` later than the save time the API returns), then says "Live on the site". So a newer commit on `main`
   (Rémi merging something) also counts. One gap: if a build of an older commit starts in the minute after her save,

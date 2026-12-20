@@ -100,3 +100,97 @@ test('finding 3: the validator names HTML and bad links in Markdown', () => {
   assert.match(markdownProblems('[ref][1]\n\n[1]: javascript:alert(1)')[0], /won't work/);
   assert.equal(markdownProblems('[ref][1]\n\n[1]: https://ok.example').length, 0);
 });
+
+// Review item 1: after an inline <pre, <code, <kbd or <script, marked hands the rest of the text over
+// raw. The site build must escape it anyway, and the check before saving must call it HTML.
+import fs from 'node:fs';
+import { checkContent } from '../api/_lib/content.js';
+
+const RAW_OPENERS = ['pre', 'code', 'kbd', 'script'];
+const RAW_ATTACKS = [
+  'x <pre> <img/src=x onerror=alert(1)>',
+  'Hello <pre title="<https://a.com/"> <img src=x onerror=alert(document.domain) x',
+  'Hello <kbd title="<mailto:a@b.co"> <img src=x onerror=alert(document.domain) x',
+  'x <script> \\<img/src=x onerror=1> & "q" a > b',
+  '- item <kbd> <img src=x onerror=1>\n- two',
+  ...RAW_OPENERS.flatMap((tag) => [
+    `x <${tag}> <img src=x onerror=1>`,
+    `*em <${tag}>* <img src=x onerror=1>`,
+    `**strong <${tag}>** <img src=x onerror=1>`,
+    `~~del <${tag}>~~ <img src=x onerror=1>`,
+    `[label <${tag}>](https://a.example) <img src=x onerror=1>`,
+    `[label *em <${tag}>*](contact.html) <svg onload=alert(1)>`,
+  ]),
+];
+
+test('review 1: text after an inline <pre>, <code>, <kbd> or <script> is escaped on the site', () => {
+  for (const src of RAW_ATTACKS) {
+    for (const html of [md(src), mdi(src), render(src)]) {
+      assertInert(html, src);
+      assert.doesNotMatch(html, /<(img|svg)\b/i, `live tag from ${JSON.stringify(src)}: ${html}`);
+    }
+  }
+  assert.equal(md('x <pre> <img/src=x onerror=alert(1)>'), '<p>x &lt;pre&gt; &lt;img/src=x onerror=alert(1)&gt;</p>\n');
+  // Escaped text still reads the same as anywhere else: &amp; and &#39; stay as they were typed.
+  assert.equal(mdi('<code> it&#39;s Tom &amp; Jerry & "q"'), '&lt;code&gt; it&#39;s Tom &amp; Jerry &amp; &quot;q&quot;');
+});
+
+test('review 1: the check before saving finds HTML the way the site build reads it', () => {
+  for (const src of RAW_ATTACKS) {
+    assert.match(markdownProblems(src).join('\n'), /HTML code/, src);
+    assert.match(markdownProblems(src, { inline: true }).join('\n'), /HTML code/, src);
+  }
+  const bio = JSON.parse(fs.readFileSync('content/biography.json', 'utf8'));
+  const bad = { ...bio, body: 'Hello <pre title="<https://a.com/"> <img src=x onerror=alert(document.domain) x' };
+  assert.match(checkContent('biography', bad).join('\n'), /biography\.body: has HTML code/);
+  const concerts = JSON.parse(fs.readFileSync('content/concerts.json', 'utf8'));
+  const intro = { ...concerts, intro: 'See you <kbd title="<mailto:a@b.co"> <img src=x onerror=alert(document.domain) x' };
+  assert.match(checkContent('concerts', intro).join('\n'), /concerts\.intro: has HTML code/);
+  for (const src of RAW_ATTACKS.filter((s) => !s.includes('\n'))) {
+    assert.match(checkContent('concerts', { ...concerts, intro: src }).join('\n'), /concerts\.intro: has HTML code/, src);
+    assert.match(checkContent('biography', { ...bio, body: src }).join('\n'), /biography\.body: has HTML code/, src);
+  }
+  // The content on the site today passes.
+  assert.deepEqual(checkContent('biography', bio), []);
+  assert.deepEqual(checkContent('concerts', concerts), []);
+});
+
+// Review item 3: a link the check accepts is a link on the site, and the other way round.
+test('review 3: the check before saving and the site agree on every link', () => {
+  const hrefs = [
+    'https:///evil.com', 'https:////evil.com', 'http:/evil.com', './a:b', 'a:b', '/contact.html', '../x',
+    'https://www.hkphil.org', 'HTTPS://EXAMPLE.COM', 'contact.html', 'album.html#tracks', '#top', 'mailto:a@b.co',
+    'tel:+85212345678', 'assets/docs/cv.pdf', 'javascript:alert(1)', 'javascript&#58;alert(1)', '//evil.example',
+    'schedule', 'https://a.example/?x=1&amp;y=2',
+  ];
+  for (const href of hrefs) {
+    const src = `[x](${href})`;
+    const accepted = markdownProblems(src).length === 0;
+    assert.equal(/<a href=/.test(md(src)), accepted, `site and check disagree on ${href}`);
+    assert.equal(/<a href=/.test(render(src)), accepted, `preview and check disagree on ${href}`);
+  }
+  assert.match(markdownProblems('[x](https:///evil.com)')[0], /won't work/);
+  assert.equal(safeHref('https:///evil.com'), null);
+  assert.match(markdownProblems('[x](./a:b)')[0], /won't work/);
+  assert.equal(safeHref('./a:b'), null);
+});
+
+test('review 3: harmless text with angle brackets is accepted', () => {
+  for (const src of ['Write to <megan@example.com>', 'Sonata in <Bb> major', 'Type `<b>` for bold', '```\n<b>code</b>\n```', '3 < 4 and 5 > 2', 'I <3 Bach']) {
+    assert.deepEqual(markdownProblems(src), [], src);
+  }
+  assert.equal(mdi('Write to <megan@example.com>'), 'Write to <a href="mailto:megan@example.com">megan@example.com</a>');
+  assert.equal(mdi('Sonata in <Bb> major'), 'Sonata in &lt;Bb&gt; major');
+  assert.equal(mdi('Type `<b>` for bold'), 'Type <code>&lt;b&gt;</code> for bold');
+  // Real HTML is still named, wherever it is.
+  for (const src of ['in <b>B</b> flat', '<div>x</div>', '<!-- note -->', '*a <span>b</span>*', '<my-widget>', '<Bb class=x>']) {
+    assert.match(markdownProblems(src).join('\n'), /HTML code/, src);
+  }
+});
+
+test('the admin and the site build read Markdown with the same copy of marked', () => {
+  const vendored = fs.readFileSync('admin/vendor/marked.esm.js');
+  const installed = fs.readFileSync('node_modules/marked/lib/marked.esm.js');
+  assert.ok(vendored.equals(installed), 'admin/vendor/marked.esm.js is not node_modules/marked/lib/marked.esm.js: run npm run vendor');
+  assert.match(fs.readFileSync('src/templates/helpers.mjs', 'utf8'), /from '\.\.\/\.\.\/admin\/vendor\/marked\.esm\.js'/);
+});

@@ -1,5 +1,7 @@
 // Content rules shared by the admin (in the browser), the admin API and the site build (in Node).
-// No imports, so the same file runs in both places. scripts/validate-content.mjs wraps checkFields().
+// Its one import is the copy of marked in admin/vendor, the same file the site build renders Markdown
+// with, so it runs in both places. scripts/validate-content.mjs wraps checkFields().
+import { Marked, Lexer } from './vendor/marked.esm.js';
 //
 // Each problem is a readable string with the field path, e.g. "concerts[1].date: must be a real date like 2026-07-04".
 
@@ -51,28 +53,17 @@ export function decodeEntities(s) {
 }
 
 /**
- * The address a Markdown link may point at, or null. Allowed: http, https, mailto, tel and relative
- * addresses (a page, #part). Refused: javascript:, data:, any other scheme, //host, backslashes, spaces.
- * Used by the site build and the admin preview, so both show the same links.
- */
-export function safeHref(url) {
-  const u = decodeEntities(String(url ?? '')).trim();
-  if (!u || /[\s\\\u0000-\u001f\u007f]/.test(u)) return null;
-  if (/^(https?:\/\/[^/]|mailto:|tel:)/i.test(u)) return u;
-  if (u.startsWith('//')) return null;
-  // Relative: no scheme, so no colon before the first / ? or #.
-  const head = u.split(/[/?#]/)[0];
-  return head.includes(':') ? null : u;
-}
-
-/**
  * What a link field (and a link inside Markdown) may hold: an http(s) address, mailto:, tel:, '#',
  * a page of this site such as contact.html or contact.html#form, or a file under assets/.
+ * Refused: javascript:, data:, any other scheme, //host, https:///host, backslashes, spaces.
  */
 export function isLink(v) {
   const s = String(v);
   if (/[\s\\\u0000-\u001f\u007f]/.test(s)) return false;
-  if (/^https?:\/\//i.test(s)) {
+  if (/^https?:/i.test(s)) {
+    // Exactly two slashes and then the host. The browser reads https:///host as https://host, but the
+    // check is on what was typed, so the site and the admin never disagree on it.
+    if (!/^https?:\/\/[^/]/i.test(s)) return false;
     try { return Boolean(new URL(s).hostname); } catch { return false; }
   }
   if (/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(s)) return true;
@@ -82,22 +73,60 @@ export function isLink(v) {
   return /^assets\/[A-Za-z0-9_\-./]+$/.test(s) && !/(^|\/)\.\.?(\/|$)|\/\//.test(s);
 }
 
+/**
+ * The address a Markdown link points at on the site, or null when the link keeps only its words.
+ * It is isLink() on the address as the browser will read it (character references decoded), so the
+ * check before saving and the site build accept exactly the same links. Used by the site build and
+ * the admin preview.
+ */
+export function safeHref(url) {
+  const u = decodeEntities(String(url ?? '')).trim();
+  return u && isLink(u) ? u : null;
+}
+
 const LINK_HELP = 'use an https:// address, mailto:, or a page of this site like contact.html';
 
-/** Problems in a Markdown text: raw HTML (the site shows it as plain text) and links that are not allowed. */
-export function markdownProblems(src) {
+// Names the browser treats as HTML (and SVG or MathML) tags. <Bb> in "<Bb> major" is not one of them,
+// so it is left alone; the site shows every tag as plain text either way.
+const ELEMENTS = new Set(('a abbr acronym address applet area article aside audio b base basefont bdi bdo bgsound big '
+  + 'blink blockquote body br button canvas caption center cite code col colgroup data datalist dd del details dfn '
+  + 'dialog dir div dl dt em embed fieldset figcaption figure font footer form frame frameset h1 h2 h3 h4 h5 h6 head '
+  + 'header hgroup hr html i iframe image img input ins isindex kbd keygen label legend li link listing main map mark '
+  + 'marquee math menu menuitem meta meter multicol nav nextid nobr noembed noframes noscript object ol optgroup '
+  + 'option output p param picture plaintext portal pre progress q rb rp rt rtc ruby s samp script search section '
+  + 'select slot small source spacer span strike strong style sub summary sup svg table tbody td template textarea '
+  + 'tfoot th thead time title tr track tt u ul var video wbr xmp').split(' '));
+
+// Is the text of one of marked's html tokens something Megan would have typed as HTML code?
+// Comments, <!...> and <?...?>, a known tag name, a custom element (a name with -) or a tag with attributes.
+function isHtmlCode(raw) {
+  if (/<[!?]/.test(raw)) return true;
+  for (const m of raw.matchAll(/<\/?([A-Za-z][A-Za-z0-9-]*)([^>]*)>?/g)) {
+    if (ELEMENTS.has(m[1].toLowerCase()) || m[1].includes('-') || /[^\s/]/.test(m[2])) return true;
+  }
+  return false;
+}
+
+const walker = new Marked();
+
+/**
+ * Problems in a Markdown text: HTML code (the site shows it as plain text) and links that are not allowed.
+ * It reads the text with marked, the same parser the site build uses, and looks at its html and link
+ * tokens, so "is this HTML?" and "is this a link?" get the same answer here as on the site.
+ * `inline` is for one-line fields, which the site renders inline (no paragraphs, no [1]: references).
+ */
+export function markdownProblems(src, { inline = false } = {}) {
   const out = [];
-  const text = String(src);
-  if (/<\/?[A-Za-z][^>]*>|<!--/.test(text.replace(/<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^>\s]*>/g, ''))) {
-    out.push('has HTML code in it (like <b> or <script>). Remove it and use the buttons above the box instead');
-  }
-  const links = [...text.matchAll(/\]\(\s*<?([^)\s>]*)>?(?:\s+[^)]*)?\)/g)].map((m) => m[1]);
-  links.push(...[...text.matchAll(/<([A-Za-z][A-Za-z0-9+.-]{1,31}:[^>\s]*)>/g)].map((m) => m[1]));
-  links.push(...[...text.matchAll(/^ {0,3}\[[^\]]+\]:\s*<?([^\s>]+)>?/gm)].map((m) => m[1])); // [1]: address
-  for (const href of links) {
-    const plain = decodeEntities(href);
-    if (!isLink(plain)) out.push(`has a link to "${plain.slice(0, 80)}" that won't work. For a link, ${LINK_HELP}`);
-  }
+  const text = String(src ?? '').trim();
+  const tokens = inline ? Lexer.lexInline(text) : Lexer.lex(text);
+  let html = false;
+  const bad = [];
+  walker.walkTokens(tokens, (t) => {
+    if (t.type === 'html' && isHtmlCode(t.raw)) html = true;
+    if (t.type === 'link' && !safeHref(t.href)) bad.push(decodeEntities(t.href));
+  });
+  if (html) out.push('has HTML code in it (like <b> or <script>). Remove it and use the buttons above the box instead');
+  for (const href of new Set(bad)) out.push(`has a link to "${href.slice(0, 80)}" that won't work. For a link, ${LINK_HELP}`);
   return out;
 }
 
@@ -136,7 +165,7 @@ function checkField(v, f, path, errors) {
       if (!str()) break;
       if (f.pattern && !new RegExp(f.pattern).test(v)) errors.push(`${path}: ${describePattern(f)}`);
       if (/\n/.test(v) && f.type === 'string') errors.push(`${path}: must be a single line`);
-      if (f.type === 'inline-markdown') markdownProblems(v).forEach((p) => errors.push(`${path}: ${p}`));
+      if (f.type === 'inline-markdown') markdownProblems(v, { inline: true }).forEach((p) => errors.push(`${path}: ${p}`));
       break;
     case 'text': str(); break;
     case 'markdown':
