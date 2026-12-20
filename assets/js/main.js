@@ -42,12 +42,12 @@
       const goingDown = y > lastY + 2;
       const open = nav.classList.contains("is-open");
       if (y <= nav.offsetHeight) {
-        nav.classList.remove("is-pinned", "is-shown");
+        nav.classList.remove("is-pinned", "is-shown", "was-shown");
       } else if (y > Math.max(window.innerHeight, 600)) {
         nav.classList.add("is-pinned");
       }
       if (nav.classList.contains("is-pinned") && !open) {
-        if (goingUp && !heroSeen) nav.classList.add("is-shown");
+        if (goingUp && !heroSeen) nav.classList.add("is-shown", "was-shown");
         else if (goingDown || heroSeen) nav.classList.remove("is-shown");
       }
       lastY = y;
@@ -123,10 +123,15 @@
         close.focus();
       });
     });
+    // Close when the exit animation ends (180 ms, a fifth shorter than the 220 ms entrance), with a timer as backstop.
     const shut = () => {
-      if (reduced) { box.close(); return; }
+      if (reduced || !box.open) { box.close(); return; }
+      if (box.classList.contains("is-closing")) return;
       box.classList.add("is-closing");
-      setTimeout(() => { box.close(); box.classList.remove("is-closing"); }, 200);
+      let done = false;
+      const finish = () => { if (done) return; done = true; box.close(); box.classList.remove("is-closing"); };
+      box.addEventListener("animationend", (e) => { if (e.target === box) finish(); }, { once: true });
+      setTimeout(finish, 260);
     };
     close.addEventListener("click", shut);
     box.addEventListener("click", (e) => { if (e.target === box) shut(); });

@@ -76,6 +76,7 @@
   // ---- Blocks and rows: fade and rise once their top passes 90% of the screen.
   const rise = (selector, stagger) => ScrollTrigger.batch(selector, {
     start: START,
+    interval: 0.05, // gather rows that enter together for 50 ms, not the default 100 ms
     once: true,
     onEnter: (els) => gsap.fromTo(els, { autoAlpha: 0, y: RISE }, { autoAlpha: 1, y: 0, duration: D.rise, ease: EASE, stagger, overwrite: true }),
   });
