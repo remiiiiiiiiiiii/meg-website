@@ -4,11 +4,13 @@ The locked system for megansterling.com. Every Hallmark run and every new page r
 
 This is Atelier, refined (December 2026). The layout, the palette and the feel are Atelier's from 94127c9. The refinement raised the contrast, widened the range of weights and sizes, opened the space between sections, and brought over the functional fixes from the Silver Skies build. Silver Skies' colours and faces are gone.
 
-v4 (20 December 2026) kept all of that and changed five things on review: the page scrolls natively (the smooth-scroll library and the photo drift are gone, the reveals are quicker), every home section below the hero is its own ruled block, the home pull quote is gone, the footer is one compact row, and the Emil Kowalski design-engineering audit is applied (`.screens-v4/emil-audit.md`, not in git).
+v4 (20 December 2026) kept all of that and changed five things on review: the page scrolls natively (the smooth-scroll library and the photo drift are gone, the reveals are quicker), every home section below the hero became its own ruled block, the home pull quote is gone, the footer is one compact row, and the Emil Kowalski design-engineering audit is applied (`.screens-v4/emil-audit.md`, not in git).
+
+v5 (21 December 2026) brings back v3's bento on the home page, on review ("I liked the bento box layout", "enough space separating everything"). The six sections are tiles again, two to a row, and each tile now names itself with the same heading in the same place, the fix for v3's "I get confused as to what is in each section". Everything else from v4 stays: native scroll and its reveal timings, the compact footer, no home quote, the Emil fixes, true-colour photographs and the Poster hero.
 
 ## System
 - Genre: editorial
-- Shape of the first page: a Poster hero, then Ruled Blocks: one block per section (Silver Skies, Biography, Listen & Watch, Schedule, Teaching, Contact), each under an ink rule and its own heading, on alternating paper and paper-2
+- Shape of the first page: a Poster hero, then a Bento Grid: six tiles on the 12-column grid, two to a row (Silver Skies and Biography, Listen & Watch and Schedule, Teaching and Contact), each a paper-2 well with a hairline edge that opens with its own name
 - Theme: Atelier (dealt by hand). Limewash paper, a deep warm near-black ink, one slate accent, card stock for anything you could hold
 - Axes: light/roman-serif/cool · posture: restrained
 - Job: book or enquire first, then listen. "Booking enquiries" is the first button on the home page and every page ends one click from Contact
@@ -51,40 +53,47 @@ Two families, four weights, loaded and nothing else: Sentient 200 and 400 from F
 | --- | --- | --- |
 | Hero name | Sentient 200, tracking -0.035em, line-height 0.9 | `clamp(4.5rem, 10.4vw, 9.5rem)`, 150px at 1440 |
 | Page head (h1) | Sentient 200, -0.028em | `--text-display`, `clamp(3rem, 6.2vw + 0.5rem, 6.25rem)`, 97px at 1440 |
-| Section head (h2), one size on every home block | Sentient 200 | `--text-section`, up to 4rem |
+| Section head (h2) on inner pages | Sentient 200 | `--text-section`, up to 4rem |
+| Tile head (h2), one size in every home tile | Sentient 200, line-height 1 | `--text-tile`, `clamp(2rem, 1.6vw + 1.5rem, 3rem)`, 47px at 1440, 36px at 768, 32px on phones |
 | Press quotes, booking line, teaching lead | Sentient 200 | `--text-display-s`, up to 4rem |
-| Block ledes: artists, the biography intro, the empty schedule line, the home email | Sentient 200, -0.012em, line-height 1.25 | `--text-2xl`, 31px |
+| Tile ledes: artists, the biography intro, the empty schedule line, the home email | Sentient 200, -0.01em, line-height 1.3 | `--text-xl`, 25px (the email 18 to 25px, never wrapping) |
 | Concert day numerals | Sentient 200, -0.04em | `--text-figure`, up to 5rem, beside the month in Hanken 600 at 14px |
 | Small serif: h3, wordmark, track and sleeve titles | Sentient 400 | 16 to 26px |
 | Body | Hanken 400, line-height 1.6 (prose 1.7) | 16px, leads 18 to 22px |
 | Labels, buttons, nav, dt, captions, months | Hanken 600, sentence case, untracked | 14 to 15px |
 
-Every display size stops growing at its 1440 value, so 1920 shows the same type with wider gutters. The big jumps are the concert day numerals beside their small firm month, and each 64px block head over 16 to 22px reading text. Never one italic word inside a roman heading.
+Every display size stops growing at its 1440 value, so 1920 shows the same type with wider gutters. The big jumps are the concert day numerals beside their small firm month, and each 47px tile head over 16 to 22px reading text. Never one italic word inside a roman heading.
 
 ## Space
 - Sections: `--section-gap-s` 144px, `--section-gap` 192px, `--section-gap-l` 256px at desktop; 96, 128 and 160 at tablet; 72, 96 and 120 on phones.
-- Home blocks: `--block-pad` (the same as `--section-gap-s`) above and below every block, 24px from the ink rule to the heading, 64px from the heading to the content (40px under 60rem), 40px between rows of content, 24px between stacked items in a column and 40px above a row of actions. No other gaps.
+- Home bento, all in `styles.css` `:root`:
+  - above and below the bento, `--bento-pad` (the same as `--section-gap`): 192px at desktop, 128 at tablet, 96 on phones;
+  - between tiles in a row, `--bento-gap-x`: 56px from 1361px up, 48px from 1201 to 1360px. From 1200px down the tiles stack;
+  - between rows, `--bento-gap-y`: 80px at desktop, 64 from 961 to 1200px, 56 at tablet, 40 on phones;
+  - inside every tile, `--tile-pad`: 48px from 1361px up, 40px from 641 to 1360px, 24px on phones;
+  - heading to content, `--tile-head-gap`: 40px (24px on phones); 24px between items in a tile; 40px above the actions, which sit on the tile's bottom edge in a 48px row.
 - Page openings start 144px below the nav (96px under 60rem).
 - Openings without a photograph set the h1 on columns 1 to 10 and step the lead across to columns 7 to 12.
 - One column gap everywhere: 32px (16px on phones).
 
-## Home blocks
-Every section below the hero uses the same `block()` in `src/templates/pages.mjs`:
-- an ink rule across the container, then the section's name as an h2 in Sentient 200 at `--text-section` (64px at 1440), flush left on column 1. No eyebrow and no label above it: the heading names the section;
-- the content on the 12-column grid: `block__a` on columns 1 to 5, `block__b` on 7 to 12, `block__full` across all twelve. Column 6 stays empty, so every left edge sits on line 1 or line 7;
-- columns align at their tops; captions sit under the thing they caption, on its left edge;
-- tones alternate: Silver Skies on paper, Biography on paper-2, Listen & Watch on paper, Schedule on paper-2, Teaching on paper, Contact on paper-2. No new hue.
+## Home bento
+Every tile below the hero uses the same `tile()` in `src/templates/pages.mjs`:
+- a paper-2 well with a 1px `--color-rule-soft` edge, square corners, no shadow, `--tile-pad` on every side. Nothing inside a tile is a card: the album sleeve is a plain image with a 1px photo edge, not the matted card stock;
+- the tile's name as its h2 in Sentient 200 at `--text-tile`, top left, at the same offset in every tile. No eyebrow and no label above it: the heading names the tile;
+- the content, then the actions in one 48px row on the tile's bottom edge, so every button and link in a row of tiles sits on one line;
+- tiles in a row share their top edge and height (the grid stretches them); the film grows from 16:9 to fill the Listen & Watch tile, so no hole opens under its pitch.
 
-| Block | Heading (content field) | Columns 1 to 5 | Columns 7 to 12 |
-| --- | --- | --- | --- |
-| Silver Skies | `album.title` | the matted cover print, its caption beneath | artists (Sentient 200, 31px), the pitch as a lead, Listen and Tracklist |
-| Biography | `biography.eyebrow` | the intro lead (Sentient 200, 31px), the continuation, the biography link | the foyer photograph, 3:2 |
-| Listen & Watch | `home.listen_label` | the pitch and the Browse button, under the film | (the film runs across all twelve columns above) |
-| Schedule | `home.schedule_label` | "No upcoming concerts" and the booking note when the list is empty, the schedule link | the next three concerts, or "Recent performances" and the last three |
-| Teaching | `teaching.eyebrow` | the intro as a lead and the teaching link | the offerings as ruled rows, title and detail |
-| Contact | `contact.eyebrow` | the email in Sentient 200 and Booking enquiries | Bookings and Based in as ruled facts |
+| Row | Columns 1 to 7 | Columns 8 to 12 |
+| --- | --- | --- |
+| 1 | Silver Skies (`album.title`): the sleeve on the left 3/5 with its caption (release, catalogue and label) beneath, the artists and the pitch on the right; Listen on all platforms and Tracklist and credits | Biography (`biography.eyebrow`): the foyer photograph at 16:9, the intro lede and its continuation; Read the full biography |
+| 2 | Listen & Watch (`home.listen_label`): the looping film, the pitch; Browse recordings & videos | Schedule (`home.schedule_label`): the next three concerts, or "No upcoming concerts at this time.", the booking note and "Recent performances" with the last three; See the schedule |
+| 3 | Teaching (`teaching.eyebrow`): the intro as a lead, the offerings as ruled rows; Studying with Megan | Contact (`contact.eyebrow`): the email, Bookings and Based in as ruled facts; Booking enquiries |
 
-`home.closing_quote` and `home.quote_link_label` stay in the content and the admin but no longer render on home; the review is on /press.
+From 1200px down the tiles stack in the same order across the full width. At tablet the album keeps its sleeve beside the text and the Biography sets its photograph at 4:5 beside the text; on phones everything inside a tile is one column.
+
+The bento has its own gutters (56px and 80px at 1440) so tiles read as separate; inside the tiles and on every other page the column gap stays 32px.
+
+`home.closing_quote` and `home.quote_link_label` stay in the content and the admin but do not render on home; the review is on /press.
 
 ## Rules that hold on every page
 - The slate accent stays under 4% of a screen: link underlines at rest, the drop cap, the current nav item, focus rings. Never a fill.
@@ -94,7 +103,7 @@ Every section below the hero uses the same `block()` in `src/templates/pages.mjs
 - The nav bar sits in the page flow and takes its own space; the first photograph starts below it at every width. Past the first screen a pinned copy comes down on scroll up, never while the portrait is on screen.
 
 ## Page shapes
-- `/` Poster hero: the portrait full-bleed from the bottom of the nav to the bottom of the screen, the name low left in its grey space. Under 60rem the portrait is its own block (3:2, then 1:1 on phones) with the name on paper beneath. Then the six ruled blocks above
+- `/` Poster hero: the portrait full-bleed from the bottom of the nav to the bottom of the screen, the name low left in its grey space. Under 60rem the portrait is its own block (3:2, then 1:1 on phones) with the name on paper beneath. Then the bento above
 - `/album`, `/biography`, `/contact`, `/video`: Split. The object on the left (matted print, letterpress card, player), the reading on the right
 - `/schedule`, `/teaching`: Stage. A heading beside a photograph, then ruled rows. With no upcoming dates the schedule shows a booking card, then "Recent performances"; the home tile says "No upcoming concerts at this time." over the three latest rows. main.js re-checks every date against today in the browser
 - `/listen`, `/discography`, `/gallery`, `/press`: Banner. A heading and a lead, then the list, rail, hang or reviews
@@ -116,6 +125,7 @@ GSAP 3.15.1 (ScrollTrigger, SplitText), vendored in `assets/js/vendor/`, driven 
 - Every scroll reveal starts when the element's top passes 90% of the screen
 - Display heads `[data-split]`: lines rise inside a mask, 0.7s, 50ms apart. They split when the fonts are in, or after 800ms at most
 - Blocks `[data-rise]` and rows `[data-row]`: fade and a 12px rise, 0.55s, rows 40ms apart, gathered every 50ms
+- Home tiles are `[data-rise]` blocks: each rises whole, 50ms after its neighbour, once. Tile heads do not split and the rows inside a tile do not rise on their own
 - The portrait `[data-hero-photo]`: a clip-path wipe up from the bottom, 0.8s, the image settling from 1.04 to 1. The line and buttons beside the name follow after 0.3s
 - Photographs never drift or parallax
 - Pages crossfade with a view transition, 240ms

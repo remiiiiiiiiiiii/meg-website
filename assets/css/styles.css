@@ -1,7 +1,8 @@
-/* Hallmark · shape: Ruled Blocks (home): a Poster hero, then one ruled block per section on alternating paper and paper-2, other pages per DESIGN.md · genre: editorial · theme: Atelier (deal manual, refined by request: no new deal) · redesign: restyle v4 (Atelier's palette, type and pages kept; home blocked by section, native scroll, quicker motion, compact footer, Emil audit applied)
+/* Hallmark · shape: Bento Grid (home): a Poster hero, then six named tiles on the 12-column grid, two to a row (Silver Skies and Biography, Listen & Watch and Schedule, Teaching and Contact), other pages per DESIGN.md · genre: editorial · theme: Atelier (deal manual, refined by request: no new deal) · redesign: restyle v5 (Atelier's palette, type and pages kept; v3's bento back on the home with one heading style per tile, even padding and wide gaps; v4's native scroll, quick reveals, compact footer and Emil fixes kept)
  * hero: Poster (/), the portrait full-bleed below the nav bar, Banner (/listen, /discography, /gallery, /press), Stage (/schedule, /teaching), Split (/album, /biography, /contact, /video) · nav: card-stock bar in the flow, pinned copy on scroll up past the portrait · footer: one compact row on the grid, the flute mouse standing on the last rule · imagery: photographs, the user's own, true colours, still · signature: the black and white studio portrait full-bleed, the name set huge in Sentient 200 in its grey space
- * axes: light/roman-serif/cool · posture: restrained · contrast: pass (body 15.6:1, secondary 8.3:1) · fold: pass · weights: Sentient 200 and 400, Hanken Grotesk 400 and 600 · motion: native scroll, reveals 0.55 to 0.7 s ease-out, nothing scroll-linked · job: hire (book or enquire, then listen) · draw: 671796 · v3.0.0 */
+ * axes: light/roman-serif/cool · posture: restrained · contrast: pass (body 15.6:1, secondary 8.3:1) · fold: pass · weights: Sentient 200 and 400, Hanken Grotesk 400 and 600 · motion: native scroll, reveals 0.55 to 0.7 s ease-out, home tiles rise whole 50 ms apart, nothing scroll-linked · job: hire (book or enquire, then listen) · draw: 671796 · v3.0.0 */
 /* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: P, a soloist site argues by showing; the argument is the portrait and the record first, the enquiry one click away on every page */
+/* Hallmark · answered F15 · the home bento has its own gutters, 56px between tiles and 80px between rows at 1440, so tiles read as separate; inside the tiles and on every other page the column gap stays 32px */
 /* Hallmark · swap: hero Corridor to Poster · the material is one superb landscape portrait with calm grey space on the left, and a centred column would hide it */
 /* Hallmark · answered F19 · four weights, by request: Sentient 200 for display and 400 for small serif, Hanken Grotesk 400 for reading and 600 for labels and controls; the extremes are 200 beside 600 */
 /* Hallmark · waive 83 · /listen, /video · the pictures are album sleeves and film stills: the catalogue is the content */
@@ -37,6 +38,13 @@
   --radius-control: var(--radius-pill);
   --text-name: clamp(4.5rem, 10.4vw, 9.5rem);
   --shadow-pressed: inset 1px 1px 2px oklch(30% 0.03 55 / 0.14);
+  /* the home bento: the space around and between tiles, and inside every tile */
+  --bento-pad: var(--section-gap);
+  --bento-gap-x: 56px;
+  --bento-gap-y: 80px;
+  --tile-pad: 48px;
+  --tile-head-gap: var(--space-xl);
+  --text-tile: clamp(2rem, 1.6vw + 1.5rem, 3rem);
 }
 
 /* ------------------------------------------------------------ page */
@@ -53,7 +61,7 @@ h1 { line-height: 0.98; }
 h2 { line-height: 1.02; }
 h3 { color: var(--color-ink); font-weight: var(--serif-small); letter-spacing: -0.005em; }
 .lead { color: var(--color-ink-2); }
-.lead a, .prose a, .block__body p a:not([class]), .booking__note a, .dates__more a, .hang__note a, .opening__note a { color: var(--color-ink); text-decoration-color: var(--color-accent); }
+.lead a, .prose a, .booking__note a, .dates__more a, .hang__note a, .opening__note a { color: var(--color-ink); text-decoration-color: var(--color-accent); }
 strong { font-weight: var(--ui-weight); color: var(--color-ink); }
 .caption, figcaption { font-size: var(--text-sm); font-weight: var(--ui-weight); color: var(--color-muted); line-height: 1.45; }
 .label { font-size: var(--text-label); font-weight: var(--ui-weight); color: var(--color-ink); line-height: 1.3; }
@@ -202,24 +210,30 @@ a:not([class]):hover { text-decoration-thickness: 2px; }
 .hero__name { max-width: 7ch; font-size: var(--text-name); line-height: 0.9; letter-spacing: -0.035em; }
 .hero__line { margin-top: var(--space-xl); max-width: 28ch; color: var(--color-ink); }
 
-/* ------------------------------------------------------------ home: every section below the hero is a block
-   An ink rule across the container, the section's name in Sentient 200 at one size, then the content
-   on the 12-column grid: block__a on columns 1 to 5, block__b on 7 to 12, block__full across. The tones alternate,
-   paper then the paper-2 well, so each block has its own ground. */
-.block { padding-block: var(--block-pad); }
-.block--well { background: var(--color-paper-2); }
-.block__head { padding-top: var(--space-lg); border-top: var(--rule-head) solid var(--color-ink); }
-.block__head h2 { max-width: none; font-size: var(--text-section); }
-.block__body { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); align-items: start; margin-top: var(--space-2xl); }
-.block__a { grid-column: 1 / span 5; min-width: 0; }
-.block__b { grid-column: 7 / span 6; min-width: 0; }
-.block__full { grid-column: 1 / -1; min-width: 0; }
-.stack > * + * { margin-top: var(--space-lg); }
-.stack > .actions { margin-top: var(--space-xl); }
-.block__lede { font: var(--display-weight) var(--text-2xl)/1.25 var(--font-display); letter-spacing: -0.012em; color: var(--color-ink); max-width: 28ch; }
-.block__email { font-size: clamp(1.25rem, 5.4vw, var(--text-2xl)); color: var(--color-ink); text-decoration-color: var(--color-accent); white-space: nowrap; }
-.block__sub h3 { margin-bottom: var(--space-md); font-size: var(--text-title); }
-.block .facts > div:first-child { border-top-color: var(--color-ink); }
+/* ------------------------------------------------------------ home: the bento below the hero
+   Six tiles on the 12-column grid, two to a row: Silver Skies and Biography, Listen & Watch and Schedule,
+   Teaching and Contact. Every tile is a paper-2 well with a hairline edge, the same padding, its name as the
+   heading at one size and one offset, and its actions on the bottom edge. Tiles in a row share their top and height. */
+.bento { padding-block: var(--bento-pad); }
+.bento__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--bento-gap-x); row-gap: var(--bento-gap-y); align-items: stretch; }
+.tile { display: flex; flex-direction: column; min-width: 0; padding: var(--tile-pad); background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule-soft); }
+.tile--album, .tile--film, .tile--teaching { grid-column: 1 / span 7; }
+.tile--bio, .tile--schedule, .tile--contact { grid-column: 8 / span 5; }
+.tile__head { max-width: none; font-size: var(--text-tile); line-height: 1; }
+.tile__body { flex: 1 0 auto; display: flex; flex-direction: column; gap: var(--space-lg); margin-top: var(--tile-head-gap); min-width: 0; }
+.tile__actions { min-height: 48px; margin-top: var(--space-xl); }
+.tile__text > * + * { margin-top: var(--space-md); }
+.tile__split { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: var(--space-xl); row-gap: var(--space-lg); align-items: start; }
+.tile__sleeve { margin: 0; }
+.tile__sleeve img { width: 100%; aspect-ratio: 1; object-fit: cover; outline: 1px solid var(--color-photo-edge); outline-offset: -1px; }
+.tile__sleeve .caption { margin-top: var(--space-sm); }
+.tile__lede { font: var(--display-weight) var(--text-xl)/1.3 var(--font-display); letter-spacing: -0.01em; color: var(--color-ink); max-width: 30ch; }
+.tile__email { font-size: clamp(1.125rem, 5.4vw, var(--text-xl)); color: var(--color-ink); text-decoration-color: var(--color-accent); white-space: nowrap; }
+.tile__sub h3 { margin-bottom: var(--space-md); font-size: var(--text-title); }
+.tile p a:not([class]) { color: var(--color-ink); text-decoration-color: var(--color-accent); }
+.tile .facts > div:first-child { border-top-color: var(--color-ink); }
+.tile .film { flex: 1 0 auto; aspect-ratio: 16 / 9; } /* at least 16:9, and taller when the Schedule beside it is taller, so no hole opens under the pitch */
+.tile--bio .photo--wide { aspect-ratio: 16 / 9; }
 .rows { margin: 0; padding: 0; list-style: none; border-top: var(--rule-head) solid var(--color-ink); }
 .rows li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--gap-columns); align-items: baseline; padding: var(--space-lg) 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
 .rows h3 { font-size: var(--text-title); }
@@ -486,14 +500,23 @@ iframe:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3p
 /* ------------------------------------------------------------ motion start states
    Only under html.js-motion: with scripts off or reduced motion, every element shows as it ends. */
 html.js-motion [data-split]:not(.is-split) { opacity: 0; }
-html.js-motion [data-rise], html.js-motion [data-row] { opacity: 0; }
+html.js-motion [data-rise], html.js-motion [data-row]:not(.tile [data-row]) { opacity: 0; }
 html.js-motion [data-hero-photo] { clip-path: inset(100% 0 0 0); }
 html.js-motion [data-hero-photo] img { transform: scale(1.04); }
 html.js-motion [data-hero-aside] { opacity: 0; }
 
 /* ------------------------------------------------------------ tablet and phone */
+@media (max-width: 85rem) {
+  :root { --bento-gap-x: 48px; --tile-pad: 40px; }
+}
 @media (max-width: 75rem) {
+  :root { --bento-gap-y: 64px; }
   .nav__links { gap: var(--space-md); }
+  /* the bento stacks: one tile to a row, full width, the same order; inside, the content keeps two columns */
+  .bento__grid { grid-template-columns: minmax(0, 1fr); }
+  .tile--album, .tile--film, .tile--teaching, .tile--bio, .tile--schedule, .tile--contact { grid-column: 1 / -1; }
+  .tile--bio .tile__body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-xl); align-content: start; }
+  .tile--bio .photo--wide { aspect-ratio: 4 / 5; }
 }
 @media (max-width: 60rem) {
   :root { --nav-h: 56px; --nav-top: var(--space-xs); --page-top: var(--space-3xl); }
@@ -519,13 +542,13 @@ html.js-motion [data-hero-aside] { opacity: 0; }
   .hero__inner { padding-block: var(--space-xl) var(--space-2xl); }
   .hero__name { font-size: clamp(3.75rem, 15vw, 7rem); }
   .hero__line { margin-top: var(--space-lg); }
+  :root { --bento-gap-y: 56px; }
 
-  .block__body, .opening__grid, .opening__text, .record__grid, .essay__grid, .bio__grid, .bio-more__grid, .archive__grid, .audio__grid, .solo__grid, .catalogue__head, .review__grid, .letter__grid, .offer__grid, .enquiry__grid, .watch__grid { grid-template-columns: minmax(0, 1fr); }
-  .block__body > *, .opening__grid > *, .opening__text > *, .record__grid > *, .essay__grid > *, .bio__grid > *, .bio-more__grid > *, .archive__grid > *, .audio__grid > *, .solo__grid > *, .catalogue__head > *, .review__grid > *, .letter__grid > *, .offer__grid > *, .enquiry__grid > *, .watch__grid > *, .archive .gigs, .audio .tracks, .audio__note { grid-column: 1 / -1 !important; grid-row: auto !important; }
-  .block__body { margin-top: var(--space-xl); }
+  .opening__grid, .opening__text, .record__grid, .essay__grid, .bio__grid, .bio-more__grid, .archive__grid, .audio__grid, .solo__grid, .catalogue__head, .review__grid, .letter__grid, .offer__grid, .enquiry__grid, .watch__grid { grid-template-columns: minmax(0, 1fr); }
+  .opening__grid > *, .opening__text > *, .record__grid > *, .essay__grid > *, .bio__grid > *, .bio-more__grid > *, .archive__grid > *, .audio__grid > *, .solo__grid > *, .catalogue__head > *, .review__grid > *, .letter__grid > *, .offer__grid > *, .enquiry__grid > *, .watch__grid > *, .archive .gigs, .audio .tracks, .audio__note { grid-column: 1 / -1 !important; grid-row: auto !important; }
   .footer__who { grid-column: 1 / -1; padding-bottom: 0; }
-  .footer__col--site { grid-column: 1 / span 6; }
   .footer__col { grid-column: 7 / span 6; }
+  .footer__col--site { grid-column: 1 / span 6; }
   .footer__mouse { grid-column: 1 / -1; }
   .opening__text { row-gap: var(--space-xl); }
   .record__art, .bio__art, .archive h2, .bio-more__facts { position: static; }
@@ -546,6 +569,10 @@ html.js-motion [data-hero-aside] { opacity: 0; }
   .watch__description { max-height: none; }
 }
 @media (max-width: 40rem) {
+  :root { --bento-gap-y: 40px; --tile-pad: 24px; --tile-head-gap: var(--space-lg); }
+  .tile__split, .tile--bio .tile__body { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-lg); }
+  .tile--bio .photo--wide { aspect-ratio: 16 / 9; }
+  .tile__sleeve { max-width: 20rem; }
   .nav { padding-inline: var(--space-xs); }
   .nav__bar { padding: 0 var(--space-sm); }
   .hero__photo { aspect-ratio: 1 / 1; }
