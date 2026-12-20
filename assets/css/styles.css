@@ -379,7 +379,7 @@ section { position: relative; }
 
 /* ------------------------------------------------------------------ gallery: a hang of smaller photographs, natural shapes, true colour */
 .hang { padding-block: var(--space-3xl) var(--section-gap); }
-.hang__wall { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-columns); align-items: start; }
+.hang__wall { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2xl) var(--gap-columns); align-items: end; }
 .hang__item figure { display: grid; gap: var(--space-xs); }
 .hang__link { display: block; overflow: hidden; background: var(--color-photo-ground); cursor: zoom-in; }
 .hang__link img { width: 100%; height: auto; }
