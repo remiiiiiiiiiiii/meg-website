@@ -194,11 +194,10 @@
       row.hidden = !show;
       if (show) shown += 1;
     });
-    const scope = list.closest(".tile, .dates") || document;
-    const empty = scope.querySelector("[data-concert-empty]");
+    const scope = list.closest("[data-concert-scope], .dates") || document;
     const more = scope.querySelector("[data-concert-more]");
-    if (list.id === "concert-list-full") list.hidden = shown === 0;
-    if (empty) empty.hidden = shown > 0;
+    list.hidden = shown === 0;
+    scope.querySelectorAll("[data-concert-empty]").forEach((el) => { el.hidden = shown > 0; });
     if (more) more.hidden = shown === 0;
   });
   document.querySelectorAll("[data-concert-past]").forEach((list) => {
