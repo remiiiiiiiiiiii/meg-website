@@ -1,40 +1,61 @@
 /* Megan Sterling: page behaviour.
    Every block checks for its own markup, so one file serves every page.
-   With scripting off the pages still read in full: nothing here reveals content. */
+   With scripting off the pages still read in full: nothing here reveals content.
+   Motion (smooth scroll, reveals, the page ground) lives in motion.js. */
 (function () {
   "use strict";
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const lenis = () => window.__megLenis || null;
 
-  // ---- The one reveal: tiles and photographs settle in once, 30 ms apart.
-  const revealEls = document.querySelectorAll("[data-reveal]");
-  if (revealEls.length && !reduced && "IntersectionObserver" in window) {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
-      });
-    }, { rootMargin: "0px 0px -8% 0px" });
-    revealEls.forEach((el) => io.observe(el));
-  } else {
-    revealEls.forEach((el) => el.classList.add("is-in"));
-  }
-
-  // ---- Nav: menu on phones; the bar turns to card stock once the hero has passed.
+  // ---- Masthead. It sits in the page flow, so it never covers the first photograph.
+  //      Past the first screen, scrolling up brings a copy of the bar down from the top;
+  //      scrolling down or returning to the top puts it back in the flow.
   const nav = document.querySelector("[data-nav]");
+  const bar = document.querySelector("[data-nav-bar]");
   const toggle = document.querySelector("[data-nav-toggle]");
   if (nav && toggle) {
     const setOpen = (open) => {
       nav.classList.toggle("is-open", open);
+      document.documentElement.classList.toggle("menu-open", open);
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      const l = lenis();
+      if (l) open ? l.stop() : l.start();
     };
     toggle.addEventListener("click", () => setOpen(!nav.classList.contains("is-open")));
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && nav.classList.contains("is-open")) { setOpen(false); toggle.focus(); }
     });
-    nav.querySelectorAll(".nav__menu a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+    nav.querySelectorAll(".masthead__menu a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+    window.matchMedia("(min-width: 60.0625rem)").addEventListener("change", (e) => { if (e.matches) setOpen(false); });
   }
-  const hero = document.querySelector(".hero");
-  if (nav && hero && "IntersectionObserver" in window) {
-    new IntersectionObserver(([e]) => nav.classList.toggle("is-over-hero", e.isIntersecting), { rootMargin: "-72px 0px 0px 0px" }).observe(hero);
+  if (nav && bar) {
+    // The pinned copy never comes down while the page's first photograph is on screen,
+    // so the photograph is never under the bar.
+    let heroSeen = false;
+    const heroPhoto = document.querySelector("[data-hero-photo]");
+    if (heroPhoto && "IntersectionObserver" in window) {
+      new IntersectionObserver(([e]) => { heroSeen = e.isIntersecting; if (heroSeen) nav.classList.remove("is-shown"); }).observe(heroPhoto);
+    }
+    let lastY = window.scrollY;
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const y = window.scrollY;
+      const goingUp = y < lastY - 2;
+      const goingDown = y > lastY + 2;
+      const open = nav.classList.contains("is-open");
+      if (y <= nav.offsetHeight) {
+        nav.classList.remove("is-pinned", "is-shown");
+      } else if (y > Math.max(window.innerHeight, 600)) {
+        nav.classList.add("is-pinned");
+      }
+      if (nav.classList.contains("is-pinned") && !open) {
+        if (goingUp && !heroSeen) nav.classList.add("is-shown");
+        else if (goingDown || heroSeen) nav.classList.remove("is-shown");
+      }
+      lastY = y;
+    };
+    window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   }
 
   // ---- A film that loops: plays only on screen, pauses on hover and focus, has a pause button.
@@ -50,7 +71,11 @@
       if (btn) btn.setAttribute("aria-label", s.held ? "Play the film" : "Pause the film");
       el.classList.toggle("is-held", s.held);
     };
-    if (btn) btn.addEventListener("click", () => { s.held = !s.held; sync(); });
+    if (btn) {
+      btn.addEventListener("click", () => { s.held = !s.held; sync(); });
+      btn.addEventListener("focus", () => { s.focus = true; sync(); });
+      btn.addEventListener("blur", () => { s.focus = false; sync(); });
+    }
     el.addEventListener("pointerenter", () => { s.hover = true; sync(); });
     el.addEventListener("pointerleave", () => { s.hover = false; sync(); });
     if ("IntersectionObserver" in window) {
@@ -82,7 +107,7 @@
     update();
   });
 
-  // ---- Gallery lightbox, a native <dialog>.
+  // ---- Gallery lightbox, a native <dialog>. The photograph shows at full size, true colours.
   const box = document.querySelector("[data-lightbox]");
   if (box && typeof box.showModal === "function") {
     const img = box.querySelector("[data-lightbox-img]");
@@ -96,20 +121,21 @@
         img.src = a.getAttribute("href");
         img.alt = src ? src.alt : "";
         if (src) { img.width = src.naturalWidth || src.width; img.height = src.naturalHeight || src.height; }
-        box.showModal();
         box.classList.remove("is-closing");
+        box.showModal();
+        const l = lenis(); if (l) l.stop();
         close.focus();
       });
     });
     const shut = () => {
       if (reduced) { box.close(); return; }
       box.classList.add("is-closing");
-      setTimeout(() => { box.close(); box.classList.remove("is-closing"); }, 160);
+      setTimeout(() => { box.close(); box.classList.remove("is-closing"); }, 200);
     };
     close.addEventListener("click", shut);
     box.addEventListener("click", (e) => { if (e.target === box) shut(); });
     box.addEventListener("cancel", (e) => { e.preventDefault(); shut(); });
-    box.addEventListener("close", () => { if (opener) opener.focus(); });
+    box.addEventListener("close", () => { const l = lenis(); if (l) l.start(); if (opener) opener.focus(); });
   }
 
   // ---- Contact form. With a delivery address set in the admin it posts there;
@@ -146,7 +172,7 @@
       fetch(endpoint, { method: "POST", body: data, headers: { Accept: "application/json" } })
         .then((r) => {
           if (!r.ok) throw new Error(String(r.status));
-          form.querySelectorAll(".field, .field-row, .letterpress__send").forEach((el) => { el.hidden = true; });
+          form.querySelectorAll(".field, .field-row, .letter-form__send").forEach((el) => { el.hidden = true; });
           thanks.hidden = false;
           thanks.focus();
         })
@@ -172,14 +198,20 @@
       row.hidden = !show;
       if (show) shown += 1;
     });
-    const scope = list.closest(".tile, .dates") || document;
+    const scope = list.closest(".dates-band, .dates") || document;
     const empty = scope.querySelector("[data-concert-empty]");
     const more = scope.querySelector("[data-concert-more]");
     if (list.id === "concert-list-full") list.hidden = shown === 0;
     if (empty) empty.hidden = shown > 0;
     if (more) more.hidden = shown === 0;
   });
-  document.querySelectorAll("#concert-list-past [data-concert-date]").forEach((row) => {
-    row.hidden = row.dataset.concertDate >= today;
+  document.querySelectorAll("[data-concert-past]").forEach((list) => {
+    const limit = Number(list.dataset.limit) || Infinity;
+    let shown = 0;
+    list.querySelectorAll("[data-concert-date]").forEach((row) => {
+      const show = row.dataset.concertDate < today && shown < limit;
+      row.hidden = !show;
+      if (show) shown += 1;
+    });
   });
 })();
