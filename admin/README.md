@@ -30,25 +30,62 @@ This file is for Rémi. It is not published on the site.
 
 Change `ADMIN_PASSWORD` in Vercel and redeploy. To also sign out everyone who is already signed in, change
 `ADMIN_SECRET` too (without an `ADMIN_SECRET` the sign-in cookies are tied to the password, so changing the password signs everyone out anyway).
-Sign-ins last 30 days.
+
+## How long a sign-in lasts
+
+A sign-in lasts at most 7 days, and ends after 24 hours without using the editor (each use moves that limit on).
+Both limits are written into the signed cookie, so there is no database. That also means Sign out only removes the
+cookie from that browser: a copy of the cookie keeps working until one of the two limits runs out. To cancel every
+sign-in at once, change `ADMIN_SECRET` in Vercel and redeploy. The limits are `SESSION_SECONDS` and `IDLE_SECONDS`
+in `api/_lib/auth.js`. Cookies from before this change (30 days) are refused, so Megan signs in once more after it deploys.
+
+After 8 wrong passwords in 15 minutes, sign-in pauses for the rest of that window. The count is per browser for a
+browser that has signed in here before (a signed `meg_device` cookie, which gives no access by itself) and per
+address for every other one. So someone guessing on the same school or café Wi-Fi does not lock Megan out of her own
+phone or laptop, and a guesser still gets only 8 tries per address. Each Vercel instance counts on its own.
+
+## Which day is "today"
+
+The site's reference time zone is Hong Kong (`Asia/Hong_Kong`, where Megan lives), set as `SITE_ZONE` in
+`admin/rules.js`. A concert counts as coming up until the end of its date in Hong Kong, the same in three places: the
+admin's Coming up and Already happened lists, the build (which leaves past concerts out of the HTML) and
+`assets/js/main.js` (which hides concerts that passed since the build, for visitors in any zone). Concerts are compared
+by date only, not by start time. To change the zone, change `SITE_ZONE` and the zone written in `assets/js/main.js`,
+then bump `JS_V` in `src/templates/layout.mjs`.
 
 ## Try it on your computer
 
 ```
-ADMIN_PASSWORD=anything-you-like node scripts/dev.mjs
+ADMIN_PASSWORD=$(openssl rand -hex 12) node scripts/dev.mjs
 ```
 
 Open http://localhost:3000/admin. Saves go to the local `content/` and `assets/img/uploads/` files
 (`CONTENT_BACKEND=fs`, set by the script), then the site is rebuilt. Undo test edits with `git checkout content assets`.
+The dev server sends the same headers as `vercel.json` (the Content-Security-Policy included), so CSP problems show in
+the browser console here too.
 Tests: `npm test`.
 
 ## How it works
 
 - `api/login`, `api/logout`, `api/content` (read or save one section), `api/upload` (one photo).
 - The forms come from `content/schema.json`, so a field added there appears in the editor with no change here.
-- A save is rejected if it does not match the schema. If someone else changed the same section since Megan opened it,
-  she is asked to reload instead of overwriting it.
-- After Publish the editor waits until `/version.json` shows the new commit, then says "Live on the site".
+- A save is rejected if it does not match the schema. The rules (real dates and times, lengths, which links work,
+  no raw HTML in Markdown) are in `admin/rules.js`, which the admin, the API and the build all use, so the admin
+  points at a problem before anything is sent. The API also refuses a new photo, video or audio path that is not in
+  the repo (paths already saved stay allowed, for audio clips listed before their files arrive).
+- If someone else changed the same section since Megan opened it, the save is refused, her edits stay in the form,
+  and a "Reload this section" button shows the saved version once she confirms.
+- If her sign-in runs out while she edits, the sign-in form appears and, after signing in, she is back in the same
+  section with her edits.
+- Markdown fields never reach the site as raw HTML: the build shows HTML in the text as text and keeps only
+  http, https, mailto, tel and relative links. The admin preview uses the same link rule.
+- After Publish the editor waits until `/version.json` shows the new commit, or a build that started after the save
+  (`built` later than the save time the API returns), then says "Live on the site". So a newer commit on `main`
+  (Rémi merging something) also counts. One gap: if a build of an older commit starts in the minute after her save,
+  it can say "Live" about a minute early; the next build includes her change.
+- `/admin` has a Content-Security-Policy in `vercel.json`: scripts and requests only to the site itself, styles from
+  the site, Fontshare and Google Fonts, fonts from their two file hosts, images from the site, `https:` and `blob:`.
+  If the admin ever loads something from a new place (another font service, say), add it there or it will be blocked.
 - Photos are shrunk in the browser (2400 px longest side, JPEG 0.85) and must be JPEG, PNG or WebP under 4 MB.
 - `tokens.css` and `base.css` here are this admin's own copy of the Hallmark Atelier tokens. It does not use the public CSS.
 - Audio and video files cannot be uploaded in the admin (they are too large for the 4.5 MB limit of a Vercel function). Add them to the repo and give Megan the path.
