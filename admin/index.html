@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="/admin/admin.css">
 </head>
 <body>
+  <a class="skip-link" id="skip-link" href="#editor" hidden>Skip to the editor</a>
   <header class="topbar" id="topbar" hidden>
     <a class="brand" href="#/" aria-label="All sections"><span class="brand-name">Megan Sterling</span><span class="brand-tag">Site editor</span></a>
     <nav class="top-actions" aria-label="Account">
@@ -41,7 +42,7 @@
       <h2 class="side-title">What would you like to change?</h2>
       <ul class="section-list" id="section-list"></ul>
     </aside>
-    <section class="editor" id="editor" aria-live="polite"></section>
+    <main class="editor" id="editor" tabindex="-1"></main>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>

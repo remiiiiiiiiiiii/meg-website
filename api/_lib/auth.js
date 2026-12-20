@@ -71,6 +71,10 @@ export function clearCookie(env = process.env) {
   return `${COOKIE_NAME}=; ${flags(env, 0)}`;
 }
 
+export function isSignedIn(req, env = process.env) {
+  return Boolean(env.ADMIN_PASSWORD) && verifySession(parseCookies(req.headers.cookie)[COOKIE_NAME], env);
+}
+
 export function requireAuth(req, env = process.env) {
   requirePasswordConfigured(env);
   const token = parseCookies(req.headers.cookie)[COOKIE_NAME];

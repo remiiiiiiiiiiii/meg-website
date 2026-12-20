@@ -4,7 +4,9 @@
 import { ICONS } from './icons.js';
 import * as md from './md.js';
 import { shrink } from './image.js';
-import { humanDate, today, to24, from24 } from './time.js';
+import { humanDate, today, to24, from24, isLive } from './time.js';
+import { checkFields } from './rules.js';
+import { snapshot, forSaving, toFormPath, parseProblem, freshStatus, statusOnEdit, afterSave, afterSaveError } from './publish.js';
 
 // ---- small helpers -------------------------------------------------------------------------
 
@@ -105,6 +107,8 @@ async function api(method, url, body, { raw = false } = {}) {
   try { json = await r.json(); } catch { /* not JSON */ }
   if (!r.ok) {
     if (r.status === 401 && json?.error === 'login') {
+      // Keep the open section (and any unpublished edits) in memory across the sign-in screen.
+      if (state.cur && state.dirty) state.resume = state.cur;
       showLogin();
     }
     if (r.status === 413 || (!json && r.status >= 400)) {
@@ -122,21 +126,21 @@ const state = {
   problem: null,
   cur: null, // the open section
   dirty: false,
-  status: { kind: 'idle', text: '', href: null },
+  status: { kind: 'idle', text: '', href: null }, // always about the open section; route() resets it
   watch: 0,
+  resume: null, // the section to come back to after signing in again
   lastHash: '#/',
   routing: false,
 };
 
-function snapshotOf(cur) {
-  return JSON.stringify(cur.data);
-}
+// Concerts are saved soonest first, so their order in memory does not count as a change (publish.js).
+const snapshotOf = (cur) => snapshot(cur.name, cur.data);
 
 function markDirty() {
   if (!state.cur) return;
-  state.dirty = JSON.stringify(state.cur.data) !== state.cur.snapshot;
-  if (state.dirty && ['live', 'saved', 'idle'].includes(state.status.kind)) setStatus('dirty');
-  if (!state.dirty && state.status.kind === 'dirty') setStatus('idle');
+  state.dirty = snapshotOf(state.cur) !== state.cur.snapshot;
+  const next = statusOnEdit(state.status.kind, state.dirty);
+  if (next) setStatus(next);
   paintStatus();
 }
 
@@ -146,18 +150,34 @@ window.addEventListener('beforeunload', (e) => {
 
 // ---- screens: login, list, editor ------------------------------------------------------------------
 
+const APP_TITLE = 'Site editor for Megan Sterling';
+
 function showLogin() {
   $('#app').hidden = true;
   $('#topbar').hidden = true;
+  $('#skip-link').hidden = true;
+  $('#editor').hidden = true; // one main landmark at a time
   $('#login').hidden = false;
+  document.title = `Sign in · ${APP_TITLE}`;
   $('#password').focus();
 }
 
 function showApp() {
   $('#login').hidden = true;
   $('#topbar').hidden = false;
+  $('#skip-link').hidden = false;
+  $('#editor').hidden = false;
   $('#app').hidden = false;
 }
+
+// Skip link: to the open section's heading, or on a phone's list view to the first section.
+$('#skip-link').addEventListener('click', (e) => {
+  e.preventDefault(); // the address bar keeps the section; #editor is not a section
+  const editor = $('#editor');
+  const target = getComputedStyle(editor).display !== 'none' ? ($('#editor h1') || editor) : $('#section-list a');
+  if (target && !target.hasAttribute('tabindex') && target.tagName === 'H1') target.setAttribute('tabindex', '-1');
+  target?.focus();
+});
 
 $('#login-form').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -185,6 +205,7 @@ $('#sign-out').addEventListener('click', async () => {
   try { await api('POST', '/api/logout', {}); } catch { /* ignore */ }
   state.dirty = false;
   state.cur = null;
+  state.resume = null;
   showLogin();
 });
 
@@ -204,6 +225,12 @@ function paintSectionList(activeName) {
 }
 
 async function start() {
+  // Asks first whether the cookie is still good, so a signed-out visit shows the sign-in form
+  // without a failed request in the console.
+  try {
+    const who = await api('GET', '/api/login');
+    if (who && who.signedIn === false) { showLogin(); return; }
+  } catch { /* fall through: the next request says what is wrong */ }
   try {
     const list = await api('GET', '/api/content');
     showApp();
@@ -218,7 +245,29 @@ async function start() {
     $('#editor').replaceChildren(errorBox(e.message, start));
     return;
   }
+  // Signed out in the middle of editing: come back to the same section with the edits still there.
+  const back = state.resume;
+  state.resume = null;
+  if (back && back === state.cur && state.dirty && location.hash === `#/${back.name}`) {
+    state.lastHash = location.hash;
+    $('#app').dataset.view = 'editor';
+    paintSectionList(back.name);
+    document.title = `${SECTIONS[back.name]?.label || back.title} · ${APP_TITLE}`;
+    renderEditor();
+    setStatus('dirty', state.status.kind === 'saving' || state.status.text
+      ? 'You are signed in again. Your changes are still here and not published yet. Press Publish to try again.'
+      : '');
+    focusHeading();
+    return;
+  }
   await route();
+}
+
+function focusHeading() {
+  const h1 = $('#editor h1');
+  if (!h1) return;
+  h1.setAttribute('tabindex', '-1');
+  h1.focus({ preventScroll: true });
 }
 
 function skeleton() {
@@ -250,19 +299,26 @@ async function route() {
   const layout = $('#app');
   layout.dataset.view = name ? 'editor' : 'list';
   paintSectionList(name);
+  // The status line belongs to the open section: a message from the last one never carries over.
+  state.status = freshStatus();
+  state.cur = null;
   if (!name) {
-    state.cur = null;
+    document.title = APP_TITLE;
     $('#editor').replaceChildren(welcome());
     return;
   }
+  const known = state.collections.find((c) => c.name === name);
+  document.title = `${known ? sectionLabel(known) : 'Section'} · ${APP_TITLE}`;
   $('#editor').replaceChildren(skeleton());
   try {
     const res = await api('GET', `/api/content?name=${encodeURIComponent(name)}`);
+    if (state.lastHash !== (location.hash || '#/')) return; // she opened another section meanwhile
     state.cur = { ...res, uploads: new Map(), previews: new Map(), snapshot: '' };
     state.cur.snapshot = snapshotOf(state.cur);
     state.dirty = false;
     renderEditor();
     window.scrollTo({ top: 0 });
+    focusHeading();
   } catch (e) {
     if (e.code === 'login') return;
     $('#editor').replaceChildren(errorBox(e.message, route));
@@ -283,7 +339,8 @@ function renderEditor() {
   const form = h('form', { class: 'form', novalidate: true, onsubmit: (e) => e.preventDefault() });
   buildFields(cur, form);
   const summary = h('div', { class: 'problems', id: 'problems', role: 'alert', hidden: true });
-  const status = h('p', { class: 'js-status status', role: 'status' });
+  const conflict = h('div', { class: 'problems conflict', id: 'conflict', role: 'alert', hidden: true });
+  const status = h('p', { class: 'js-status status', role: 'status', 'aria-live': 'polite' });
   const publish = h('button', { class: 'btn btn-primary', type: 'button', id: 'publish', onclick: publishNow }, icon('check'), 'Publish');
   $('#editor').replaceChildren(
     h('a', { class: 'back', href: '#/' }, icon('chevron-left'), 'All sections'),
@@ -292,6 +349,7 @@ function renderEditor() {
       (info?.intro || cur.description) ? h('p', { class: 'lead' }, info?.intro || cur.description) : null),
     form,
     summary,
+    conflict,
     h('div', { class: 'bar' }, status, publish),
   );
   paintStatus();
@@ -462,7 +520,7 @@ function buildTags(f, obj, path, id) {
   const paint = () => {
     chips.replaceChildren(...list.map((t, i) => h('li', {},
       h('span', {}, t),
-      h('button', { class: 'icon-btn small', type: 'button', 'aria-label': `Remove ${t}`, onclick: () => { list.splice(i, 1); markDirty(); paint(); } }, icon('x')))));
+      h('button', { class: 'icon-btn small', type: 'button', 'aria-label': `Remove ${t}`, onclick: () => { list.splice(i, 1); markDirty(); paint(); (chips.querySelectorAll('button')[Math.min(i, list.length - 1)] || input).focus(); } }, icon('x')))));
   };
   const input = h('input', { id, type: 'text', autocomplete: 'off', 'data-path': pathStr(path), placeholder: 'Type one and press Add' });
   const add = () => {
@@ -497,6 +555,11 @@ async function uploadFile(cur, file, onStep) {
   return res.path;
 }
 
+// The description field that goes with a photo field, if the section has one (portrait -> portrait_alt).
+function altKeyFor(f, obj) {
+  return [`${f.key}_alt`, 'alt'].find((k) => k !== f.key && Object.hasOwn(obj, k)) || null;
+}
+
 function buildImage(f, obj, path, cur, id) {
   const thumb = h('img', { class: 'thumb-img', alt: '', hidden: !obj[f.key] });
   const none = h('div', { class: 'thumb-empty', hidden: Boolean(obj[f.key]) }, 'No photo yet');
@@ -516,12 +579,25 @@ function buildImage(f, obj, path, cur, id) {
     file.value = '';
     if (!chosen) return;
     pick.disabled = true;
+    note.classList.remove('is-error');
+    const replacing = Boolean(obj[f.key]);
     try {
       const p = await uploadFile(cur, chosen, (t) => { note.textContent = `${t}...`; });
       obj[f.key] = p;
-      note.textContent = 'Photo added. Press Publish to put it on the site.';
+      note.classList.remove('is-error');
       markDirty();
       paint();
+      const altKey = replacing ? altKeyFor(f, obj) : null;
+      const altInput = altKey && document.querySelector(`[data-path="${CSS.escape(pathStr([...path.slice(0, -1), altKey]))}"]`);
+      if (altInput) {
+        // A new photo usually needs a new description for people who cannot see it.
+        note.replaceChildren('Photo replaced. Update the description so it describes the new photo, then press Publish. ',
+          h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => { altInput.focus(); altInput.select?.(); } }, 'Edit the description'));
+        altInput.closest('.field')?.classList.add('needs-check');
+        altInput.addEventListener('input', () => altInput.closest('.field')?.classList.remove('needs-check'), { once: true });
+      } else {
+        note.textContent = 'Photo added. Press Publish to put it on the site.';
+      }
     } catch (e) {
       note.textContent = e.message;
       note.classList.add('is-error');
@@ -564,6 +640,19 @@ function buildList(f, obj, path, cur) {
   const grouped = cur.name === 'concerts' && f.key === 'concerts';
   const imageFirst = f.fields[0]?.type === 'image';
 
+  // After Move, Remove or Undo the list is drawn again; focus goes to the same control on the moved
+  // item, the next item, or the Add button, never back to the top of the page.
+  let focusNext = null;
+  const restoreFocus = () => {
+    const want = focusNext;
+    focusNext = null;
+    if (!want) return;
+    const el = [...items.querySelectorAll(':scope > .item')].find((x) => x.megItem === want.item);
+    const target = el && (el.querySelector(`:scope > .item-head [data-act="${want.act}"]:not(:disabled)`) || el.querySelector(':scope > .item-head .item-toggle'));
+    (target || box.querySelector(':scope > .add-row button'))?.focus();
+  };
+  const repaint = (want) => { focusNext = want || null; paintAll(); restoreFocus(); };
+
   const paintAll = () => {
     items.replaceChildren();
     if (!arr.length) {
@@ -571,7 +660,7 @@ function buildList(f, obj, path, cur) {
       return;
     }
     const order = arr.map((_, i) => i);
-    const make = (i) => buildItem(f, arr, i, path, cur, { move: !grouped, repaint: paintAll });
+    const make = (i) => buildItem(f, arr, i, path, cur, { move: !grouped, repaint });
     if (grouped) {
       const now = today();
       const up = order.filter((i) => !arr[i].date || arr[i].date >= now).sort((a, b) => (arr[a].date || '0000').localeCompare(arr[b].date || '0000'));
@@ -667,28 +756,32 @@ function buildItem(f, arr, i, path, cur, { move, repaint }) {
     body.hidden = !next;
     toggle.setAttribute('aria-expanded', String(next));
   });
-  const btn = (name, label, fn, disabled) => h('button', { class: 'icon-btn', type: 'button', title: label, 'aria-label': `${label}: ${itemTitle(f, item, i)}`, disabled: disabled || null, onclick: fn }, icon(name));
+  const btn = (name, label, fn, disabled, act) => h('button', { class: 'icon-btn', type: 'button', title: label, 'aria-label': `${label}: ${itemTitle(f, item, i)}`, 'data-act': act, disabled: disabled || null, onclick: fn }, icon(name));
   const shift = (d) => {
     [arr[i], arr[i + d]] = [arr[i + d], arr[i]];
     markDirty();
-    repaint();
+    repaint({ item, act: d < 0 ? 'up' : 'down' });
   };
   const remove = () => {
+    // The item shown after this one (or before it, if it was the last) gets the focus.
+    const sibling = (dir) => { let x = el[dir]; while (x && !x.classList?.contains('item')) x = x[dir]; return x; };
+    const next = sibling('nextElementSibling') || sibling('previousElementSibling');
     arr.splice(i, 1);
     markDirty();
-    repaint();
+    repaint(next ? { item: next.megItem, act: 'toggle' } : { item: null });
     undoToast(`Removed "${itemTitle(f, item, i)}".`, () => {
       arr.splice(i, 0, item);
       markDirty();
-      repaint();
+      repaint({ item, act: 'toggle' });
     });
   };
   const tools = h('div', { class: 'item-tools' },
-    move ? btn('arrow-up', 'Move up', () => shift(-1), i === 0) : null,
-    move ? btn('arrow-down', 'Move down', () => shift(1), i === arr.length - 1) : null,
-    btn('trash-2', 'Remove', remove));
+    move ? btn('arrow-up', 'Move up', () => shift(-1), i === 0, 'up') : null,
+    move ? btn('arrow-down', 'Move down', () => shift(1), i === arr.length - 1, 'down') : null,
+    btn('trash-2', 'Remove', remove, false, 'remove'));
   for (const sub2 of f.fields) body.append(buildField(sub2, item, [...path, i, sub2.key], cur));
   const el = h('div', { class: 'item', 'data-new': isNew ? '1' : null }, h('div', { class: 'item-head' }, toggle, tools), body);
+  el.megItem = item;
   body.addEventListener('input', refresh);
   body.addEventListener('change', refresh);
   el.addEventListener('refresh', refresh);
@@ -718,7 +811,8 @@ function paintStatus() {
   const s = state.status;
   const texts = {
     idle: state.cur ? 'Everything here is published.' : '',
-    dirty: 'You have changes that are not published yet.',
+    unchanged: 'Nothing has changed, so there was nothing to publish.',
+    dirty: s.text || 'You have changes that are not published yet.',
     saving: 'Publishing...',
     saved: s.text,
     live: s.text,
@@ -736,33 +830,29 @@ function paintStatus() {
   if (btn) btn.disabled = s.kind === 'saving' || Boolean(state.problem);
 }
 
-async function watchLive(commit, href) {
+// Waits until the site shows this save (see isLive in time.js), for this section only.
+async function watchLive(cur, commit, at, href) {
   const mine = ++state.watch;
   const started = Date.now();
-  while (mine === state.watch && Date.now() - started < 8 * 60 * 1000) {
+  const mineStill = () => mine === state.watch && state.cur === cur;
+  while (mineStill() && Date.now() - started < 8 * 60 * 1000) {
     await new Promise((r) => setTimeout(r, 3000));
-    if (mine !== state.watch) return;
+    if (!mineStill()) return;
     try {
       const r = await fetch(`/version.json?t=${Date.now()}`, { cache: 'no-store' });
       const v = await r.json();
-      if (v.sha === commit) {
-        if (state.status.kind === 'saved') setStatus('live', 'Live on the site.', href);
+      if (isLive(v, commit, at)) {
+        if (mineStill() && state.status.kind === 'saved') setStatus('live', 'Live on the site.', href);
         return;
       }
     } catch { /* keep waiting */ }
   }
-  if (mine === state.watch) setStatus('saved', 'Saved. The site is taking longer than usual to update. It should appear in a few minutes.');
+  if (mineStill() && state.status.kind === 'saved') setStatus('saved', 'Saved. The site is taking longer than usual to update. It should appear in a few minutes.');
 }
 
-function requiredProblems(fields, obj, path, out) {
-  for (const f of fields) {
-    const v = obj?.[f.key];
-    const p = [...path, f.key];
-    const empty = v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0);
-    if (f.required && empty) out.push({ path: pathStr(p), message: 'needs an answer', f });
-    if (f.type === 'object' && v) requiredProblems(f.fields, v, p, out);
-    if (f.type === 'list' && Array.isArray(v)) v.forEach((item, i) => requiredProblems(f.fields, item, [...p, i], out));
-  }
+// The same checks the server makes (admin/rules.js), before anything is sent.
+function localProblems(cur) {
+  return checkFields(cur.data, cur.fields, cur.name, []).map(parseProblem);
 }
 
 // "concerts[1].date" -> "Concerts, number 2, Date"
@@ -821,53 +911,63 @@ function showProblems(list) {
   first?.scrollIntoView({ block: 'center' });
 }
 
+function showConflict(cur) {
+  const box = $('#conflict');
+  if (!box) return;
+  const reload = () => {
+    if (state.cur === cur && state.dirty && !confirm('Reloading shows the version that is saved now. Your changes in this section will be lost. Reload?')) return;
+    state.dirty = false;
+    route();
+  };
+  box.replaceChildren(
+    h('p', {}, 'Someone else saved this section while you were editing, so your changes were not published. They are still in the form: copy anything you want to keep, then reload this section to see the saved version.'),
+    h('button', { class: 'btn', type: 'button', onclick: reload }, icon('rotate-cw'), 'Reload this section'));
+  box.hidden = false;
+  box.scrollIntoView({ block: 'center' });
+}
+
+function hideConflict() {
+  const box = $('#conflict');
+  if (box) { box.hidden = true; box.replaceChildren(); }
+}
+
 async function publishNow() {
   const cur = state.cur;
-  if (!cur) return;
+  if (!cur || state.status.kind === 'saving') return;
   clearProblems();
-  const missing = [];
-  requiredProblems(cur.fields, cur.data, [], missing);
-  if (missing.length) {
-    showProblems(missing);
-    setStatus('error', 'Some fields still need an answer.');
+  hideConflict();
+  const problems = localProblems(cur);
+  if (problems.length) {
+    showProblems(problems);
+    setStatus('error', 'Some fields need a look before this can be published.');
     return;
   }
-  if (cur.name === 'concerts' && Array.isArray(cur.data.concerts)) {
-    cur.data.concerts.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-  }
+  // A copy taken now is what gets sent (concerts soonest first); `order` maps server problems back.
+  const { data: sent, order } = forSaving(cur.name, cur.data);
+  const sentSnapshot = snapshot(cur.name, sent);
+  const sentUploads = [...cur.uploads.values()];
   setStatus('saving');
   try {
-    const res = await api('PUT', `/api/content?name=${encodeURIComponent(cur.name)}`, {
-      data: cur.data,
-      head: cur.head,
-      uploads: [...cur.uploads.values()],
-    });
+    const res = await api('PUT', `/api/content?name=${encodeURIComponent(cur.name)}`, { data: sent, head: cur.head, uploads: sentUploads });
+    if (state.cur !== cur) return; // she has opened another section since
     cur.head = res.head;
-    cur.snapshot = snapshotOf(cur);
-    state.dirty = false;
-    if (res.unchanged) {
-      setStatus('idle');
-      document.querySelectorAll('.js-status').forEach((el) => { el.textContent = 'Nothing has changed, so there was nothing to publish.'; });
-      return;
-    }
-    cur.uploads.clear();
+    cur.snapshot = sentSnapshot; // what the server holds now
+    for (const u of sentUploads) cur.uploads.delete(u.path);
+    // Anything typed while it was publishing is not in this save, so it stays "not published".
+    const next = afterSave({ sentSnapshot, nowSnapshot: snapshotOf(cur), unchanged: res.unchanged });
+    state.dirty = next.dirty;
     const href = SECTIONS[cur.name]?.page || '/';
-    setStatus('saved', 'Published. The site is updating and will show your change in about a minute.', href);
-    renderEditor();
-    paintStatus();
-    watchLive(res.commit, href);
+    if (next.rerender) cur.data = sent; // the saved order, so the form matches the file
+    setStatus(next.kind, next.text, next.watch ? href : null);
+    if (next.rerender) renderEditor();
+    if (next.watch) watchLive(cur, res.commit, res.at, href);
   } catch (e) {
-    if (e.code === 'login') return;
-    if (e.status === 422 && e.problems?.length) {
-      const parsed = e.problems.map((line) => {
-        const m = /^[a-z0-9-]+\.(.+?): (.*)$/.exec(line);
-        return m ? { path: m[1], message: m[2] } : { path: '', message: line };
-      });
-      showProblems(parsed);
-      setStatus('error', 'Some fields need a look before this can be published.');
-      return;
-    }
-    setStatus('error', e.message);
+    if (state.cur !== cur) return;
+    const next = afterSaveError(e);
+    if (next.resume) state.resume = cur; // the sign-in form is showing; the edits come back after it
+    setStatus(next.kind, next.text);
+    if (next.conflict) showConflict(cur);
+    if (next.problems) showProblems(e.problems.map(parseProblem).map((p) => ({ ...p, path: toFormPath(p.path, order) })));
   }
 }
 

@@ -54,5 +54,6 @@ export default route(async (req, res) => {
   const text = serialize(name, body.data, schema);
   const message = `Update ${spec.title.toLowerCase()} from the admin` + (uploads.length ? ` (${uploads.length} ${uploads.length === 1 ? 'image' : 'images'})` : '');
   const result = await store.commit({ name, text, uploads, message, baseHead: body.head });
-  send(res, 200, result);
+  // `at` is the server's clock after the commit: the admin compares it with version.json's `built`.
+  send(res, 200, { ...result, at: new Date().toISOString() });
 });

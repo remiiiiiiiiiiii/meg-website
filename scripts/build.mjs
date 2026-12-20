@@ -13,8 +13,8 @@
 // render the 11 pages, copy assets/ (and admin/ if present) into dist/,
 // write dist/version.json { sha, built }.
 //
-// Concerts: rows dated before today (build date) are dropped from the HTML, and
-// main.js hides any row whose date has passed since the build.
+// Concerts: rows dated before today (build date, in Hong Kong) are dropped from the HTML, and
+// main.js hides any row whose date has passed since the build (also by the date in Hong Kong).
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url';
 import * as pages from '../src/templates/pages.mjs';
 import { validate } from './validate-content.mjs';
 import { localFiles } from '../api/_lib/content.js';
+import { SITE_ZONE, todayIn } from '../admin/rules.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -56,9 +57,10 @@ const absent = REQUIRED.flatMap((n) => localFiles(ctx[n], schema.files[n].fields
   .filter((r) => !fs.existsSync(path.join(root, r.value)));
 if (absent.length) console.warn(`Files not in the repo (shown without them on the site):\n  ${absent.map((r) => `${r.where}  ${r.value}`).join('\n  ')}`);
 
+// "Today" is the date in Hong Kong (SITE_ZONE), the same rule as the admin and assets/js/main.js.
 const now = new Date();
-ctx.today = now.toISOString().slice(0, 10);
-ctx.year = String(now.getUTCFullYear());
+ctx.today = todayIn(SITE_ZONE, now);
+ctx.year = ctx.today.slice(0, 4);
 
 // ---- render -------------------------------------------------------------
 fs.rmSync(dist, { recursive: true, force: true });

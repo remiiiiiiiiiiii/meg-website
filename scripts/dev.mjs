@@ -27,6 +27,7 @@ const TYPES = {
 };
 
 let liveSha = 'local';
+let builtAt = new Date().toISOString(); // like the real version.json: when the live build was made
 let building = false;
 let again = false;
 
@@ -38,6 +39,7 @@ function build() {
     building = false;
     if (again) { again = false; build(); return; }
     liveSha = globalThis.__megLastCommit || liveSha;
+    builtAt = new Date().toISOString();
   });
 }
 
@@ -53,7 +55,7 @@ function serveStatic(url, res) {
   let p = decodeURIComponent(url.pathname);
   if (p === '/version.json') {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-    return res.end(JSON.stringify({ sha: liveSha, built: new Date().toISOString() }));
+    return res.end(JSON.stringify({ sha: liveSha, built: builtAt }));
   }
   const candidates = [p, p + '.html', path.join(p, 'index.html')];
   for (const c of candidates) {

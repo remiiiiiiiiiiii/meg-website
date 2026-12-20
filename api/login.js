@@ -1,5 +1,5 @@
 import { route, send, requireMethod, readJson, checkCsrf, ApiError } from './_lib/http.js';
-import { passwordMatches, requirePasswordConfigured, sessionCookie } from './_lib/auth.js';
+import { passwordMatches, requirePasswordConfigured, sessionCookie, isSignedIn } from './_lib/auth.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -25,7 +25,10 @@ function noteFail(key, now = Date.now()) {
 }
 
 export default route(async (req, res) => {
-  requireMethod(req, 'POST');
+  requireMethod(req, 'GET', 'POST');
+  // GET /api/login says whether this browser is signed in, always with 200, so the admin can show
+  // the sign-in form on first load without a failed request.
+  if (req.method === 'GET') return send(res, 200, { signedIn: isSignedIn(req) });
   checkCsrf(req);
   requirePasswordConfigured();
   const key = who(req);

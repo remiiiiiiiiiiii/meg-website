@@ -330,3 +330,26 @@ test('finding 8: a photo must be whole, not only start like one', async () => {
     assert.equal(r.statusCode, 415);
   } finally { restore(); fs.rmSync(root, { recursive: true, force: true }); }
 });
+
+test('finding 14: GET /api/login answers 200 either way, so a signed-out first load logs no error', async () => {
+  const restore = setEnv(base);
+  try {
+    let r = await call(login, { method: 'GET', url: '/api/login' });
+    assert.equal(r.statusCode, 200);
+    assert.deepEqual(r.json, { signedIn: false });
+    r = await call(login, { method: 'GET', url: '/api/login', headers: { cookie: sessionCookie(base).split(';')[0] } });
+    assert.deepEqual(r.json, { signedIn: true });
+  } finally { restore(); }
+});
+
+test('finding 14: a save answers with the server time it was saved at', async () => {
+  const root = tempRoot();
+  const restore = setEnv({ ...base, CONTENT_BACKEND: 'fs', CONTENT_ROOT: root });
+  try {
+    const { data, put } = await section(root, 'biography');
+    const before = Date.now();
+    const r = await put({ ...data, subheading: 'Timed' });
+    assert.equal(r.statusCode, 200, r.body);
+    assert.ok(Date.parse(r.json.at) >= before - 1000 && Date.parse(r.json.at) <= Date.now() + 1000);
+  } finally { restore(); fs.rmSync(root, { recursive: true, force: true }); }
+});
