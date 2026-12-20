@@ -51,6 +51,18 @@ export function serialize(name, data, schema = loadSchema()) {
   return JSON.stringify(normalize(data, schema.files[name].fields), null, 2) + '\n';
 }
 
+// An absolute https:// address for an image field that may be remote (allowRemote in the schema).
+// Protocol-relative (//host), other schemes, backslashes, spaces and control characters are refused.
+export function isRemoteImage(v) {
+  if (typeof v !== 'string' || !/^https:\/\/[^/\\]/i.test(v) || /[\\\s\u0000-\u001f\u007f]/.test(v)) return false;
+  try {
+    const u = new URL(v);
+    return u.protocol === 'https:' && Boolean(u.hostname) && !u.username && !u.password;
+  } catch {
+    return false;
+  }
+}
+
 // Extra checks on top of validate(): file paths must stay inside assets/ and be plain.
 function pathProblems(value, fields, where, out) {
   if (!value || typeof value !== 'object') return;
@@ -58,6 +70,10 @@ function pathProblems(value, fields, where, out) {
     const v = value[f.key];
     if (v === undefined || v === null) continue;
     if ((f.type === 'image' || f.type === 'file') && typeof v === 'string') {
+      if (f.type === 'image' && f.allowRemote && /^https:/i.test(v)) {
+        if (!isRemoteImage(v)) out.push(`${where}.${f.key}: that image address is not allowed`);
+        continue;
+      }
       if (/(^|\/)\.\.?(\/|$)|\\|\/\/|%2e|%2f|[\u0000-\u001f]/i.test(v) || v.startsWith('/')) out.push(`${where}.${f.key}: that file name is not allowed`);
     } else if (f.type === 'object') pathProblems(v, f.fields, `${where}.${f.key}`, out);
     else if (f.type === 'list' && Array.isArray(v)) v.forEach((item, i) => pathProblems(item, f.fields, `${where}.${f.key}[${i}]`, out));

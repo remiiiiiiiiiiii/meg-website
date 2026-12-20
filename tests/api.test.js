@@ -165,3 +165,36 @@ test('after 8 wrong passwords from one address the login pauses, even for the ri
     assert.equal(other.statusCode, 200);
   } finally { fails.clear(); restore(); }
 });
+
+test('finding 1: Recordings with https:// cover addresses can be published unchanged', async () => {
+  const root = tempRoot();
+  const restore = setEnv({ ...base, CONTENT_BACKEND: 'fs', CONTENT_ROOT: root });
+  try {
+    const get = await call(content, { url: '/api/content?name=recordings', headers: authed() });
+    assert.ok(get.json.data.orchestral.some((x) => /^https:\/\//.test(x.cover)));
+    const r = await call(content, { method: 'PUT', url: '/api/content?name=recordings', headers: authed(), body: { data: get.json.data, head: get.json.head } });
+    assert.equal(r.statusCode, 200, r.body);
+    assert.equal(r.json.unchanged, true);
+  } finally { restore(); fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('finding 1: remote covers still refuse path tricks and other schemes', async () => {
+  const root = tempRoot();
+  const restore = setEnv({ ...base, CONTENT_BACKEND: 'fs', CONTENT_ROOT: root });
+  try {
+    const get = await call(content, { url: '/api/content?name=recordings', headers: authed() });
+    for (const bad of ['//evil.example/x.jpg', 'http://evil.example/x.jpg', 'javascript:alert(1)', 'data:image/png;base64,AAAA',
+      'assets/img/../../content/site.json', 'assets/img/a\\b.jpg', 'https:\\\\evil.example\\x.jpg', 'https://exa mple.com/x.jpg', 'https://evil.example/\u0000.jpg']) {
+      const d = structuredClone(get.json.data);
+      d.orchestral[0].cover = bad;
+      const r = await call(content, { method: 'PUT', url: '/api/content?name=recordings', headers: authed(), body: { data: d, head: get.json.head } });
+      assert.equal(r.statusCode, 422, `${JSON.stringify(bad)} -> ${r.statusCode}`);
+    }
+    // A plain path is still checked as a path on a field that only takes local images.
+    const site = await call(content, { url: '/api/content?name=site', headers: authed() });
+    const s = structuredClone(site.json.data);
+    s.hero.image = 'https://image-cdn-fa.spotifycdn.com/image/x';
+    const r = await call(content, { method: 'PUT', url: '/api/content?name=site', headers: authed(), body: { data: s, head: site.json.head } });
+    assert.equal(r.statusCode, 422);
+  } finally { restore(); fs.rmSync(root, { recursive: true, force: true }); }
+});
