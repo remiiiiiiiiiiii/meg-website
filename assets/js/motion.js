@@ -9,7 +9,6 @@
    - Display heads [data-split]: lines rise inside a mask, 0.7 s, 50 ms apart, as their top passes 90% of the screen.
    - Blocks [data-rise]: fade and a 12 px rise, 0.55 s, at the same point.
    - Rows [data-row] (concerts, tracks, offerings, photographs): the same rise, 40 ms apart.
-   - Home tiles are [data-rise] blocks: each rises whole, 50 ms after its neighbour, once; the rows inside stay put.
    Links slide their underline on hover and buttons press to 0.97 in CSS; pages crossfade with a view transition. */
 (function () {
   "use strict";
@@ -82,8 +81,7 @@
     onEnter: (els) => gsap.fromTo(els, { autoAlpha: 0, y: RISE }, { autoAlpha: 1, y: 0, duration: D.rise, ease: EASE, stagger, overwrite: true }),
   });
   rise("[data-rise]", D.staggerLines);
-  // Rows inside a home tile rise with their tile, as one unit, never on their own.
-  const rows = [...document.querySelectorAll("[data-row]")].filter((el) => !el.closest(".tile"));
+  const rows = [...document.querySelectorAll("[data-row]")];
   if (rows.length) rise(rows, D.staggerRows);
 
   window.addEventListener("load", () => ScrollTrigger.refresh());

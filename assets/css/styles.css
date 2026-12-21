@@ -1,22 +1,20 @@
-/* Hallmark · shape: Bento Grid (home): a Poster hero, then a mosaic of six named tiles on one 12-column grid, different widths and heights, one gap, a flush rectangle (Silver Skies 8 and Biography 4 on top; Teaching, Schedule, Listen & Watch and Contact interlocking below), other pages per DESIGN.md · genre: editorial · theme: Atelier (deal manual, refined by request: no new deal) · redesign: restyle v6 (Atelier's palette, type and pages kept; v5's named tiles become a mosaic sized to their content, the film and the foyer photograph grow to fill, 104px under the hero; v4's native scroll, quick reveals, compact footer and Emil fixes kept)
- * hero: Poster (/), the portrait full-bleed below the nav bar, Banner (/listen, /discography, /gallery, /press), Stage (/schedule, /teaching), Split (/album, /biography, /contact, /video) · nav: card-stock bar in the flow, pinned copy on scroll up past the portrait · footer: one compact row on the grid, the flute mouse standing on the last rule · imagery: photographs, the user's own, true colours, still · signature: the black and white studio portrait full-bleed, the name set huge in Sentient 200 in its grey space
- * axes: light/roman-serif/cool · posture: restrained · contrast: pass (body 15.6:1, secondary 8.3:1) · fold: pass · weights: Sentient 200 and 400, Hanken Grotesk 400 and 600 · motion: native scroll, reveals 0.55 to 0.7 s ease-out, home tiles rise whole 50 ms apart, nothing scroll-linked · job: hire (book or enquire, then listen) · draw: 671796 · v3.0.0 */
-/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: P, a soloist site argues by showing; the argument is the portrait and the record first, the enquiry one click away on every page */
-/* Hallmark · answered F15 · the home bento has its own gutter, one 24px gap both ways at 1440 (20px at tablet, 16px on phones), so tiles read as separate without an edge; inside the tiles and on every other page the column gap stays 32px */
-/* Hallmark · waive 78 · / · the v7 brief asked for every tile head a step smaller so more of the bento shows per screen: 36px tile names under the 150px hero name; they name tiles, not page sections, and the tiles' fill carries the grouping */
-/* Hallmark · answered F4 · / · the browse button and the pause button sit on the moving film, where an outline would vanish, so both take the card fill; the page's primary action stays the outlined Enquire in the hero */
-/* Hallmark · waive 59 · / · the brief asked for less space below the header: 104px between the poster hero and the bento at 1440, the tiles' own paper-2 wells carry the separation */
+/* Hallmark · shape: Landing (home, proposal v8): a full-bleed portrait, then one idea per section in the rhythm picture, calm text, picture (the short biography beside the foyer photograph, the film edge to edge, Silver Skies, a row of videos, the schedule band, the contact block that ends the page), other pages per DESIGN.md · genre: editorial · theme: Atelier (deal manual, refined by request: no new deal) · redesign: restyle v8 proposal (Atelier's palette, type, nav, motion and inner pages kept; the v7 bento becomes a landing page after sooyunkim.com, the sitemap footer becomes one line)
+ * hero: Poster (/), the portrait full-bleed below the nav bar at its own shape, the name quiet in its grey space, Banner (/listen, /discography, /gallery, /press), Stage (/schedule, /teaching), Split (/album, /biography, /contact, /video) · nav: card-stock bar in the flow, pinned copy on scroll up past the portrait · footer: one line, the copyright, the outside links and the flute mouse (home: the copyright and the city, after its contact block) · imagery: photographs, the user's own, true colours, still · signature: the black and white studio portrait edge to edge, then the film edge to edge
+ * axes: light/roman-serif/cool · posture: restrained · contrast: pass (body 15.6:1, secondary 8.3:1) · fold: pass · weights: Sentient 200 and 400, Hanken Grotesk 400 and 600 · motion: native scroll, reveals 0.55 to 0.7 s ease-out, one moving thing per screen (the film), nothing scroll-linked · job: hire (book or enquire, then listen) · draw: 671796 · v3.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R5 V5 · weakest: P, a soloist site argues by showing; the portrait, the film and the record carry the page, each section says one thing, and the email closes it */
+/* Hallmark · answered F15 · one container, one 32px column gap, one primary button style (the hairline outline) on every section of the home page */
+/* Hallmark · answered F4 · / · the pause button sits on the moving film, where an outline would vanish, so it takes the card fill; each section's one primary action is the outlined button or, at the end, the email */
 /* Hallmark · swap: hero Corridor to Poster · the material is one superb landscape portrait with calm grey space on the left, and a centred column would hide it */
 /* Hallmark · answered F19 · four weights, by request: Sentient 200 for display and 400 for small serif, Hanken Grotesk 400 for reading and 600 for labels and controls; the extremes are 200 beside 600 */
-/* Hallmark · waive 83 · /listen, /video · the pictures are album sleeves and film stills: the catalogue is the content */
+/* Hallmark · waive 83 · /listen, /video, / · the pictures are album sleeves and film stills: the catalogue is the content; on home the v8 brief asks for the reference rhythm, a picture or the film between calm text sections, so pictures take 37% of the page below the portrait */
 /* Hallmark · waive 77 · /schedule archive, /teaching letter · a heading column sits beside the rows, and the letter is set as a statement in type */
 /* Hallmark · answered F20 · /gallery · photographs flow down four columns at their natural shapes, so no row leaves a hole; the wall fills as Megan adds pictures in the admin */
 /* Hallmark · dismissed 25 · the short measures are pull quotes set in Sentient 200 at 36px and up, display statements rather than reading text */
 /* Hallmark · dismissed 19 · "All rights reserved" is Megan's own copyright_text from the admin, kept as written */
-/* Hallmark · dropped home.listen_pitch from the Listen & Watch tile · v7 brief: the film should fill its tile; the heading and the browse button name what it holds, and the field stays in the content, the schema and the admin */
+/* Hallmark · dropped home.listen_pitch, home.intro_continued, home.album_link_label (when the listen link is real), home.hero_enquire_label, home.hero_listen_label and the Teaching section from home · v8 proposal: one idea and one action per section, under half the words; every field stays in the content, the schema and the admin, and Teaching stays in the nav */
 /* Hallmark · dropped home.closing_quote and home.quote_link_label from home · the brief removed the quote section; both fields stay in the content, the schema and the admin, and the review lives on /press */
 /* Hallmark · dropped the smooth-scroll library and the [data-drift] photo parallax · the brief: scrolling felt slow and unnatural; native scroll, and photographs stay still */
-/* Hallmark · dropped site.footer_blurb from the footer · the brief removed the statement line; the field stays in content and the admin */
+/* Hallmark · dropped the sitemap footer (site.footer_blurb, site.footer_bio_link, site.role and the page links) · v8 proposal: the footer is one line; the nav holds the pages, and the fields stay in the content and the admin */
 /* Hallmark · dropped the photo treatment (sepia, saturate, contrast) and the hero scrim · the brief: photographs show their true colours, page and lightbox */
 /* Hallmark · dropped select[name=subject], #subject · the subject is a set of radio buttons with the same name, so every message still carries it */
 /* Hallmark · dropped [data-audio], [data-audio-play], audio · none of the three MP3 files exist yet; a play button would play nothing. assets/js/audio.js and the markup return when a file is added */
@@ -42,13 +40,10 @@
   --radius-control: var(--radius-pill);
   --text-name: clamp(4.5rem, 10.4vw, 9.5rem);
   --shadow-pressed: inset 1px 1px 2px oklch(30% 0.03 55 / 0.14);
-  /* the home bento: the space above, between and below the tiles, and inside every tile */
-  --bento-pad-top: 104px;
-  --bento-pad-bottom: var(--section-gap-s);
-  --bento-gap: 24px;
-  --tile-pad: 32px;
-  --tile-head-gap: var(--space-lg);
-  --text-tile: clamp(1.75rem, 1.1vw + 1.25rem, 2.25rem);
+  /* the home page: the name on the portrait, the biography's first sentence, the email at the end */
+  --text-hero: clamp(3rem, 5vw + 0.5rem, 5.25rem);
+  --text-statement: clamp(1.375rem, 0.9vw + 1rem, 1.75rem);
+  --text-email: clamp(1.375rem, 5.2vw, 3.5rem);
 }
 
 /* ------------------------------------------------------------ page */
@@ -180,109 +175,92 @@ a:not([class]):hover { text-decoration-thickness: 2px; }
 .nav.is-open .nav__toggle-open { display: none; }
 .nav.is-open .nav__toggle-close { display: grid; }
 
-/* ------------------------------------------------------------ footer: compact columns, the mouse on the last rule
-   One row on the 12-column grid: name and role on 1 to 4, the site links in two columns on 5 to 8, elsewhere on 9 to 11,
-   and the flute mouse in column 12, its bottom edge standing exactly on the ink rule above the copyright line. */
-.footer { padding: var(--space-2xl) 0 0; border-top: var(--rule-hair) solid var(--color-rule); }
-.footer__main { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-lg); align-items: start; }
-.footer__who, .footer__col { padding-bottom: var(--space-xl); }
-.footer__who { grid-column: 1 / span 4; display: grid; gap: var(--space-xs); align-content: start; }
-.footer__name { font: var(--serif-small) var(--text-xl)/1.1 var(--font-display); letter-spacing: -0.01em; color: var(--color-ink); }
-.footer__role { color: var(--color-ink-2); }
-.footer__who .link { justify-self: start; margin-top: var(--space-2xs); }
-.footer__col { grid-column: 9 / span 3; }
-.footer__col--site { grid-column: 5 / span 4; }
-.footer__col ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-xs); justify-items: start; }
-.footer__col--site ul { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: var(--gap-columns); }
-.footer__col .link { font-weight: var(--body-weight); color: var(--color-ink-2); }
-.footer__col .link::before { opacity: 0; }
-.footer__mouse { grid-column: 12; justify-self: end; align-self: end; display: block; width: 74px; max-width: none; height: 74px; margin: 0; }
-.footer__legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-xs) var(--space-lg); margin: 0; padding-block: var(--space-md) var(--space-lg); border-top: 1px solid var(--color-ink); font-size: var(--text-sm); font-weight: var(--ui-weight); color: var(--color-ink-2); }
+/* ------------------------------------------------------------ footer: one line
+   The copyright on the left; on every page but home, the outside links and the flute mouse on the right.
+   The home page ends on its own contact block, so its footer keeps the copyright and the city only. */
+.footer { border-top: var(--rule-hair) solid var(--color-rule); }
+.footer__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-xl); padding-block: var(--space-md); }
+.footer__legal, .footer__place { font-size: var(--text-sm); font-weight: var(--ui-weight); color: var(--color-ink-2); }
+.footer__links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-lg); margin: 0 0 0 auto; padding: 0; list-style: none; }
+.footer__links + .footer__mouse { margin-left: 0; }
+.footer__links .link { font-size: var(--text-sm); }
+.footer__mouse { display: block; width: 48px; height: 48px; margin: 0 0 0 auto; }
 
 @media (pointer: coarse) {
-  .footer__col ul { gap: 0; }
-  .footer__col .link, .inline-links a, .platforms a { display: inline-flex; align-items: center; min-height: 44px; padding-block: 0; }
+  .footer__links, .ending__links { row-gap: 0; }
+  .footer__links .link, .ending__links .link, .inline-links a, .platforms a { display: inline-flex; align-items: center; min-height: 44px; padding-block: 0; }
   .inline-links, .platforms { row-gap: 0; }
 }
 
-/* ------------------------------------------------------------ home: the Poster hero, below the nav */
-.hero { position: relative; height: calc(100svh - var(--nav-block)); min-height: 34rem; max-height: 68rem; display: grid; }
-.hero__photo { position: absolute; inset: 0; margin: 0; z-index: 0; overflow: hidden; background: var(--color-paper-3); }
-.hero__photo > img { width: 100%; height: 100%; object-fit: cover; object-position: 64% 0; }
-.hero__inner { position: relative; z-index: var(--z-raised); display: grid; align-content: end; padding-block: var(--space-3xl) var(--space-3xl); }
-.hero__text { max-width: 46rem; }
-.hero__name { max-width: 7ch; font-size: var(--text-name); line-height: 0.9; letter-spacing: -0.035em; }
-.hero__line { margin-top: var(--space-xl); max-width: 28ch; color: var(--color-ink); }
+/* ------------------------------------------------------------ home: one idea per section
+   A full-bleed picture, then a calm text section, in turn: the portrait, the short biography beside a second
+   photograph, the film edge to edge, Silver Skies, a row of videos, the schedule band, the contact block.
+   Each section has one heading and one primary action at most. */
+/* the portrait runs edge to edge below the nav at its own shape, never taller than the rest of the first screen,
+   cropped from the bottom only (her head is near the top of the frame). The name sits quietly in its grey space. */
+.hero { position: relative; }
+.hero__photo { position: relative; margin: 0; overflow: hidden; background: var(--color-paper-3); }
+.hero__photo > img { width: 100%; height: auto; min-height: 34rem; max-height: calc(100svh - var(--nav-block)); object-fit: cover; object-position: 64% 0; }
+.hero__inner { position: absolute; left: 0; right: 0; bottom: 0; z-index: var(--z-raised); padding-block: var(--space-2xl); }
+.hero__name { max-width: none; font-size: var(--text-hero); line-height: 0.95; letter-spacing: -0.03em; }
+.hero__line { margin-top: var(--space-md); font-size: var(--text-lead); font-weight: var(--ui-weight); color: var(--color-ink); }
 
-/* ------------------------------------------------------------ home: the bento below the hero
-   Six tiles on one 12-column grid, a mosaic: the tiles differ in width and height, every edge sits on a grid
-   line, one gap runs between them both ways, and the outline is a clean rectangle. Every tile is a paper-2 well
-   with no edge, the same padding, its name as the same heading, the actions on its bottom edge. v7 sets all of
-   it a step tighter, so the whole bento reads in under two screens at 1440. */
-.bento { padding-block: var(--bento-pad-top) var(--bento-pad-bottom); }
-.bento__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--bento-gap); align-items: stretch; }
-.tile { display: flex; flex-direction: column; min-width: 0; padding: var(--tile-pad); background: var(--color-paper-2); }
-.tile--album { grid-area: album; } .tile--bio { grid-area: bio; } .tile--film { grid-area: film; }
-.tile--schedule { grid-area: sched; } .tile--teaching { grid-area: teach; } .tile--contact { grid-area: contact; }
-/* Desktop: Silver Skies and the Biography share the top band; below, four tiles interlock on staggered seams.
-   With no upcoming concerts the Schedule (the empty line and three recent rows) is the tall tile on the right;
-   with upcoming concerts it is short, so it moves to the left above Teaching, and the film takes the tall slot
-   on the right beside them, above Contact. The film fills its whole tile below a slim heading band, so the
-   bottom edge stays straight in both states. */
-.bento__grid {
-  grid-template-areas:
-    "album album album album album album album album bio     bio     bio     bio"
-    "teach teach teach teach teach teach teach sched   sched   sched   sched   sched"
-    "film  film  film  film  film  film  film  sched   sched   sched   sched   sched"
-    "film  film  film  film  film  film  film  contact contact contact contact contact";
-}
-.bento__grid:has(#concert-list-home:not([hidden])) {
-  grid-template-areas:
-    "album album album album album album album album bio     bio     bio     bio"
-    "sched sched sched sched sched sched sched film    film    film    film    film"
-    "teach teach teach teach teach teach teach film    film    film    film    film"
-    "teach teach teach teach teach teach teach contact contact contact contact contact";
-}
-.tile--album .tile__split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-.tile__head { max-width: none; font-size: var(--text-tile); line-height: 1; }
-.tile__body { flex: 1 0 auto; display: flex; flex-direction: column; gap: var(--space-md); margin-top: var(--tile-head-gap); min-width: 0; font-size: var(--text-ui); line-height: 1.55; }
-.tile__actions { min-height: 48px; margin-top: var(--space-lg); }
-.tile__text > * + * { margin-top: var(--space-sm); }
-.tile__split { display: grid; column-gap: var(--space-lg); row-gap: var(--space-md); align-items: start; }
-.tile__sleeve { margin: 0; }
-.tile__sleeve img { width: 100%; aspect-ratio: 1; object-fit: cover; outline: 1px solid var(--color-photo-edge); outline-offset: -1px; }
-.tile__sleeve .caption { margin-top: var(--space-xs); }
-.tile__lede { font: var(--display-weight) var(--text-lg)/1.3 var(--font-display); letter-spacing: -0.01em; color: var(--color-ink); max-width: 34ch; }
-.tile__email { font-size: clamp(1.125rem, 5.4vw, var(--text-lg)); color: var(--color-ink); text-decoration-color: var(--color-accent); white-space: nowrap; }
-.tile__sub h3 { margin-bottom: var(--space-sm); font-size: var(--text-lg); }
-.tile p a:not([class]) { color: var(--color-ink); text-decoration-color: var(--color-accent); }
-.tile .facts > div { padding: var(--space-sm) 0; }
-.tile .facts > div:first-child { border-top-color: var(--color-ink); }
-.tile .facts dt { font-size: var(--text-ui); }
-.tile .rows li { padding: var(--space-sm) 0; }
-.tile .rows h3 { font-size: var(--text-lg); }
-.tile .gigs--compact .gig { padding: var(--space-sm) 0; }
-.tile .gigs--compact .gig__day { font-size: var(--text-xl); }
-.tile .gigs--compact .gig__title, .tile .gigs--compact .gig__venue { font-size: var(--text-ui); }
-/* the foyer photograph may grow: it starts from a 2.39:1 frame and grows to fill its tile, so a tile taller than
-   its words fills with picture, never with an empty band above the actions. It keeps Megan's face in frame. */
-.tile--bio .photo--wide { flex: 1 0 auto; aspect-ratio: 1280 / 536; }
-.tile--bio .photo--wide > img { object-position: 50% 25%; }
-/* Listen & Watch: the heading alone in a slim band at the top, at the same offset as every other tile;
-   below it the film runs to the tile's left, right and bottom edges and fills whatever height the grid gives it
-   (object-fit: cover, cropped from the centre). The browse button sits on the film's bottom left on its own card
-   fill, the pause button on its bottom right, so neither needs a scrim over the picture. */
-.tile--film { position: relative; padding-bottom: 0; }
-.tile .film { flex: 1 0 auto; min-height: 15rem; margin-inline: calc(-1 * var(--tile-pad)); aspect-ratio: auto; }
-.tile .film__video { position: absolute; inset: 0; }
-.tile--film .tile__actions { position: absolute; left: var(--space-md); bottom: var(--space-md); z-index: var(--z-raised); min-height: 0; margin: 0; }
-.tile--film .btn { min-height: 44px; border-color: transparent; background: var(--color-card); }
-@media (hover: hover) and (pointer: fine) { .tile--film .btn:hover { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-paper); } }
-.tile--film .btn:focus-visible { outline: 2px solid var(--color-card); outline-offset: 2px; box-shadow: 0 0 0 6px var(--color-ink); }
-.rows { margin: 0; padding: 0; list-style: none; border-top: var(--rule-head) solid var(--color-ink); }
-.rows li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--gap-columns); align-items: baseline; padding: var(--space-lg) 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
-.rows h3 { font-size: var(--text-title); }
-.rows p { color: var(--color-ink-2); }
+/* the short biography: the first sentence on the left, the foyer photograph on the right at its own shape */
+.intro { padding-block: var(--section-gap-s); }
+.intro__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-2xl); align-items: center; }
+.intro__text { grid-column: 1 / span 5; min-width: 0; }
+.intro__lede { margin-top: var(--space-xl); max-width: 30ch; font: var(--display-weight) var(--text-statement)/1.3 var(--font-display); letter-spacing: -0.012em; color: var(--color-ink); }
+.intro__act { margin-top: var(--space-xl); }
+.intro__photo { grid-column: 7 / -1; position: relative; margin: 0; }
+.intro__photo img { width: 100%; outline: 1px solid var(--color-photo-edge); outline-offset: -1px; }
+
+/* the film, edge to edge at its own 2.39:1 frame, with the pause button on its bottom right */
+.reel { position: relative; }
+.film--bleed { min-height: 20rem; }
+.film--bleed .film__video { position: absolute; inset: 0; }
+
+/* Silver Skies: the sleeve on the left, the title, one line and the listen button on the right */
+.release { padding-block: var(--section-gap-s); }
+.release__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-2xl); align-items: end; }
+.release__cover { grid-column: 1 / span 6; margin: 0; }
+.release__cover img { width: 100%; aspect-ratio: 1; object-fit: cover; outline: 1px solid var(--color-photo-edge); outline-offset: -1px; }
+.release__text { grid-column: 8 / -1; min-width: 0; }
+.release__text h2 { font-size: var(--text-display); line-height: 0.98; }
+.release__note { margin-top: var(--space-md); font-size: var(--text-lead); color: var(--color-ink-2); }
+.release__act { margin-top: var(--space-xl); }
+
+/* a row of videos: stills and titles only, sideways, and one button to the Listen page */
+.watch-row { padding-block: 0 var(--section-gap-s); }
+.watch-row__head { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-lg); margin-bottom: var(--space-2xl); }
+.rail.rail--home { grid-auto-columns: max(17rem, 30%); } /* a fixed share of the row: in a scrolling grid a minmax() track never grows past its minimum */
+.watch-row__act { margin-top: var(--space-xl); }
+
+/* the schedule band: one calm paper-2 band, the heading on the left, the next concert or the empty line, one button */
+.band { padding-block: var(--space-4xl); background: var(--color-paper-2); }
+.band__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); align-items: start; }
+.band__grid > h2 { grid-column: 1 / span 5; }
+.band__body { grid-column: 7 / -1; display: grid; gap: var(--space-xl); justify-items: start; min-width: 0; }
+.band__empty { max-width: 18ch; font: var(--display-weight) var(--text-display-s)/1.08 var(--font-display); letter-spacing: var(--tracking-statement); color: var(--color-ink); }
+.band__next { margin: 0; padding: 0; list-style: none; }
+.band__gig { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-xl); align-items: baseline; }
+.band__date { display: grid; gap: var(--space-2xs); }
+.band__day { font: var(--display-weight) var(--text-figure)/0.86 var(--font-display); letter-spacing: -0.04em; color: var(--color-ink); }
+.band__month { font-size: var(--text-label); font-weight: var(--ui-weight); color: var(--color-ink); font-variant-numeric: tabular-nums lining-nums; }
+.band__what { display: grid; gap: var(--space-2xs); }
+.band__title { font: var(--serif-small) var(--text-title)/1.2 var(--font-display); color: var(--color-ink); }
+.band__venue { color: var(--color-ink-2); }
+
+/* the end of the page: the heading, the email set large, the outside links and the flute mouse */
+.ending { padding-block: var(--section-gap-s) var(--space-3xl); }
+.ending__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); align-items: end; }
+.ending__text { grid-column: 1 / span 10; min-width: 0; }
+.ending__email { margin-top: var(--space-xl); font: var(--display-weight) var(--text-email)/1.15 var(--font-display); letter-spacing: -0.02em; }
+.ending__email a { color: var(--color-ink); text-decoration-color: var(--color-accent); text-decoration-thickness: 1px; text-underline-offset: 0.16em; white-space: nowrap; transition: text-decoration-color var(--dur-hover) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .ending__email a:hover { text-decoration-color: var(--color-ink); text-decoration-thickness: 2px; } }
+.ending__email a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: 1px; }
+.ending__links { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-xl); margin: var(--space-xl) 0 0; padding: 0; list-style: none; }
+.ending__mouse { grid-column: 11 / -1; justify-self: end; display: block; width: 112px; height: 112px; margin: 0; }
+
 
 .film { position: relative; margin: 0; aspect-ratio: 1280 / 536; overflow: hidden; background: var(--color-ink); }
 .film__video { width: 100%; height: 100%; object-fit: cover; }
@@ -539,38 +517,16 @@ iframe:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3p
 /* ------------------------------------------------------------ motion start states
    Only under html.js-motion: with scripts off or reduced motion, every element shows as it ends. */
 html.js-motion [data-split]:not(.is-split) { opacity: 0; }
-html.js-motion [data-rise], html.js-motion [data-row]:not(.tile [data-row]) { opacity: 0; }
+html.js-motion [data-rise], html.js-motion [data-row] { opacity: 0; }
 html.js-motion [data-hero-photo] { clip-path: inset(100% 0 0 0); }
 html.js-motion [data-hero-photo] img { transform: scale(1.04); }
 html.js-motion [data-hero-aside] { opacity: 0; }
 
 /* ------------------------------------------------------------ tablet and phone */
 @media (max-width: 85rem) {
-  :root { --tile-pad: 28px; }
-  /* small desktop and tablet: Silver Skies and the Biography each take the full width, then the same four tiles
-     interlock on two columns of six, with the same swap when concerts are coming up */
-  .bento__grid {
-    grid-template-areas:
-      "album album album album album album album   album   album   album   album   album"
-      "bio   bio   bio   bio   bio   bio   bio     bio     bio     bio     bio     bio"
-      "teach teach teach teach teach teach sched   sched   sched   sched   sched   sched"
-      "film  film  film  film  film  film  sched   sched   sched   sched   sched   sched"
-      "film  film  film  film  film  film  contact contact contact contact contact contact";
-  }
-  .bento__grid:has(#concert-list-home:not([hidden])) {
-    grid-template-areas:
-      "album album album album album album album   album   album   album   album   album"
-      "bio   bio   bio   bio   bio   bio   bio     bio     bio     bio     bio     bio"
-      "sched sched sched sched sched sched film    film    film    film    film    film"
-      "teach teach teach teach teach teach film    film    film    film    film    film"
-      "teach teach teach teach teach teach contact contact contact contact contact contact";
-  }
-  .tile--album .tile__split, .tile--bio .tile__body { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
-  .tile--bio .tile__body { display: grid; column-gap: var(--space-lg); align-content: start; }
-  .tile--bio .photo--wide { aspect-ratio: 3 / 2; }
+  .rail.rail--home { grid-auto-columns: max(17rem, 40%); }
 }
 @media (max-width: 75rem) {
-  :root { --bento-gap: 20px; --bento-pad-top: 88px; --bento-pad-bottom: 120px; }
   .nav__links { gap: var(--space-md); }
 }
 @media (max-width: 60rem) {
@@ -591,24 +547,20 @@ html.js-motion [data-hero-aside] { opacity: 0; }
   html.menu-open { overflow: clip; }
 
   /* the portrait sits as its own block under the nav, the name on paper beneath it */
-  .hero { height: auto; min-height: 0; max-height: none; display: block; }
-  .hero__photo { position: relative; inset: auto; aspect-ratio: 3 / 2; }
-  .hero__photo > img { object-position: 74% 0; }
-  .hero__inner { padding-block: var(--space-xl) var(--space-2xl); }
-  .hero__name { font-size: clamp(3.75rem, 15vw, 7rem); }
-  .hero__line { margin-top: var(--space-lg); }
-  /* under 60rem the tiles stack in one column, in the order they are read; inside, the content keeps two columns */
-  :root { --bento-pad-top: 72px; --bento-pad-bottom: 96px; }
-  .bento__grid, .bento__grid:has(#concert-list-home:not([hidden])) { grid-template-columns: minmax(0, 1fr); grid-template-areas: none; }
-  .tile--album, .tile--film, .tile--teaching, .tile--bio, .tile--schedule, .tile--contact { grid-area: auto; }
-  .tile .film { min-height: 0; aspect-ratio: 16 / 9; } /* a stacked tile never needs to grow, so the film sets its own height */
+  .hero__photo { aspect-ratio: 3 / 2; }
+  .hero__photo > img { height: 100%; min-height: 0; max-height: none; object-position: 74% 0; }
+  .hero__inner { position: static; padding-block: var(--space-xl) 0; }
+  .hero__name { font-size: clamp(3rem, 12vw, 5.25rem); }
+  /* under 60rem every home section stacks in one column, in the order it is read */
+  .intro__text, .intro__photo, .release__cover, .release__text, .band__grid > h2, .band__body, .ending__text { grid-column: 1 / -1; }
+  .intro__photo { max-width: 40rem; }
+  .release__cover { max-width: 28rem; }
+  .film--bleed { aspect-ratio: 16 / 9; min-height: 0; }
+  .band { padding-block: var(--space-3xl); }
+  .ending__mouse { grid-column: 1 / -1; justify-self: start; width: 88px; height: 88px; }
 
   .opening__grid, .opening__text, .record__grid, .essay__grid, .bio__grid, .archive__grid, .audio__grid, .solo__grid, .catalogue__head, .review__grid, .letter__grid, .offer__grid, .enquiry__grid, .watch__grid { grid-template-columns: minmax(0, 1fr); }
   .opening__grid > *, .opening__text > *, .record__grid > *, .essay__grid > *, .bio__grid > *, .archive__grid > *, .audio__grid > *, .solo__grid > *, .catalogue__head > *, .review__grid > *, .letter__grid > *, .offer__grid > *, .enquiry__grid > *, .watch__grid > *, .archive .gigs, .audio .tracks, .audio__note { grid-column: 1 / -1 !important; grid-row: auto !important; }
-  .footer__who { grid-column: 1 / -1; padding-bottom: 0; }
-  .footer__col { grid-column: 7 / span 6; }
-  .footer__col--site { grid-column: 1 / span 6; }
-  .footer__mouse { grid-column: 1 / -1; }
   .opening__text { row-gap: var(--space-xl); }
   .record__art, .bio__art, .archive h2 { position: static; }
   .record__art, .bio__art { max-width: 32rem; }
@@ -628,18 +580,13 @@ html.js-motion [data-hero-aside] { opacity: 0; }
   .watch__description { max-height: none; }
 }
 @media (max-width: 40rem) {
-  :root { --bento-gap: 16px; --bento-pad-top: 56px; --bento-pad-bottom: 72px; --tile-pad: 20px; --tile-head-gap: var(--space-md); }
-  .tile .film { aspect-ratio: 1; } /* on a phone the film is square, the frame cropped from its centre */
+  .film--bleed { aspect-ratio: 1; } /* on a phone the film is square, the frame cropped from its centre */
+  .hero__photo { aspect-ratio: 1; } /* on a phone the portrait is square, cropped to Megan from the right */
+  .rail.rail--home { grid-auto-columns: max(15rem, 78%); }
+  .watch-row__head { flex-wrap: wrap; }
 }
 @media (max-width: 22.5rem) {
   /* too narrow for the browse button and the pause button side by side on the film: the button moves below it */
-  .tile--film { padding-bottom: var(--tile-pad); }
-  .tile--film .tile__actions { position: static; margin-top: var(--space-md); }
-  .tile--film .btn { border-color: var(--color-ink); background: transparent; }
-  .tile--film .btn:focus-visible { outline-color: var(--color-focus); box-shadow: none; }
-  .tile--album .tile__split, .tile--bio .tile__body { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-lg); }
-  .tile--bio .photo--wide { aspect-ratio: 16 / 9; }
-  .tile__sleeve { max-width: 15rem; }
   .nav { padding-inline: var(--space-xs); }
   .nav__bar { padding: 0 var(--space-sm); }
   .hero__photo { aspect-ratio: 1 / 1; }
@@ -654,14 +601,12 @@ html.js-motion [data-hero-aside] { opacity: 0; }
   .gig, .archive .gig { grid-template-columns: 5.5rem minmax(0, 1fr); }
   .hang__wall { columns: 2; column-gap: var(--space-sm); }
   .hang__item { margin-bottom: var(--space-lg); }
-  .footer__legal { flex-direction: column; }
-  .footer__col--site, .footer__col { grid-column: 1 / -1; }
-  .footer__col--site { padding-bottom: 0; }
+  .footer__links { margin-left: 0; }
 }
 
 /* ------------------------------------------------------------ reduced motion: everything ends at once */
 @media (prefers-reduced-motion: reduce) {
-  .btn, .icon-btn, .link::after, .nav__links a::after, .hang__link, .nav__toggle, .clip__link, .sleeve__link, html.js .nav__menu, .nav.is-pinned.is-shown .nav__bar, .nav.is-pinned.was-shown .nav__bar, .watch__play { transition: none; }
+  .btn, .icon-btn, .link::after, .nav__links a::after, .hang__link, .nav__toggle, .clip__link, .sleeve__link, html.js .nav__menu, .nav.is-pinned.is-shown .nav__bar, .nav.is-pinned.was-shown .nav__bar, .watch__play, .ending__email a { transition: none; }
   .btn:active, .icon-btn:active, .hang__link:hover, .hang__link:active, .nav__toggle:active, .clip__link:active, .sleeve__link:active, .nav__links a[href="contact.html"]:active { transform: none; }
   .lightbox[open], .lightbox.is-closing, .lightbox[open]::backdrop, .lightbox.is-closing::backdrop { animation: none; }
   html.js .nav__menu { transform: none; }
