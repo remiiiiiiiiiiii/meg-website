@@ -1,5 +1,5 @@
 // Page shell: <head>, skip link, the card-stock nav bar (in the flow, so it never covers a photograph), the footer and scripts.
-import { esc, label, dotParts, dims } from './helpers.mjs';
+import { esc, label, dotParts, dims, realUrl } from './helpers.mjs';
 import { icon } from './icons.mjs';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -37,7 +37,8 @@ export function layout(ctx, key, { main, afterMain = '', scripts = [], bodyClass
     .map((n) => `<li><a href="${esc(n.page)}.html"${n.page === key ? ' aria-current="page"' : ''}>${esc(n.label)}</a></li>`)
     .join('\n          ');
   const footNav = site.nav.map((n) => `<li><a class="link" href="${esc(n.page)}.html">${esc(n.label)}</a></li>`).join('\n            ');
-  const elsewhere = [...site.socials, ...site.related_links]
+  // Placeholder links (# or empty) are left out until Megan fills them in from the admin.
+  const elsewhere = [...(site.socials || []), ...(site.related_links || [])].filter((l) => realUrl(l.url))
     .map((l) => `<li><a class="link" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a></li>`)
     .join('\n            ');
   const bioLink = key === 'biography' ? '' : `<a class="link" href="biography.html">${esc(label(site.footer_bio_link))}</a>`;

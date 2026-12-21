@@ -56,7 +56,7 @@ if (problems.length) {
 // new ones; this names any that are left (audio clips listed before their files arrive are expected).
 const absent = REQUIRED.flatMap((n) => localFiles(ctx[n], schema.files[n].fields, n))
   .filter((r) => !fs.existsSync(path.join(root, r.value)));
-if (absent.length) console.warn(`Files not in the repo (shown without them on the site):\n  ${absent.map((r) => `${r.where}  ${r.value}`).join('\n  ')}`);
+if (absent.length) console.warn(`Files not in the repo (left off the site until they are added):\n  ${absent.map((r) => `${r.where}  ${r.value}`).join('\n  ')}`);
 
 // "Today" is the date in Hong Kong (SITE_ZONE), the same rule as the admin and assets/js/main.js.
 const now = new Date();

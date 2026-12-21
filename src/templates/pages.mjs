@@ -1,6 +1,6 @@
 // One render function per page. Each returns a full HTML string.
 // Every text value from content/*.json passes through esc(), md() or mdi(), never raw.
-import { esc, md, mdi, longDate, label, lines, dotParts, out, realUrl, assetExists, dims } from './helpers.mjs';
+import { esc, md, mdi, longDate, label, lines, dotParts, out, realUrl, ifReal, assetExists, dims } from './helpers.mjs';
 import { layout } from './layout.mjs';
 import { icon } from './icons.mjs';
 import { concertRow, archiveRow, coverPrint, photo, videoCard, railControls, albumCover, upcoming, past } from './parts.mjs';
@@ -17,6 +17,17 @@ const opening = ({ heading, intro, introHtml = '', aside = '', extra = '', name 
       ${aside ? `<div class="opening__aside">${aside}</div>` : ''}
     </div>
   </section>`;
+
+/** The album's listen and buy buttons, each only when its address is real; nothing when neither is. */
+function albumActions(a) {
+  const links = [
+    ifReal(a.listen_url, `<a class="btn" href="${esc(a.listen_url)}" target="_blank" rel="noopener">${esc(a.listen_label)}</a>`),
+    ifReal(a.buy_url, `<a class="link" href="${esc(a.buy_url)}" target="_blank" rel="noopener">${esc(a.buy_label)}</a>`),
+  ].filter(Boolean);
+  return links.length ? `<p class="actions">
+          ${links.join('\n          ')}
+        </p>` : '';
+}
 
 // ---------------------------------------------------------------- home
 export function home(ctx) {
@@ -59,7 +70,7 @@ export function home(ctx) {
             <p>${esc(a.pitch)}</p>
           </div>
         </div>`, actions: `
-          <a class="btn" href="${esc(a.listen_url)}" target="_blank" rel="noopener">${esc(h.album_listen_label)}</a>
+          ${ifReal(a.listen_url, `<a class="btn" href="${esc(a.listen_url)}" target="_blank" rel="noopener">${esc(h.album_listen_label)}</a>`)}
           <a class="link" href="album.html">${esc(label(h.album_link_label))}</a>` })}
 
   ${tile({ id: 'home-biography', heading: ctx.biography.eyebrow, cls: 'tile--bio', body: `
@@ -140,6 +151,7 @@ function contactTile(ctx) {
 // ---------------------------------------------------------------- album
 export function album(ctx) {
   const a = ctx.album;
+  const platforms = (a.streaming || []).filter((s) => realUrl(s.url));
   const main = `
   <section class="record" aria-label="${esc(a.eyebrow)}">
     <div class="container record__grid">
@@ -149,10 +161,7 @@ export function album(ctx) {
       <div class="record__meta">
         <h1 data-split>${esc(a.title)}</h1>
         <p class="lead record__lead" data-rise>${esc(a.artists)}<span class="record__label">${esc(a.label)}, released ${esc(longDate(a.release_date))}</span></p>
-        <p class="actions">
-          <a class="btn" href="${esc(a.listen_url)}" target="_blank" rel="noopener">${esc(a.listen_label)}</a>
-          <a class="link" href="${esc(a.buy_url)}" target="_blank" rel="noopener">${esc(a.buy_label)}</a>
-        </p>
+        ${albumActions(a)}
 
         <ol class="tracks ruled" aria-label="Tracklist">
           ${a.tracklist.map((x, i) => `<li data-row><span class="tracks__n num">${i + 1}</span><span class="tracks__title">${esc(x.title)}</span><span class="tracks__composer">${esc(x.composer)}</span></li>`).join('\n          ')}
@@ -165,9 +174,9 @@ export function album(ctx) {
     <div class="container essay__grid">
       <h2 data-split>${esc(a.about_heading)}</h2>
       <div class="record__more">
-          <ul class="platforms" aria-label="Listen on streaming platforms">
-            ${a.streaming.filter((s) => realUrl(s.url)).map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.platform)}</a></li>`).join('\n            ')}
-          </ul>
+          ${platforms.length ? `<ul class="platforms" aria-label="Listen on streaming platforms">
+            ${platforms.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.platform)}</a></li>`).join('\n            ')}
+          </ul>` : ''}
           <dl class="facts credits">
             ${a.credits.map((x) => `<div><dt>${esc(x.role)}</dt><dd>${esc(x.name)}</dd></div>`).join('\n            ')}
           </dl>
@@ -263,13 +272,16 @@ export function schedule(ctx) {
 // ---------------------------------------------------------------- listen
 export function listen(ctx) {
   const r = ctx.recordings, v = ctx.videos;
-  const streams = r.streaming_links.filter((s) => realUrl(s.url));
-  const playable = r.audio.filter((x) => assetExists(x.file));
+  const streams = (r.streaming_links || []).filter((s) => realUrl(s.url));
+  // Clips whose file is not in the repo yet are left out (no row without a play button); with none,
+  // the whole audio section and audio.js are left out. They come back once the files are added.
+  const playable = (r.audio || []).filter((x) => assetExists(x.file));
   const extra = streams.length
     ? `<ul class="inline-links" aria-label="Listen elsewhere">${streams.map((s) => `<li><a href="${esc(s.url)}"${out(s.url)}>${esc(s.label)}</a></li>`).join('')}</ul>`
     : '';
   const main = `${opening({ heading: r.listen.heading, introHtml: mdi(r.listen.intro), extra, name: r.listen.eyebrow })}
 
+${playable.length ? `
   <section class="audio" aria-label="${esc(r.audio_eyebrow)}">
     <div class="container audio__grid">
       <div class="audio__head">
@@ -277,20 +289,17 @@ export function listen(ctx) {
         <p>${esc(r.audio_intro)}</p>
       </div>
       <ol class="tracks tracks--audio ruled">
-        ${r.audio.map((x, i) => {
-          const can = assetExists(x.file);
-          return `<li data-row${can ? ' data-audio' : ''}>
-          ${can ? `<button class="icon-btn" type="button" data-audio-play aria-label="Play ${esc(x.title)}">${icon.play(20)}${icon.pause(20)}</button>` : `<span class="tracks__n">${i + 1}</span>`}
+        ${playable.map((x) => `<li data-row data-audio>
+          <button class="icon-btn" type="button" data-audio-play aria-label="Play ${esc(x.title)}">${icon.play(20)}${icon.pause(20)}</button>
           <span class="tracks__title">${esc(x.title)}</span>
           <span class="tracks__composer">${esc(x.detail)}</span>
-          ${can ? `<audio preload="none" src="${esc(x.file)}"></audio>` : ''}
-        </li>`;
-        }).join('\n        ')}
+          <audio preload="none" src="${esc(x.file)}"></audio>
+        </li>`).join('\n        ')}
       </ol>
       ${r.audio_footnote && playable.length < r.audio.length ? `<p class="audio__note caption">${esc(r.audio_footnote)}</p>` : ''}
     </div>
   </section>
-
+` : ''}
   <section class="films" aria-label="${esc(v.eyebrow)}">
     <div class="container films__head">
       <h2 data-split>${esc(v.heading)}</h2>
@@ -333,10 +342,7 @@ export function discography(ctx) {
           ${dotParts(a.repertoire_summary).map((x) => `<li>${esc(x)}</li>`).join('\n          ')}
         </ul>
         <p class="caption">${lines(d.solo_eyebrow)}</p>
-        <p class="actions">
-          <a class="btn" href="${esc(a.listen_url)}" rel="noopener" target="_blank">${esc(a.listen_label)}</a>
-          <a class="link" href="${esc(a.buy_url)}" rel="noopener" target="_blank">${esc(a.buy_label)}</a>
-        </p>
+        ${albumActions(a)}
       </div>
     </div>
   </section>
@@ -348,13 +354,16 @@ export function discography(ctx) {
         <p>${esc(d.orchestral_intro)}</p>
       </div>
       <ol class="index">
-        ${r.orchestral.map((x) => `<li data-row>
-          <a class="index__row" href="${esc(x.url)}" target="_blank" rel="noopener">
+        ${r.orchestral.map((x) => {
+          const [open, close] = realUrl(x.url) ? [`<a class="index__row" href="${esc(x.url)}" target="_blank" rel="noopener">`, '</a>'] : ['<div class="index__row">', '</div>'];
+          return `<li data-row>
+          ${open}
             <img src="${esc(x.cover)}" width="300" height="300" alt="" loading="lazy" decoding="async">
             <span class="index__title">${esc(x.title)}</span>
             <span class="index__sub">${esc(r.orchestral_credit)}</span>
-          </a>
-        </li>`).join('\n        ')}
+          ${close}
+        </li>`;
+        }).join('\n        ')}
       </ol>
     </div>
   </section>
@@ -451,6 +460,9 @@ export function teaching(ctx) {
 // ---------------------------------------------------------------- contact
 export function contact(ctx) {
   const c = ctx.contact, s = ctx.site;
+  const elsewhere = (c.elsewhere || []).filter((l) => realUrl(l.url));
+  // A placeholder delivery address (# or empty) means none: the form opens the visitor's email app.
+  const endpoint = realUrl(c.form_endpoint) ? c.form_endpoint : '';
   const main = `
   <section class="enquiry" aria-label="${esc(c.eyebrow)}">
     <div class="container enquiry__grid">
@@ -461,12 +473,12 @@ export function contact(ctx) {
           <div><dt>${esc(c.direct_label)}</dt><dd><a href="mailto:${esc(s.email)}">${esc(s.email)}</a></dd></div>
           <div><dt>${esc(c.bookings_label)}</dt><dd>${esc(c.bookings_text)}</dd></div>
           <div><dt>${esc(c.based_in_label)}</dt><dd>${esc(s.location)}</dd></div>
-          ${c.elsewhere?.length ? `<div><dt>${esc(c.elsewhere_label)}</dt><dd><ul class="inline-links">${c.elsewhere.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a></li>`).join('')}</ul></dd></div>` : ''}
+          ${elsewhere.length ? `<div><dt>${esc(c.elsewhere_label)}</dt><dd><ul class="inline-links">${elsewhere.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a></li>`).join('')}</ul></dd></div>` : ''}
         </dl>
         ${c.note ? `<p class="caption">${esc(c.note)}</p>` : ''}
       </div>
 
-      <form class="letterpress stock" data-rise data-form data-endpoint="${esc(c.form_endpoint || '')}" data-mailto="${esc(s.email)}" novalidate aria-label="Contact form">
+      <form class="letterpress stock" data-rise data-form data-endpoint="${esc(endpoint)}" data-mailto="${esc(s.email)}" novalidate aria-label="Contact form">
         <p class="letterpress__house">${esc(s.name)}</p>
         <div class="field-row">
           <div class="field">
