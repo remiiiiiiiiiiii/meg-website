@@ -8,7 +8,7 @@
   "cover": "assets/img/silver-skies-cover.webp",
   "cover_alt": "Silver Skies, debut album by Megan Sterling and Kristian Chong. Cover art by Fan Yan.",
   "pitch": "Twentieth-century repertoire for flute and piano, recorded with longtime recital partner Kristian Chong. Released on Azure Sky Records.",
-  "repertoire_summary": "Poulenc, Vine & Gaubert Sonatas · Miriam Hyde: 5 Solos · Anne Boyd: Goldfish Through Summer Rain · Frank Martin: Ballade",
+  "repertoire_summary": "Poulenc, Vine & Gaubert Sonatas · Anne Boyd: Goldfish Through Summer Rain · Frank Martin: Ballade · Miriam Hyde: 5 Solos",
   "listen_label": "Listen on all platforms",
   "listen_url": "https://bfan.link/silver-skies",
   "buy_label": "Purchase CD",
@@ -69,16 +69,16 @@
       "composer": "Philippe Gaubert"
     },
     {
-      "title": "5 Solos for Flute & Piano",
-      "composer": "Miriam Hyde"
-    },
-    {
       "title": "Goldfish Through Summer Rain",
       "composer": "Anne Boyd"
     },
     {
       "title": "Ballade for Flute & Piano",
       "composer": "Frank Martin"
+    },
+    {
+      "title": "5 Solos for Flute & Piano",
+      "composer": "Miriam Hyde"
     }
   ],
   "credits": [

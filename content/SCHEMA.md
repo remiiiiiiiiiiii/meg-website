@@ -82,12 +82,12 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 | `instrument` | string | yes | Instrument line | text | `Flute` | Small word under the name in the header. |
 | `role` | string | yes | Role line | text | `Principal Flute · Hong Kong Philharmonic` | Shown in the footer under the name. |
 | `location` | string | yes | Based in | text | `Hong Kong` | Shown in the footer and on the contact page. |
-| `email` | email | yes | Contact email | email | `hello@sterlingflute.com` | Shown on the contact page as a mailto link. The old site marked this address as a placeholder to confirm. |
+| `email` | email | yes | Contact email | email | `megflutesterling@gmail.com` | Shown on the contact page as a mailto link. |
 | `hero` | object | yes | Home page hero photo | group |  | The large photo at the top of the home page and the text on top of it. |
 | `hero.image` | image | yes | Photo | image | `assets/img/meg-hero.jpg` | Wide landscape photo, at least 2000 px wide. The name sits on the left third, so a photo with calm space on the left works best. |
 | `hero.alt` | string | yes | Photo description | text | `Megan Sterling performing on flute` | Read aloud by screen readers. Describe what is in the photo. |
 | `hero.title` | string | yes | Big text on the photo | text | `Megan Sterling` |  |
-| `hero.subtitle` | string | no | Line under the name | text | `Principal Flute of the Hong Kong Philharmonic since 2002.` | One short sentence under the big name, twelve words or fewer. |
+| `hero.subtitle` | string | no | Line under the name | text | `Flute` | A short line under the big name, twelve words or fewer. |
 | `nav[]` | list | yes | Menu | list |  | The links in the top menu and the footer, in this order. Drag to reorder. Row label: `label`. At least 1. |
 | `nav[].label` | string | yes | Menu word | text | `Biography` |  |
 | `nav[].page` | select (album, biography, schedule, listen, gallery, press, teaching, contact, discography) | yes | Goes to page | select | `biography` |  |
@@ -324,7 +324,7 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 | `cover` | image | yes | Cover image | image | `assets/img/silver-skies-cover.webp` |  |
 | `cover_alt` | string | yes | Cover description | text | `Silver Skies, debut album by Megan Sterling and Kristian Chong. Cov...` |  |
 | `pitch` | string | yes | Short description (home page card) | text | `Twentieth-century repertoire for flute and piano, ...` |  |
-| `repertoire_summary` | string | no | Repertoire summary line (discography page) | text | `Poulenc, Vine & Gaubert Sonatas · Miriam Hyde: 5 Solos · ...` |  |
+| `repertoire_summary` | string | no | Repertoire summary line (discography page) | text | `Poulenc, Vine & Gaubert Sonatas · Anne Boyd: Goldfish Through Summe...` |  |
 | `listen_label` | string | yes | Listen button text | text | `Listen on all platforms` |  |
 | `listen_url` | link | yes | Listen link | url | `https://bfan.link/silver-skies` | A web address starting with https://, or a page of this site such as contact.html |
 | `buy_label` | string | yes | Buy button text | text | `Purchase CD` |  |
@@ -365,21 +365,22 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 | `audio[].detail` | string | no | Detail | text | `solo flute` |  |
 | `audio[].file` | file | yes | MP3 file | file | `assets/audio/boyd-goldfish.mp3` | Upload an MP3. The three files named in the current content are not in the repository yet. |
 | `orchestral_eyebrow` | string | yes | Catalogue small heading | text | `Discography` | Names this part of the page for screen readers and search. Not shown as visible text in the current design. |
-| `orchestral_heading` | string | yes | Catalogue heading | text | `Hong Kong Philharmonic` |  |
+| `orchestral_heading` | string | yes | Catalogue heading | text | `Orchestral recordings` |  |
 | `orchestral_intro` | string | yes | Catalogue intro | text | `Megan Sterling has served as Principal Flute of the Hong Kong Philh...` |  |
-| `orchestral_credit` | string | yes | Line under every album | text | `Hong Kong Philharmonic` |  |
-| `orchestral[]` | list | yes | Hong Kong Philharmonic albums | list |  | Each links to the album on Spotify. Row label: `title`. |
+| `orchestral_credit` | string | yes | Line under every album | text | `Hong Kong Philharmonic` | The orchestra named under each album. An album with its own orchestra filled in shows that instead. |
+| `orchestral[]` | list | yes | Orchestral albums | list |  | Each links to the album on Spotify. Row label: `title`. |
 | `orchestral[].title` | string | yes | Album title | text | `Wagner: Das Rheingold, WWV 86A` |  |
 | `orchestral[].url` | link | yes | Spotify link | url | `https://open.spotify.com/album/4bAwWtfPPeQ6R9sEi1I2gS` | A web address starting with https://, or a page of this site such as contact.html |
 | `orchestral[].cover` | image, https:// allowed | yes | Cover image | image | `https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e020a3cf1090...` | Currently hot-linked from Spotify. An uploaded image path also works. |
-| `discography_link_label` | string | yes | Link to the discography page | text | `See the full discography` | Shown on the Listen page under the Hong Kong Philharmonic albums. |
+| `orchestral[].credit` | string | no | Orchestra | text | `New Zealand Symphony Orchestra` | Leave empty when it is the orchestra in Line under every album. Fill it in when this album is by another orchestra. |
+| `discography_link_label` | string | yes | Link to the discography page | text | `See the full discography` | Shown on the Listen page under the orchestral albums. |
 | `discography_page` | object | yes | Discography page text | group |  | The older stand-alone Discography page (not in the menu). |
 | `discography_page.eyebrow` | string | yes | Small heading | text | `Discography` | Names this part of the page for screen readers and search. Not shown as visible text in the current design. |
 | `discography_page.heading` | string | yes | Page heading | text | `Recordings` |  |
 | `discography_page.intro` | string | yes | Intro | text | `A complete archive of recordings featuring Megan Sterling: ...` |  |
 | `discography_page.solo_heading` | string | yes | Solo section heading | text | `Solo recordings` |  |
 | `discography_page.solo_eyebrow` | string | yes | Solo album small heading | text | `Debut album · 2026` | Names this part of the page for screen readers and search. Not shown as visible text in the current design. |
-| `discography_page.orchestral_heading` | string | yes | Orchestra section heading | text | `Hong Kong Philharmonic Orchestra` |  |
+| `discography_page.orchestral_heading` | string | yes | Orchestra section heading | text | `Orchestral recordings` |  |
 | `discography_page.orchestral_intro` | string | yes | Orchestra section intro | text | `Megan Sterling has served as Principal Flute ...` |  |
 
 ## videos.json

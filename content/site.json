@@ -3,12 +3,12 @@
   "instrument": "Flute",
   "role": "Principal Flute · Hong Kong Philharmonic",
   "location": "Hong Kong",
-  "email": "hello@sterlingflute.com",
+  "email": "megflutesterling@gmail.com",
   "hero": {
     "image": "assets/img/meg-hero.jpg",
     "alt": "Megan Sterling holding her flute, black and white studio portrait",
     "title": "Megan Sterling",
-    "subtitle": "Principal Flute of the Hong Kong Philharmonic since 2002."
+    "subtitle": "Flute"
   },
   "nav": [
     {
@@ -68,9 +68,9 @@
     },
     "album": {
       "title": "Silver Skies · Megan Sterling & Kristian Chong",
-      "description": "Silver Skies, debut album by Megan Sterling (flute) and Kristian Chong (piano). Out May 29, 2026 on Azure Sky Records. Featuring works by Poulenc, Vine, Gaubert, Hyde, Boyd and Martin.",
+      "description": "Silver Skies, debut album by Megan Sterling (flute) and Kristian Chong (piano). Out May 29, 2026 on Azure Sky Records. Featuring works by Poulenc, Vine, Gaubert, Boyd, Martin and Hyde.",
       "og_title": "Silver Skies · Megan Sterling",
-      "og_description": "Debut album out May 29, 2026 on Azure Sky Records. Poulenc, Vine, Gaubert, Hyde, Boyd, Martin."
+      "og_description": "Debut album out May 29, 2026 on Azure Sky Records. Poulenc, Vine, Gaubert, Boyd, Martin, Hyde."
     },
     "biography": {
       "title": "Biography · Megan Sterling",
@@ -86,13 +86,13 @@
     },
     "listen": {
       "title": "Listen · Megan Sterling",
-      "description": "Recordings, recital videos and chamber performances by Megan Sterling, flute. Includes the Hong Kong Philharmonic catalogue and the debut album Silver Skies.",
+      "description": "Recordings, recital videos and chamber performances by Megan Sterling, flute. Includes orchestral recordings and the debut album Silver Skies.",
       "og_title": "",
       "og_description": ""
     },
     "discography": {
       "title": "Discography · Megan Sterling",
-      "description": "Recordings by Megan Sterling as Principal Flute of the Hong Kong Philharmonic Orchestra, plus her debut solo album Silver Skies.",
+      "description": "Orchestral recordings by Megan Sterling, Principal Flute of the Hong Kong Philharmonic since 2002, plus her debut solo album Silver Skies.",
       "og_title": "",
       "og_description": ""
     },

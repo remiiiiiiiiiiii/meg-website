@@ -44,8 +44,8 @@
     }
   ],
   "orchestral_eyebrow": "Discography",
-  "orchestral_heading": "Hong Kong Philharmonic",
-  "orchestral_intro": "Megan Sterling has served as Principal Flute of the Hong Kong Philharmonic since 2002. A selection of the Orchestra’s recorded catalogue from that period is below. Click any album to listen on Spotify.",
+  "orchestral_heading": "Orchestral recordings",
+  "orchestral_intro": "Megan Sterling has served as Principal Flute of the Hong Kong Philharmonic since 2002. Below is a selection of orchestral recordings she has played on. Click any album to listen on Spotify.",
   "orchestral_credit": "Hong Kong Philharmonic",
   "orchestral": [
     {
@@ -156,17 +156,18 @@
     {
       "title": "Bernstein: Symphony No. 1 / Concerto for Orchestra",
       "url": "https://open.spotify.com/album/4tg5eEznteClUa7pekqqAk",
-      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02803a58bc6f369fce4090cca0"
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02803a58bc6f369fce4090cca0",
+      "credit": "New Zealand Symphony Orchestra"
     }
   ],
   "discography_link_label": "See the full discography",
   "discography_page": {
     "eyebrow": "Discography",
     "heading": "Recordings",
-    "intro": "A complete archive of recordings featuring Megan Sterling: her debut solo album and over twenty years of orchestral recordings as Principal Flute of the Hong Kong Philharmonic Orchestra.",
+    "intro": "A complete archive of recordings featuring Megan Sterling: her debut solo album and over twenty years of orchestral recordings.",
     "solo_heading": "Solo recordings",
     "solo_eyebrow": "Debut album · 2026",
-    "orchestral_heading": "Hong Kong Philharmonic Orchestra",
-    "orchestral_intro": "Megan Sterling has served as Principal Flute of the Hong Kong Philharmonic since 2002. The recordings below represent a selection of the Orchestra’s catalogue from that period. Click any album to listen on Spotify."
+    "orchestral_heading": "Orchestral recordings",
+    "orchestral_intro": "Megan Sterling has served as Principal Flute of the Hong Kong Philharmonic since 2002. Below is a selection of orchestral recordings she has played on. Each one names its orchestra. Click any album to listen on Spotify."
   }
 }

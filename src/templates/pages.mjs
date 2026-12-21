@@ -3,7 +3,7 @@
 import { esc, md, mdi, longDate, label, lines, dotParts, out, realUrl, ifReal, assetExists, dims } from './helpers.mjs';
 import { layout } from './layout.mjs';
 import { icon } from './icons.mjs';
-import { concertRow, archiveRow, coverPrint, photo, videoCard, railControls, albumCover, upcoming, past } from './parts.mjs';
+import { concertRow, archiveRow, coverPrint, photo, videoCard, railControls, albumCover, albumCredit, upcoming, past } from './parts.mjs';
 
 /** Page opening: the h1, one line, and optionally a photograph beside them. */
 const opening = ({ heading, intro, introHtml = '', aside = '', extra = '', name = '' }) => `
@@ -195,11 +195,8 @@ export function album(ctx) {
 // ---------------------------------------------------------------- biography
 export function biography(ctx) {
   const b = ctx.biography;
-  const site = ctx.site;
-  const k = ctx.contact;
-  const a = ctx.album;
   const html = md(b.body);
-  // One section: the portrait and the facts in the left column, the whole biography in the right,
+  // One section: the portrait alone in the left column, the whole biography in the right,
   // so the text runs on from the heading instead of waiting below the portrait.
   const main = `
   <section class="bio" aria-label="${esc(b.eyebrow)}">
@@ -220,12 +217,6 @@ export function biography(ctx) {
           ${html}
         </div>
       </div>
-      <dl class="facts bio__facts">
-        <div><dt>Position</dt><dd>${esc(site.hero.subtitle)}</dd></div>
-        <div><dt>${esc(k.based_in_label || 'Based in')}</dt><dd>${esc(site.location)}</dd></div>
-        <div><dt>Debut album</dt><dd><a href="album.html">${esc(a.title)}</a>, ${esc(longDate(a.release_date))}</dd></div>
-        <div><dt>${esc(k.direct_label || 'Email')}</dt><dd><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></dd></div>
-      </dl>
     </div>
   </section>
 `;
@@ -360,7 +351,7 @@ export function discography(ctx) {
           ${open}
             <img src="${esc(x.cover)}" width="300" height="300" alt="" loading="lazy" decoding="async">
             <span class="index__title">${esc(x.title)}</span>
-            <span class="index__sub">${esc(r.orchestral_credit)}</span>
+            <span class="index__sub">${esc(albumCredit(x, r.orchestral_credit))}</span>
           ${close}
         </li>`;
         }).join('\n        ')}
