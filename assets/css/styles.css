@@ -94,7 +94,7 @@ strong { font-weight: var(--ui-weight); color: var(--color-ink); }
 
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md) var(--space-xl); margin-top: var(--space-xl); }
 
-a:not([class]):hover { text-decoration-thickness: 2px; }
+@media (hover: hover) and (pointer: fine) { a:not([class]):hover { text-decoration-thickness: 2px; } }
 
 /* ------------------------------------------------------------ surfaces */
 .stock { position: relative; border-radius: 2px; background: var(--fibre) 0 0 / 220px, linear-gradient(160deg, var(--card-lit), var(--color-card) 55%, var(--card-shade)); box-shadow: var(--shadow-card), inset 1px 1px 0 var(--lit); text-shadow: 0 1px 0 var(--lit); }
@@ -192,10 +192,19 @@ a:not([class]):hover { text-decoration-thickness: 2px; }
 .footer__mouse img { display: block; width: 100%; height: auto; }
 .footer__mouse:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
 
+/* On touch screens the small controls reach 44px without changing their look or the layout: padding grows the hit
+   area and an equal negative margin gives the space back. The .link lines move up with the padding, so they stay under
+   the word. Rails swipe and snap natively with the next card in view, so their arrow buttons are left out. */
 @media (pointer: coarse) {
-  .footer__links, .ending__links { row-gap: 0; }
-  .footer__links .link, .ending__links .link, .inline-links a, .platforms a { display: inline-flex; align-items: center; min-height: 44px; padding-block: 0; }
+  .link { --slop: 10px; --slop-x: 4px; padding: calc(0.12em + var(--slop)) var(--slop-x); margin: calc(-1 * var(--slop)) calc(-1 * var(--slop-x)); }
+  .link::before, .link::after { bottom: var(--slop); left: var(--slop-x); right: var(--slop-x); }
+  .facts dd > a { display: inline-block; padding-block: 11px; margin-block: -11px; }
+  .wordmark { padding-block: 11px; margin-block: -11px; }
+  .ending__email a { display: inline-block; padding-block: 10px; margin-block: -10px; }
+  .inline-links a, .platforms a { display: inline-flex; align-items: center; min-height: 44px; }
   .inline-links, .platforms { row-gap: 0; }
+  .platforms a { padding-inline: 5px; margin-inline: -5px; }
+  .rail-ctl { display: none; }
 }
 
 /* ------------------------------------------------------------ home: one idea per section

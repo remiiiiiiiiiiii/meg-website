@@ -23,6 +23,17 @@
       if (e.key === "Escape" && nav.classList.contains("is-open")) { setOpen(false); toggle.focus(); }
     });
     nav.querySelectorAll(".nav__menu a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+    // The open menu closes when focus moves out of the nav, and a tap outside it only closes it,
+    // so neither a Tab nor a tap lands on the locked page behind the menu.
+    nav.addEventListener("focusout", (e) => {
+      if (nav.classList.contains("is-open") && e.relatedTarget && !nav.contains(e.relatedTarget)) setOpen(false);
+    });
+    document.addEventListener("click", (e) => {
+      if (!nav.classList.contains("is-open") || nav.contains(e.target)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(false);
+    }, true);
     window.matchMedia("(min-width: 60.0625rem)").addEventListener("change", (e) => { if (e.matches) setOpen(false); });
   }
   if (nav && bar) {
