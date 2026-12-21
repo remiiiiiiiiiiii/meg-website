@@ -520,7 +520,9 @@ export function contact(ctx) {
 // ---------------------------------------------------------------- video (detail page; video.js swaps in the ?id= video)
 export function video(ctx) {
   const v = ctx.videos;
-  // Data for video.js. "<" is escaped so no field can close the script tag.
+  // Data for video.js, as a JSON data block (type="application/json" is never run, so the
+  // Content-Security-Policy needs no hash for it and Megan's edits never change the policy).
+  // "<" is escaped so no field can close the script tag.
   const data = JSON.stringify(v.videos.map((x) => ({
     id: x.id, title: x.title, channel: x.channel, duration: x.duration, sub: x.subtitle, description: x.description,
     card_title: x.card_title, card_sub: x.card_subtitle,
@@ -561,7 +563,7 @@ export function video(ctx) {
     </ul>
   </section>
 
-<script>window.MEG_VIDEOS = ${data};</script>
+<script type="application/json" id="meg-videos">${data}</script>
 `;
   return layout(ctx, 'video', { main, scripts: ['assets/js/video.js'] });
 }

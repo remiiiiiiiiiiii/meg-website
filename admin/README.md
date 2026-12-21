@@ -97,3 +97,49 @@ Tests: `npm test`.
 - Photos are shrunk in the browser (2400 px longest side, JPEG 0.85) and must be JPEG, PNG or WebP under 4 MB.
 - `tokens.css` and `base.css` here are this admin's own copy of the Hallmark Atelier tokens. It does not use the public CSS.
 - Audio and video files cannot be uploaded in the admin (they are too large for the 4.5 MB limit of a Vercel function). Add them to the repo and give Megan the path.
+
+## Security
+
+### Headers (vercel.json, also sent by `scripts/dev.mjs`)
+
+| Route | Headers |
+| --- | --- |
+| every route (`/(.*)`) | `Strict-Transport-Security: max-age=63072000; includeSubDomains`, `Permissions-Policy` turning off camera, microphone, geolocation, payment and usb |
+| public pages, assets and api (`/((?!admin).*)`) | the public `Content-Security-Policy` below, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY` |
+| `/admin` (`/admin(.*)`) | its own stricter policy (above), `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, `nosniff`, `X-Robots-Tag: noindex, nofollow`, `Cache-Control: no-cache` |
+
+No two rules that match the same path set the same header (a test checks it). HSTS has no `preload`: adding a
+domain to the browsers' preload list is hard to undo, so that is a decision for after the domain move.
+
+### What the public Content-Security-Policy allows
+
+- Scripts: files from the site, plus one inline script by its hash (`BOOT` in `src/templates/layout.mjs`, which adds
+  the `js` and `js-motion` classes before first paint). Never `unsafe-inline` or `eval`.
+- Styles: the site, Fontshare (`api.fontshare.com`) and Google Fonts (`fonts.googleapis.com`). Font files:
+  `cdn.fontshare.com` and `fonts.gstatic.com`. These stylesheets change without notice, so they cannot carry an
+  integrity (SRI) hash; the policy limits what they can load instead.
+- Images: the site, `data:` (the paper-noise textures in `styles.css`), YouTube thumbnails (`img.youtube.com`) and
+  Spotify covers (`*.spotifycdn.com`).
+- Audio and video files: the site only. Frames: the YouTube player (`www.youtube-nocookie.com`) only.
+- Requests (`connect-src`) and form posts (`form-action`): the site only. The contact form opens the visitor's
+  email app while `form_endpoint` is empty.
+- Nothing may frame the site (`frame-ancestors 'none'`), `<base>` may only point at the site, no plugins
+  (`object-src 'none'`), and `http:` subresources are upgraded to `https:`.
+
+The video list on `/video` is a JSON data block (`<script type="application/json" id="meg-videos">`), which the
+browser never runs, so Megan's edits never change the policy. The build stops (`scripts/csp.mjs`) when a page has
+an inline script whose hash is not in `vercel.json`, and names the hash, so a policy that would break the site
+never deploys. It also warns when the content uses a cover host or form service the policy blocks.
+
+### Adding a new embed, image host or form service
+
+1. Find the host it loads from (the browser console on `node scripts/dev.mjs` names anything blocked).
+2. Add it to the right directive of the `/((?!admin).*)` rule in `vercel.json`: an iframe player to `frame-src`
+   (Spotify's player would be `https://open.spotify.com`), pictures to `img-src`, a form service such as Formspree
+   to both `connect-src` and `form-action` (for example `https://formspree.io`). Use the exact `https://` host,
+   never `*` or `https:`.
+3. If it is a new inline script, prefer a file in `assets/js/`. If it must be inline, add its `'sha256-...'` (the
+   build prints it) to `script-src`.
+4. Update the expected lists in `tests/csp-public.test.js`, run `npm test`, and load the page on the dev server with
+   the console open: it should show no "Content Security Policy" errors.
+

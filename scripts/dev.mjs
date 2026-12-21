@@ -26,8 +26,9 @@ const TYPES = {
   '.webp': 'image/webp', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.ico': 'image/x-icon',
 };
 
-// The response headers vercel.json sets in production (Content-Security-Policy and the rest), so the
-// admin is tried here under the same rules. Cache-Control stays no-store on this laptop server.
+// The response headers vercel.json sets in production (both Content-Security-Policies, HSTS and the rest), every
+// rule whose source matches, so the public pages and the admin are tried here under the same rules and a CSP
+// problem shows in the browser console. Cache-Control stays no-store on this laptop server.
 const VERCEL_HEADERS = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8')).headers || [];
 function productionHeaders(pathname) {
   const out = {};

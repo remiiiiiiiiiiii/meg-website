@@ -11,6 +11,7 @@
 // Steps: read every content/*.json (a bad file stops the build and names it),
 // check each against content/schema.json (scripts/validate-content.mjs),
 // render the 11 pages, copy assets/ (and admin/ if present) into dist/,
+// check every inline script against the Content-Security-Policy in vercel.json (scripts/csp.mjs),
 // write dist/version.json { sha, built, committed } (committed: scripts/commit-date.mjs).
 //
 // Concerts: rows dated before today (build date, in Hong Kong) are dropped from the HTML, and
@@ -24,6 +25,7 @@ import { validate } from './validate-content.mjs';
 import { localFiles } from '../api/_lib/content.js';
 import { SITE_ZONE, todayIn } from '../admin/rules.js';
 import { commitDate } from './commit-date.mjs';
+import { inlineScriptProblems, contentHostProblems } from './csp.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -83,6 +85,18 @@ const PAGES = {
 for (const [file, render] of Object.entries(PAGES)) {
   fs.writeFileSync(path.join(dist, file), render(ctx));
 }
+
+// ---- Content-Security-Policy (vercel.json) ----------------------------------
+// An inline script the policy does not list would be blocked on the live site, so the build stops and names
+// its hash (the deploy fails and the last good version stays live). A remote address the content uses that
+// the policy blocks (a cover from a new host, a form service) is named as a warning.
+const blocked = inlineScriptProblems(dist);
+if (blocked.length) {
+  console.error(`Content-Security-Policy would block an inline script. Add its hash to script-src in vercel.json, or move it to a file:\n  ${blocked.join('\n  ')}`);
+  process.exit(1);
+}
+const hosts = contentHostProblems(ctx);
+if (hosts.length) console.warn(`Content-Security-Policy in vercel.json would block (add the host there):\n  ${hosts.join('\n  ')}`);
 
 // ---- static files -------------------------------------------------------
 fs.cpSync(path.join(root, 'assets'), path.join(dist, 'assets'), { recursive: true });

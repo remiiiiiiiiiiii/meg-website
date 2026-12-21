@@ -1,9 +1,14 @@
 /* Video detail page. The build renders the first video; this swaps in the one
-   named by ?id= and rebuilds the rail of the others. Data: window.MEG_VIDEOS,
-   written into video.html by the build from content/videos.json. */
+   named by ?id= and rebuilds the rail of the others. Data: the JSON block
+   <script type="application/json" id="meg-videos">, written into video.html by the
+   build from content/videos.json (a data block, not a script, so the CSP allows it). */
 (function () {
   "use strict";
-  const VIDEOS = window.MEG_VIDEOS || [];
+  let VIDEOS = [];
+  try {
+    const block = document.getElementById("meg-videos");
+    VIDEOS = block ? JSON.parse(block.textContent) : [];
+  } catch (e) { VIDEOS = []; }
   const id = new URLSearchParams(window.location.search).get("id");
   const video = VIDEOS.find((v) => v.id === id) || VIDEOS[0];
   if (!video) return;
