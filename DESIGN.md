@@ -14,6 +14,8 @@ v7 (21 December 2026) makes the bento compact, on review ("all the boxes can be 
 
 v8 (21 December 2026, a proposal on branch `proposal/landing-simple`, not merged) replaces the bento with a landing page laid out after sooyunkim.com, on Rémi's brief ("not that much text on every section", "how the landing page works", a footer that "is very simple"). Every section says one thing and has one primary action at most: the portrait edge to edge, the biography's first sentence beside the foyer photograph, the film edge to edge, Silver Skies, a sideways row of six videos, the schedule band and a contact block that ends the page. The sitemap footer becomes one line. The home page drops from 253 visible words (main and footer) to 85. Palette, type, nav, motion and every inner page are v7's.
 
+v8.1 (21 December 2026, branch `home/tighten`) tightens that landing page on review ("too little text", "some things are too big as if it was a website for someone visually impaired", "remove the photo in the biography section", the footer mouse and the email "smaller", "a link to the silver skies page"). The home section heads drop from 62px (Silver Skies 97px) to one size, `--text-home-head`, 44px at 1440 and 30px on phones. The biography sentence drops from 28px Sentient 200 to 21px Sentient 400, the empty schedule line from 61px to 21px, the email from 56px to 22px, the name on the portrait from 80px to 71px. The biography becomes a text section without the foyer photograph and gains its second paragraph. The Silver Skies panel gains the players, the short description, the works, the label line and a text link to the album page. The home footer mouse is 72px like every other page.
+
 ## System
 - Genre: editorial
 - Shape of the first page: a Poster hero, then a landing page of single-idea sections in turn, picture then calm text: Biography beside a photograph, the film edge to edge, Silver Skies, Listen & Watch as a row of videos, the Schedule band on paper-2, and the contact block that ends the page
@@ -57,12 +59,13 @@ Two families, four weights, loaded and nothing else: Sentient 200 and 400 from F
 
 | Role | Face and weight | Size |
 | --- | --- | --- |
-| Hero name | Sentient 200, tracking -0.03em, line-height 0.95 | `--text-hero`, `clamp(3rem, 5vw + 0.5rem, 5.25rem)`, 80px at 1440 |
-| Page head (h1), the Silver Skies title on home | Sentient 200, -0.028em | `--text-display`, `clamp(3rem, 6.2vw + 0.5rem, 6.25rem)`, 97px at 1440 |
-| Section head (h2) | Sentient 200 | `--text-section`, up to 4rem |
-| Press quotes, booking line, teaching lead, the empty schedule line on home | Sentient 200 | `--text-display-s`, up to 4rem |
-| The biography's first sentence on home | Sentient 200, -0.012em, line-height 1.3 | `--text-statement`, `clamp(1.375rem, 0.9vw + 1rem, 1.75rem)`, 28px at 1440 |
-| The home email | Sentient 200, -0.02em, never wrapping | `--text-email`, `clamp(1.375rem, 5.2vw, 3.5rem)`, 56px at 1440, 22px on phones |
+| Hero name | Sentient 200, tracking -0.03em, line-height 0.95 | `--text-hero`, `clamp(2.75rem, 4.4vw + 0.5rem, 4.75rem)`, 71px at 1440; `clamp(2.5rem, 10vw, 4.5rem)` under 60rem, 40px on phones |
+| Page head (h1) | Sentient 200, -0.028em | `--text-display`, `clamp(3rem, 6.2vw + 0.5rem, 6.25rem)`, 97px at 1440 |
+| Section head (h2) on inner pages | Sentient 200 | `--text-section`, up to 4rem |
+| Every home section head (h2), the Silver Skies title included | Sentient 200, line-height 1.04 | `--text-home-head`, `clamp(1.875rem, 1.5vw + 1.375rem, 2.75rem)`, 44px at 1440, 30px on phones |
+| Press quotes, booking line, teaching lead | Sentient 200 | `--text-display-s`, up to 4rem |
+| On home: the biography's first sentence, the album's players, the empty schedule line | Sentient 400, line-height 1.4 to 1.45 | `--text-statement` (the home name for `--text-lead`), 21px at 1440, 18px on phones |
+| The home email | Sentient 400, never wrapping | `--text-email`, `clamp(1.25rem, 0.4vw + 1rem, 1.5rem)`, 22px at 1440, 20px on phones |
 | Concert day numerals | Sentient 200, -0.04em | `--text-figure`, up to 5rem, beside the month in Hanken 600 at 14px |
 | Small serif: h3, wordmark, track and sleeve titles | Sentient 400 | 16 to 26px |
 | Body | Hanken 400, line-height 1.6 (prose 1.7) | 16px, leads 18 to 22px |
@@ -81,15 +84,15 @@ Every display size stops growing at its 1440 value, so 1920 shows the same type 
 Every section is `src/templates/pages.mjs` `home()`, in this order, and has one heading and one primary action at most:
 | Section | Content (fields) | Action |
 | --- | --- | --- |
-| Hero | the portrait (`site.hero.image`) edge to edge at its own 2560:1494 shape, at most the rest of the first screen, cropped from the bottom only; the name (`site.hero.title`) in Sentient 200 at `--text-hero` (80px at 1440) and `site.hero.subtitle` low left in its grey space | none (the nav's Contact) |
-| Biography | `biography.eyebrow` as h2, `home.intro_lead` in Sentient 200 at `--text-statement` on columns 1 to 5; `home.intro_image` on 7 to 12 at its own shape | `home.intro_link_label`, a text link |
+| Hero | the portrait (`site.hero.image`) edge to edge at its own 2560:1494 shape, at most the rest of the first screen, cropped from the bottom only; the name (`site.hero.title`) in Sentient 200 at `--text-hero` (71px at 1440) and `site.hero.subtitle` low left in its grey space | none (the nav's Contact) |
+| Biography | a text section, no photograph: `biography.eyebrow` as h2 on columns 1 to 4; on 7 to 12, at most 62ch, `home.intro_lead` in Sentient 400 at `--text-statement`, then `home.intro_continued` in Hanken 400 at 16px | `home.intro_link_label`, a text link |
 | Film | `home.listen_video` with `home.listen_poster`, edge to edge at 2.39:1 (16:9 under 60rem, square on phones), muted, looping on screen, the pause button on its bottom right | none |
-| Silver Skies | `album.cover` on columns 1 to 6, `album.title` at `--text-display` and `home.album_label` on 8 to 12, bottom-aligned | `home.album_listen_label` to `album.listen_url` (`home.album_link_label` to the album page when that address is a placeholder) |
+| Silver Skies | `album.cover` on columns 1 to 6; on 8 to 12, at most 52ch and bottom-aligned: `album.title` as h2, `home.album_label` in Hanken 600 at 14px, `album.artists` in Sentient 400 at `--text-statement`, `album.pitch` at 16px, `album.repertoire_summary` split at its middle dots into a ruled list at 14px, then one muted line at 14px with `album.label`, `album.catalogue_number` and "released" with `album.release_date` written out | `home.album_listen_label`, the button to `album.listen_url`, and `home.album_link_label`, a text link to the album page (that link becomes the button when the listen address is a placeholder) |
 | Listen & Watch | `home.listen_label`, the first six of `videos.videos` as stills and titles in a sideways rail (3.3 cards at 1440) with previous and next | `home.listen_button_label`, a button to /listen |
-| Schedule | a full-bleed paper-2 band: `home.schedule_label` on columns 1 to 5; on 7 to 12 the next concert (day numeral, month, title, venue) or `home.schedule_empty` in Sentient 200 at `--text-display-s`. main.js re-checks the date in the browser | `home.schedule_link_label`, a button to /schedule |
-| Contact | `contact.heading`, `site.email` in Sentient 200 at `--text-email` (56px at 1440, 22px on phones, never wrapping), `site.socials` as text links, the flute mouse at 112px on the right | the email |
+| Schedule | a full-bleed paper-2 band: `home.schedule_label` on columns 1 to 5; on 7 to 12 the next concert (day numeral, month, title, venue) or `home.schedule_empty` in Sentient 400 at `--text-statement`. main.js re-checks the date in the browser | `home.schedule_link_label`, a button to /schedule |
+| Contact | `contact.heading`, `site.email` in Sentient 400 at `--text-email` (22px at 1440, 20px on phones, never wrapping), `site.socials` as text links; the flute mouse at 72px stands on the footer line below, as on every page | the email |
 
-Fields kept in the content and the admin but no longer on the home page: `home.intro_continued`, `home.hero_enquire_label`, `home.hero_listen_label`, `home.listen_pitch`, `home.closing_quote`, `home.quote_link_label`, and the Teaching tile (Teaching stays in the nav).
+Fields kept in the content and the admin but no longer on the home page: `home.intro_image`, `home.intro_image_alt`, `home.hero_enquire_label`, `home.hero_listen_label`, `home.listen_pitch`, `home.closing_quote`, `home.quote_link_label`, and the Teaching tile (Teaching stays in the nav).
 
 ## Rules that hold on every page
 - The slate accent stays under 4% of a screen: link underlines at rest, the drop cap, the current nav item, focus rings. Never a fill.
@@ -106,7 +109,7 @@ Fields kept in the content and the admin but no longer on the home page: `home.i
 - `/gallery`: photographs at their natural shapes down CSS columns, 4 at desktop, 3 under 60rem, 2 under 40rem, each item `break-inside: avoid`
 
 ## Footer
-One line under a 70% hairline, 16px above and below: the copyright (`site.copyright_text`, the year kept current by main.js) on the left; on every page but home, the outside links (`site.socials` and `site.related_links`, placeholders left out) and the flute mouse at 48px on the right. The home page ends on its own contact block with the links and the mouse, so its footer line holds the copyright and `site.location` only. `site.footer_blurb`, `site.footer_bio_link` and `site.role` no longer render; the fields stay in the content and the admin. On touch screens the footer links are 44px rows.
+One line under a 70% hairline, 16px above and below: the copyright (`site.copyright_text`, the year kept current by main.js) on the left; on every page but home, the outside links (`site.socials` and `site.related_links`, placeholders left out) on the right. The flute mouse, 72px wide on every page, stands on the hairline at the right gutter: the bottom of its image is the footer's top edge, and it links to the home page. The home page ends on its own contact block with the links, so its footer line holds the copyright and `site.location` only. `site.footer_blurb`, `site.footer_bio_link` and `site.role` no longer render; the fields stay in the content and the admin. On touch screens the footer links are 44px rows.
 
 ## Controls
 - Primary: hairline ink outline, transparent, 3px radius, 48px high, Hanken 600. On fine pointers, hover fills ink with paper text over 160ms `ease`. Press scales to 0.97 in 140ms
@@ -121,7 +124,7 @@ GSAP 3.15.1 (ScrollTrigger, SplitText), vendored in `assets/js/vendor/`, driven 
 - Every scroll reveal starts when the element's top passes 90% of the screen
 - Display heads `[data-split]`: lines rise inside a mask, 0.7s, 50ms apart. They split when the fonts are in, or after 800ms at most
 - Blocks `[data-rise]` and rows `[data-row]`: fade and a 12px rise, 0.55s, rows 40ms apart, gathered every 50ms
-- Home section heads split like every display head; the lede, the photograph, the sleeve, the video rail, the band's content and the email are `[data-rise]` blocks. The film is the one thing that keeps moving, and only while it is on screen
+- Home section heads split like every display head; the biography paragraphs, the sleeve, the album text, the video rail, the band's content and the email are `[data-rise]` blocks. The film is the one thing that keeps moving, and only while it is on screen
 - The portrait `[data-hero-photo]`: a clip-path wipe up from the bottom, 0.8s, the image settling from 1.04 to 1. The line under the name follows after 0.3s
 - Photographs never drift or parallax
 - Pages crossfade with a view transition, 240ms

@@ -31,7 +31,7 @@ function albumActions(a) {
 
 // ---------------------------------------------------------------- home
 // The landing page, one idea per section in the rhythm of a full-bleed picture, then a calm text section:
-// the portrait, a short biography beside a second photograph, the film edge to edge, Silver Skies,
+// the portrait, a short biography as a text section, the film edge to edge, Silver Skies with its album facts,
 // a row of videos, the schedule band, and a contact block that ends the page (no sitemap footer).
 // Every section has one primary action at most.
 export function home(ctx) {
@@ -40,9 +40,15 @@ export function home(ctx) {
   const next = upcoming(c.concerts, ctx.today);
   const nextRows = [...c.concerts].sort((x, y) => x.date.localeCompare(y.date)).map((x) => nextConcert(x, ctx.today)).join('\n          ');
   const clips = v.videos.slice(0, HOME_VIDEOS);
+  // one primary button (listen on the platforms), the album page as a quieter text link beside it
   const albumAction = realUrl(a.listen_url)
-    ? `<a class="btn" href="${esc(a.listen_url)}" target="_blank" rel="noopener">${esc(h.album_listen_label)}</a>`
+    ? `<a class="btn" href="${esc(a.listen_url)}" target="_blank" rel="noopener">${esc(h.album_listen_label)}</a>
+          <a class="link" href="album.html">${esc(label(h.album_link_label))}</a>`
     : `<a class="btn" href="album.html">${esc(label(h.album_link_label))}</a>`;
+  const repertoire = dotParts(a.repertoire_summary);
+  // the label, the catalogue number and the release date, in one plain line as on the album page
+  const issue = [a.label, a.catalogue_number].filter(Boolean).map(esc).join(', ');
+  const released = a.release_date ? `${issue ? ', released' : 'Released'} ${esc(longDate(a.release_date))}` : '';
   const socials = (site.socials || []).filter((l) => realUrl(l.url));
 
   const main = `
@@ -58,14 +64,12 @@ export function home(ctx) {
 
   <section class="intro" aria-labelledby="home-bio">
     <div class="container intro__grid">
+      <h2 id="home-bio" data-split>${esc(ctx.biography.eyebrow)}</h2>
       <div class="intro__text">
-        <h2 id="home-bio" data-split>${esc(ctx.biography.eyebrow)}</h2>
         <p class="intro__lede" data-rise>${esc(h.intro_lead)}</p>
+        ${h.intro_continued ? `<p class="intro__more" data-rise>${esc(h.intro_continued)}</p>` : ''}
         <p class="intro__act" data-rise><a class="link" href="biography.html">${esc(label(h.intro_link_label))}</a></p>
       </div>
-      ${assetExists(h.intro_image) ? `<figure class="intro__photo" data-rise>
-        <img src="${esc(h.intro_image)}"${dims(h.intro_image)} alt="${esc(h.intro_image_alt)}" loading="lazy" decoding="async">
-      </figure>` : ''}
     </div>
   </section>
 
@@ -86,7 +90,17 @@ export function home(ctx) {
       <div class="release__text">
         <h2 id="home-album" data-split>${esc(a.title)}</h2>
         <p class="release__note" data-rise>${esc(h.album_label)}</p>
-        <p class="release__act" data-rise>${albumAction}</p>
+        <div class="release__body" data-rise>
+          ${a.artists ? `<p class="release__artists">${esc(a.artists)}</p>` : ''}
+          ${a.pitch ? `<p class="release__pitch">${esc(a.pitch)}</p>` : ''}
+          ${repertoire.length ? `<ul class="plain-list release__works">
+            ${repertoire.map((x) => `<li>${esc(x)}</li>`).join('\n            ')}
+          </ul>` : ''}
+          ${issue || released ? `<p class="release__facts">${issue}${released}</p>` : ''}
+        </div>
+        <p class="actions release__act" data-rise>
+          ${albumAction}
+        </p>
       </div>
     </div>
   </section>
