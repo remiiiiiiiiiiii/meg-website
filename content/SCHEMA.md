@@ -324,7 +324,7 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 | `cover` | image | yes | Cover image | image | `assets/img/silver-skies-cover.webp` |  |
 | `cover_alt` | string | yes | Cover description | text | `Silver Skies, debut album by Megan Sterling and Kristian Chong. Cov...` |  |
 | `pitch` | string | yes | Short description (home page card) | text | `Twentieth-century repertoire for flute and piano, ...` |  |
-| `repertoire_summary` | string | no | Repertoire summary line (discography page) | text | `Poulenc, Vine & Gaubert Sonatas · Miriam Hyde: 5 Solos · ...` |  |
+| `repertoire_summary` | string | no | Repertoire summary line (discography page) | text | `Poulenc, Vine & Gaubert Sonatas · Anne Boyd: Goldfish Through Summe...` |  |
 | `listen_label` | string | yes | Listen button text | text | `Listen on all platforms` |  |
 | `listen_url` | link | yes | Listen link | url | `https://bfan.link/silver-skies` | A web address starting with https://, or a page of this site such as contact.html |
 | `buy_label` | string | yes | Buy button text | text | `Purchase CD` |  |

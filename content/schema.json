@@ -1764,7 +1764,7 @@
           "type": "string",
           "label": "Repertoire summary line (discography page)",
           "required": false,
-          "example": "Poulenc, Vine & Gaubert Sonatas · Miriam Hyde: 5 Solos · ...",
+          "example": "Poulenc, Vine & Gaubert Sonatas · Anne Boyd: Goldfish Through Summer Rain · ...",
           "widget": "text"
         },
         {
