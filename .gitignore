@@ -8,3 +8,7 @@ admin/.screens/
 .screens-v4/
 .screens-v5/
 .screens-v6/
+.DS_Store
+.env
+.env.*
+!.env.example

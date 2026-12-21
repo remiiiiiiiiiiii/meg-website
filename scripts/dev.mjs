@@ -12,6 +12,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const port = Number(process.env.PORT || 3000);
+// This laptop only: the dev server signs in with a test password and reads the repo, so it is not offered to the
+// rest of the Wi-Fi. HOST=0.0.0.0 opens it to other devices (a phone test) on purpose.
+const host = process.env.HOST || '127.0.0.1';
 
 process.env.CONTENT_BACKEND = 'fs';
 process.env.ADMIN_COOKIE_SECURE ??= '0'; // plain http on localhost
@@ -26,8 +29,9 @@ const TYPES = {
   '.webp': 'image/webp', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.ico': 'image/x-icon',
 };
 
-// The response headers vercel.json sets in production (Content-Security-Policy and the rest), so the
-// admin is tried here under the same rules. Cache-Control stays no-store on this laptop server.
+// The response headers vercel.json sets in production (both Content-Security-Policies, HSTS and the rest), every
+// rule whose source matches, so the public pages and the admin are tried here under the same rules and a CSP
+// problem shows in the browser console. Cache-Control stays no-store on this laptop server.
 const VERCEL_HEADERS = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8')).headers || [];
 function productionHeaders(pathname) {
   const out = {};
@@ -65,26 +69,35 @@ async function api(name) {
   return routes[name];
 }
 
+function notFound(res) {
+  res.writeHead(404, { 'Content-Type': 'text/plain' });
+  res.end('Not found');
+}
+
+// Only files under dist/ (and admin/ for /admin) are served. A path with a ".." segment, a NUL or a bad
+// %-escape is refused before it reaches the file system, and every file must stay inside its folder.
 function serveStatic(url, res) {
-  let p = decodeURIComponent(url.pathname);
+  let p;
+  try { p = decodeURIComponent(url.pathname); } catch { return notFound(res); }
+  if (p.includes('\0') || p.includes('\\') || p.split('/').includes('..')) return notFound(res);
   if (p === '/version.json') {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     return res.end(JSON.stringify({ sha: live.sha, built: builtAt, committed: live.committed }));
   }
-  const candidates = [p, p + '.html', path.join(p, 'index.html')];
-  for (const c of candidates) {
-    // /admin is served straight from admin/ so edits to the editor show on reload without a rebuild.
-    const top = /^\/admin(\/|$)/.test(c) ? root : dist;
+  // /admin is served straight from admin/ so edits to the editor show on reload without a rebuild.
+  const isAdmin = /^\/admin(\/|$)/.test(p);
+  const top = isAdmin ? path.join(root, 'admin') : dist;
+  const rel = isAdmin ? p.slice('/admin'.length) || '/' : p;
+  for (const c of [rel, rel + '.html', path.join(rel, 'index.html')]) {
+    if (isAdmin && /(^|\/)(README\.md|tests|\.)/.test(c.replace(/^\/\.html$/, ''))) continue; // not the editor's web files
     const file = path.join(top, c);
-    if (!file.startsWith(top + path.sep) && file !== top) break;
-    if (top === root && /\/admin\/(README\.md|tests|\.)/.test(c)) break;
+    if (!file.startsWith(top + path.sep)) continue;
     if (fs.existsSync(file) && fs.statSync(file).isFile()) {
       res.writeHead(200, { ...productionHeaders(url.pathname), 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
       return fs.createReadStream(file).pipe(res);
     }
   }
-  res.writeHead(404, { 'Content-Type': 'text/plain' });
-  res.end('Not found');
+  notFound(res);
 }
 
 http.createServer(async (req, res) => {
@@ -97,4 +110,4 @@ http.createServer(async (req, res) => {
     return handler(req, res);
   }
   serveStatic(url, res);
-}).listen(port, () => console.log(`Dev server: http://localhost:${port}  (admin at /admin)`));
+}).listen(port, host, () => console.log(`Dev server: http://localhost:${port}  (admin at /admin)`));

@@ -1,5 +1,5 @@
 // Fragments used on more than one page.
-import { esc, mdi, parts, label, lines, out, dims } from './helpers.mjs';
+import { esc, mdi, parts, label, lines, out, dims, realUrl } from './helpers.mjs';
 import { icon } from './icons.mjs';
 
 const MONTHS_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -21,7 +21,7 @@ export function concertRow(c, today, mode) {
   const { day, month, year } = parts(c.date);
   const isUpcoming = c.date >= today;
   const hidden = mode === 'upcoming' ? !isUpcoming : isUpcoming;
-  const cta = mode === 'upcoming' && c.url
+  const cta = mode === 'upcoming' && realUrl(c.url)
     ? `<a class="link" href="${esc(c.url)}"${out(c.url)}>${esc(label(c.cta))}</a>`
     : '';
   return `<li class="gig gig--${mode}" data-row data-concert-date="${esc(c.date)}" data-concert-mode="${mode}"${hidden ? ' hidden' : ''}>
@@ -44,7 +44,7 @@ export function archiveRow(x) {
             <p class="gig__venue">${lines(x.venue)}</p>
           </div>
           <p class="gig__time"></p>
-          <div class="gig__act">${x.url ? `<a class="link" href="${esc(x.url)}"${out(x.url)}>${esc(label(x.cta))}</a>` : ''}</div>
+          <div class="gig__act">${realUrl(x.url) ? `<a class="link" href="${esc(x.url)}"${out(x.url)}>${esc(label(x.cta))}</a>` : ''}</div>
         </li>`;
 }
 
@@ -85,13 +85,17 @@ export const railControls = (id, name) => `<div class="rail-ctl" data-rail-ctl="
           <button class="icon-btn" type="button" data-rail-next aria-label="Next ${esc(name)}">${icon.chevronRight(20)}</button>
         </div>`;
 
+/** An album cover; it links out only when its address is real (not # or empty). */
 export function albumCover(x, credit) {
+  const [open, close] = realUrl(x.url)
+    ? [`<a class="sleeve__link" href="${esc(x.url)}" target="_blank" rel="noopener">`, '</a>']
+    : ['<div class="sleeve__link">', '</div>'];
   return `<li class="sleeve">
-          <a class="sleeve__link" href="${esc(x.url)}" target="_blank" rel="noopener">
+          ${open}
             <img src="${esc(x.cover)}" width="300" height="300" alt="" loading="lazy" decoding="async">
             <span class="sleeve__title">${esc(x.title)}</span>
             <span class="sleeve__sub">${esc(credit)}</span>
-          </a>
+          ${close}
         </li>`;
 }
 

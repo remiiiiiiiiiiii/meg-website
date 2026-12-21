@@ -22,7 +22,7 @@ const marked = new Marked({
     link({ href, title, tokens }) {
       const text = this.parser.parseInline(tokens);
       const safe = safeHref(href);
-      if (!safe) return text;
+      if (!safe || safe === '#') return text; // a bare # goes nowhere: keep the words only
       return `<a href="${esc(safe)}"${title ? ` title="${esc(title)}"` : ''}>${text}</a>`;
     },
     image({ text }) {
@@ -65,8 +65,10 @@ export const dotParts = (s) => String(s ?? '').split(/\s+·\s+/).map((x) => x.tr
 export const lines = (s) => dotParts(s).map(esc).join('<br>');
 /** ' target="_blank" rel="noopener"' for an outside address, '' for a page of this site. */
 export const out = (url) => (/^https?:/.test(url) ? ' target="_blank" rel="noopener"' : '');
-/** A real link: not empty and not a bare '#'. */
-export const realUrl = (url) => Boolean(url) && url.trim() !== '#';
+/** A real link: not empty and not a bare '#'. Placeholder links are left out of the site until they are filled in. */
+export const realUrl = (url) => typeof url === 'string' && url.trim() !== '' && url.trim() !== '#';
+/** The given link markup when the address is real, otherwise ''. */
+export const ifReal = (url, html) => (realUrl(url) ? html : '');
 
 import fs from 'node:fs';
 import path from 'node:path';

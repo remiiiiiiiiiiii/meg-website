@@ -10,7 +10,8 @@
 //
 // Steps: read every content/*.json (a bad file stops the build and names it),
 // check each against content/schema.json (scripts/validate-content.mjs),
-// render the 11 pages, copy assets/ (and admin/ if present) into dist/,
+// render the 11 pages, copy assets/ (and admin/ if present) into dist/ (no hidden files or notes), write robots.txt,
+// check every inline script against the Content-Security-Policy in vercel.json (scripts/csp.mjs),
 // write dist/version.json { sha, built, committed } (committed: scripts/commit-date.mjs).
 //
 // Concerts: rows dated before today (build date, in Hong Kong) are dropped from the HTML, and
@@ -24,6 +25,7 @@ import { validate } from './validate-content.mjs';
 import { localFiles } from '../api/_lib/content.js';
 import { SITE_ZONE, todayIn } from '../admin/rules.js';
 import { commitDate } from './commit-date.mjs';
+import { inlineScriptProblems, contentHostProblems } from './csp.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -56,7 +58,7 @@ if (problems.length) {
 // new ones; this names any that are left (audio clips listed before their files arrive are expected).
 const absent = REQUIRED.flatMap((n) => localFiles(ctx[n], schema.files[n].fields, n))
   .filter((r) => !fs.existsSync(path.join(root, r.value)));
-if (absent.length) console.warn(`Files not in the repo (shown without them on the site):\n  ${absent.map((r) => `${r.where}  ${r.value}`).join('\n  ')}`);
+if (absent.length) console.warn(`Files not in the repo (left off the site until they are added):\n  ${absent.map((r) => `${r.where}  ${r.value}`).join('\n  ')}`);
 
 // "Today" is the date in Hong Kong (SITE_ZONE), the same rule as the admin and assets/js/main.js.
 const now = new Date();
@@ -84,8 +86,22 @@ for (const [file, render] of Object.entries(PAGES)) {
   fs.writeFileSync(path.join(dist, file), render(ctx));
 }
 
+// ---- Content-Security-Policy (vercel.json) ----------------------------------
+// An inline script the policy does not list would be blocked on the live site, so the build stops and names
+// its hash (the deploy fails and the last good version stays live). A remote address the content uses that
+// the policy blocks (a cover from a new host, a form service) is named as a warning.
+const blocked = inlineScriptProblems(dist);
+if (blocked.length) {
+  console.error(`Content-Security-Policy would block an inline script. Add its hash to script-src in vercel.json, or move it to a file:\n  ${blocked.join('\n  ')}`);
+  process.exit(1);
+}
+const hosts = contentHostProblems(ctx);
+if (hosts.length) console.warn(`Content-Security-Policy in vercel.json would block (add the host there):\n  ${hosts.join('\n  ')}`);
+
 // ---- static files -------------------------------------------------------
-fs.cpSync(path.join(root, 'assets'), path.join(dist, 'assets'), { recursive: true });
+// Hidden files (.DS_Store and the like) and notes (*.md) are not site files, so they are not published.
+const webFile = (src) => !path.basename(src).startsWith('.') && !src.endsWith('.md');
+fs.cpSync(path.join(root, 'assets'), path.join(dist, 'assets'), { recursive: true, filter: webFile });
 // The admin page is served from /admin. Only its web files are copied (not README.md, tests or screenshots).
 if (fs.existsSync(path.join(root, 'admin'))) {
   fs.cpSync(path.join(root, 'admin'), path.join(dist, 'admin'), {
@@ -93,6 +109,9 @@ if (fs.existsSync(path.join(root, 'admin'))) {
     filter: (src) => /\.(html|css|js|svg|woff2?)$/.test(src) || fs.statSync(src).isDirectory() && !path.basename(src).startsWith('.'),
   });
 }
+
+// Crawlers: everything public, but not the editor or its api (both also send X-Robots-Tag: noindex).
+fs.writeFileSync(path.join(dist, 'robots.txt'), 'User-agent: *\nDisallow: /admin\nDisallow: /api/\n');
 
 // `committed` is what the admin compares with a save's own commit date; `built` is kept for people.
 const committed = await commitDate({ cwd: root });

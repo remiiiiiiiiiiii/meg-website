@@ -64,7 +64,9 @@ ADMIN_PASSWORD=$(openssl rand -hex 12) node scripts/dev.mjs
 Open http://localhost:3000/admin. Saves go to the local `content/` and `assets/img/uploads/` files
 (`CONTENT_BACKEND=fs`, set by the script), then the site is rebuilt. Undo test edits with `git checkout content assets`.
 The dev server sends the same headers as `vercel.json` (the Content-Security-Policy included), so CSP problems show in
-the browser console here too.
+the browser console here too. It listens on this computer only (127.0.0.1); to try the site on a phone on the same
+Wi-Fi, start it with `HOST=0.0.0.0` and stop it afterwards. It serves only `dist/` and the editor's web files in
+`admin/`, never other files of the repo.
 Tests: `npm test`.
 
 ## How it works
@@ -97,3 +99,74 @@ Tests: `npm test`.
 - Photos are shrunk in the browser (2400 px longest side, JPEG 0.85) and must be JPEG, PNG or WebP under 4 MB.
 - `tokens.css` and `base.css` here are this admin's own copy of the Hallmark Atelier tokens. It does not use the public CSS.
 - Audio and video files cannot be uploaded in the admin (they are too large for the 4.5 MB limit of a Vercel function). Add them to the repo and give Megan the path.
+
+## Security
+
+### Headers (vercel.json, also sent by `scripts/dev.mjs`)
+
+| Route | Headers |
+| --- | --- |
+| every route (`/(.*)`) | `Strict-Transport-Security: max-age=63072000; includeSubDomains`, `Permissions-Policy` turning off camera, microphone, geolocation, payment and usb |
+| public pages, assets and api (`/((?!admin).*)`) | the public `Content-Security-Policy` below, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY` |
+| `/admin` (`/admin(.*)`) | its own stricter policy (above), `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, `nosniff`, `X-Robots-Tag: noindex, nofollow`, `Cache-Control: no-cache` |
+
+No two rules that match the same path set the same header (a test checks it). HSTS has no `preload`: adding a
+domain to the browsers' preload list is hard to undo, so that is a decision for after the domain move.
+
+### What the public Content-Security-Policy allows
+
+- Scripts: files from the site, plus one inline script by its hash (`BOOT` in `src/templates/layout.mjs`, which adds
+  the `js` and `js-motion` classes before first paint). Never `unsafe-inline` or `eval`.
+- Styles: the site, Fontshare (`api.fontshare.com`) and Google Fonts (`fonts.googleapis.com`). Font files:
+  `cdn.fontshare.com` and `fonts.gstatic.com`. These stylesheets change without notice, so they cannot carry an
+  integrity (SRI) hash; the policy limits what they can load instead.
+- Images: the site, `data:` (the paper-noise textures in `styles.css`), YouTube thumbnails (`img.youtube.com`) and
+  Spotify covers (`*.spotifycdn.com`).
+- Audio and video files: the site only. Frames: the YouTube player (`www.youtube-nocookie.com`) only.
+- Requests (`connect-src`) and form posts (`form-action`): the site only. The contact form opens the visitor's
+  email app while `form_endpoint` is empty.
+- Nothing may frame the site (`frame-ancestors 'none'`), `<base>` may only point at the site, no plugins
+  (`object-src 'none'`), and `http:` subresources are upgraded to `https:`.
+
+The video list on `/video` is a JSON data block (`<script type="application/json" id="meg-videos">`), which the
+browser never runs, so Megan's edits never change the policy. The build stops (`scripts/csp.mjs`) when a page has
+an inline script whose hash is not in `vercel.json`, and names the hash, so a policy that would break the site
+never deploys. It also warns when the content uses a cover host or form service the policy blocks.
+
+### Adding a new embed, image host or form service
+
+1. Find the host it loads from (the browser console on `node scripts/dev.mjs` names anything blocked).
+2. Add it to the right directive of the `/((?!admin).*)` rule in `vercel.json`: an iframe player to `frame-src`
+   (Spotify's player would be `https://open.spotify.com`), pictures to `img-src`, a form service such as Formspree
+   to both `connect-src` and `form-action` (for example `https://formspree.io`). Use the exact `https://` host,
+   never `*` or `https:`.
+3. If it is a new inline script, prefer a file in `assets/js/`. If it must be inline, add its `'sha256-...'` (the
+   build prints it) to `script-src`.
+4. Update the expected lists in `tests/csp-public.test.js`, run `npm test`, and load the page on the dev server with
+   the console open: it should show no "Content Security Policy" errors.
+
+### Other protections (audit of 21 Dec 2026)
+
+- Every `/api` route but `GET /api/login` (which only says signed in or not) refuses a request without a valid,
+  unexpired session cookie, and every request that changes something needs the `x-requested-with: meg-admin` header
+  and, when the browser sends one, an `Origin` of this site. `tests/security.test.js` runs the matrix.
+- Section names, upload names and file paths in content can never leave `content/` or `assets/`: section names must
+  be keys of the schema, upload names are rebuilt from letters and digits plus a random suffix, and content paths with
+  `..`, `//`, `\`, `%2e` or a leading `/` are refused by the api.
+- Uploads must be a real JPEG, PNG or WebP (first and last bytes checked), at most 4 MB. SVG, HTML and GIF are refused.
+  The site sends `X-Content-Type-Options: nosniff`, so a served photo is never read as a page.
+- Link fields accept only `http(s)`, `mailto:`, `tel:`, a page of this site, `#part` or a file under `assets/`, in the
+  admin, in the api (`api/content.js` runs the same `admin/rules.js` check before saving) and in the build.
+- The build publishes no hidden files (`.DS_Store`) or notes (`*.md`) from `assets/`, and writes `robots.txt`
+  (everything public, not `/admin` or `/api/`). `.env` files are ignored by git.
+- The GitHub token is only used for `api.github.com/repos/<GITHUB_REPO>` contents and git data calls, so Contents:
+  read and write on that one repository is all it needs. It never reaches the browser and is never logged.
+
+### When sterlingflute.com moves off Wix
+
+In the domain's DNS, after pointing it at Vercel, delete every record that still points at Wix or at a service the
+site no longer uses (old `CNAME`s such as `www` to Wix, any record whose target ends in `wixdns.net`, verification
+or parking records for services that are gone). A `CNAME` left pointing at a service where the account is closed can
+be claimed by someone else, who then serves their pages on a sterlingflute.com address. Keep the mail records (`MX`,
+SPF, DKIM, DMARC) if email at the domain stays where it is.
+
