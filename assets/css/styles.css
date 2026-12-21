@@ -260,7 +260,7 @@ a:not([class]):hover { text-decoration-thickness: 2px; }
 .band__next { margin: 0; padding: 0; list-style: none; }
 .band__gig { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-xl); align-items: baseline; }
 .band__date { display: grid; gap: var(--space-2xs); }
-.band__day { font: var(--display-weight) var(--text-figure)/0.86 var(--font-display); letter-spacing: -0.04em; color: var(--color-ink); }
+.band__day { font: var(--display-weight) var(--text-home-head)/0.86 var(--font-display); letter-spacing: -0.04em; color: var(--color-ink); }
 .band__month { font-size: var(--text-label); font-weight: var(--ui-weight); color: var(--color-ink); font-variant-numeric: tabular-nums lining-nums; }
 .band__what { display: grid; gap: var(--space-2xs); }
 .band__title { font: var(--serif-small) var(--text-title)/1.2 var(--font-display); color: var(--color-ink); }
