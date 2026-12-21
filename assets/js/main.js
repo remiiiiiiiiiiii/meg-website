@@ -55,27 +55,28 @@
     window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   }
 
-  // ---- A film that loops: plays only on screen, pauses on hover and focus, has a pause button.
+  // ---- A film that loops: plays only on screen, has a pause button. It starts loading before it scrolls into view,
+  // and it does not pause under the pointer, so scrolling past it never freezes the picture.
   document.querySelectorAll("[data-loop]").forEach((el) => {
     const v = el.querySelector("video");
     const btn = el.querySelector("[data-loop-toggle]");
     if (!v) return;
-    const s = { seen: false, hover: false, focus: false, held: reduced };
+    const s = { seen: false, held: reduced };
+    const warm = () => { if (v.preload !== "auto") { v.preload = "auto"; if (v.readyState === 0) v.load(); } };
     const sync = () => {
-      const run = s.seen && !s.hover && !s.focus && !s.held;
-      if (run) { if (v.preload === "none") v.preload = "auto"; v.play().catch(() => {}); } else v.pause();
+      const run = s.seen && !s.held;
+      if (run) { warm(); if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause();
       el.classList.toggle("is-running", run);
       if (btn) btn.setAttribute("aria-label", s.held ? "Play the film" : "Pause the film");
       el.classList.toggle("is-held", s.held);
     };
     if (btn) {
       btn.addEventListener("click", () => { s.held = !s.held; sync(); });
-      btn.addEventListener("focus", () => { s.focus = true; sync(); });
-      btn.addEventListener("blur", () => { s.focus = false; sync(); });
     }
-    el.addEventListener("pointerenter", () => { s.hover = true; sync(); });
-    el.addEventListener("pointerleave", () => { s.hover = false; sync(); });
     if ("IntersectionObserver" in window) {
+      // load the film about a screen before it arrives, so it is ready to play when it does
+      const near = new IntersectionObserver(([e]) => { if (e.isIntersecting && !reduced) { warm(); near.disconnect(); } }, { rootMargin: "100% 0px" });
+      near.observe(el);
       new IntersectionObserver(([e]) => { s.seen = e.isIntersecting; sync(); }, { threshold: 0.25 }).observe(el);
     }
     sync();

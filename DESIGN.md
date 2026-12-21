@@ -129,7 +129,7 @@ GSAP 3.15.1 (ScrollTrigger, SplitText), vendored in `assets/js/vendor/`, driven 
 - Photographs never drift or parallax
 - Pages crossfade with a view transition, 240ms
 - The mobile menu opens from scale 0.95 at its toggle's corner in 220ms and closes in 180ms. The lightbox opens from 0.95 in 220ms with its backdrop fading in, and closes in 180ms on `animationend`. The pinned nav comes down in 220ms and goes up in 180ms. Exits are about a fifth shorter than entrances
-- The home film loops only on screen and pauses on hover, focus or its button
+- The home film loads a screen before it arrives, loops only while on screen and pauses only with its button (never on hover, so scrolling past it never freezes it)
 - A boot script adds `html.js-motion` only when reduced motion is off, and removes it after 2.5s if motion.js never starts. Under reduced motion or with scripts off nothing moves and every word shows
 
 ## Exports
