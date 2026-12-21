@@ -223,9 +223,8 @@ a:not([class]):hover { text-decoration-thickness: 2px; }
 .intro__more { margin-top: var(--space-md); color: var(--color-ink-2); }
 .intro__act { margin-top: var(--space-xl); }
 
-/* the film, edge to edge at its own 2.39:1 frame, with the pause button on its bottom right */
+/* the film, edge to edge at its own 2.39:1 frame (1280 by 536) at every width, never cropped, with the pause button on its bottom right */
 .reel { position: relative; }
-.film--bleed { min-height: 20rem; }
 .film--bleed .film__video { position: absolute; inset: 0; }
 
 /* Silver Skies: the sleeve on the left; on the right the title, the players, a short description, the works,
@@ -570,7 +569,6 @@ html.js-motion [data-hero-aside] { opacity: 0; }
   /* under 60rem every home section stacks in one column, in the order it is read */
   .intro__grid > h2, .intro__text, .release__cover, .release__text, .band__grid > h2, .band__body, .ending__text { grid-column: 1 / -1; }
   .release__cover { max-width: 28rem; }
-  .film--bleed { aspect-ratio: 16 / 9; min-height: 0; }
 
   .opening__grid, .opening__text, .record__grid, .essay__grid, .bio__grid, .archive__grid, .audio__grid, .solo__grid, .catalogue__head, .review__grid, .letter__grid, .offer__grid, .enquiry__grid, .watch__grid { grid-template-columns: minmax(0, 1fr); }
   .opening__grid > *, .opening__text > *, .record__grid > *, .essay__grid > *, .bio__grid > *, .archive__grid > *, .audio__grid > *, .solo__grid > *, .catalogue__head > *, .review__grid > *, .letter__grid > *, .offer__grid > *, .enquiry__grid > *, .watch__grid > *, .archive .gigs, .audio .tracks, .audio__note { grid-column: 1 / -1 !important; grid-row: auto !important; }
@@ -593,7 +591,7 @@ html.js-motion [data-hero-aside] { opacity: 0; }
   .watch__description { max-height: none; }
 }
 @media (max-width: 40rem) {
-  .film--bleed { aspect-ratio: 1; } /* on a phone the film is square, the frame cropped from its centre */
+  .release__cover { max-width: 15rem; } /* on a phone the sleeve is a small square on the text's left edge, not a full-width block */
   .hero__photo { aspect-ratio: 1; } /* on a phone the portrait is square, cropped to Megan from the right */
   .rail.rail--home { grid-auto-columns: max(15rem, 78%); }
   .watch-row__head { flex-wrap: wrap; }

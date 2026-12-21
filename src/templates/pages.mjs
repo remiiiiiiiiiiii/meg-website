@@ -1,9 +1,9 @@
 // One render function per page. Each returns a full HTML string.
 // Every text value from content/*.json passes through esc(), md() or mdi(), never raw.
-import { esc, md, mdi, longDate, label, lines, dotParts, out, realUrl, ifReal, assetExists, dims, parts } from './helpers.mjs';
+import { esc, md, mdi, longDate, label, lines, dotParts, out, realUrl, ifReal, assetExists, dims, parts, srcset, srcsetList, SIZES } from './helpers.mjs';
 import { layout } from './layout.mjs';
 
-// A lighter square cut of a film for phones, served first to small screens when "<name>-phone.mp4" sits beside it.
+// A lighter copy of a film for phones (the same full frame, smaller), served first to small screens when "<name>-phone.mp4" sits beside it.
 const phoneFilm = (src) => {
   const phone = String(src || '').replace(/\.mp4$/i, '-phone.mp4');
   return phone !== src && assetExists(phone) ? `<source src="${esc(phone)}" type="video/mp4" media="(max-width: 40rem)">\n        ` : '';
@@ -60,7 +60,7 @@ export function home(ctx) {
   const main = `
   <section class="hero" aria-label="${esc(site.name)}">
     <figure class="hero__photo" data-hero-photo>
-      <img src="${esc(hero.image)}"${dims(hero.image)} alt="${esc(hero.alt)}" fetchpriority="high" decoding="async">
+      <img src="${esc(hero.image)}"${srcset(hero.image, SIZES.bleed)}${dims(hero.image)} alt="${esc(hero.alt)}" fetchpriority="high" decoding="async">
     </figure>
     <div class="container hero__inner">
       <h1 class="hero__name" data-split="hero">${esc(hero.title)}</h1>
@@ -91,7 +91,7 @@ export function home(ctx) {
   <section class="release" aria-labelledby="home-album">
     <div class="container release__grid">
       <figure class="release__cover" data-rise>
-        <img src="${esc(a.cover)}"${dims(a.cover, { w: 900, h: 900 })} alt="${esc(a.cover_alt)}" loading="lazy" decoding="async">
+        <img src="${esc(a.cover)}"${srcset(a.cover, SIZES.homeCover)}${dims(a.cover, { w: 900, h: 900 })} alt="${esc(a.cover_alt)}" loading="lazy" decoding="async">
       </figure>
       <div class="release__text">
         <h2 id="home-album" data-split>${esc(a.title)}</h2>
@@ -147,7 +147,10 @@ export function home(ctx) {
     </div>
   </section>
 `;
-  return layout(ctx, 'home', { main, bodyClass: 'has-hero', footer: 'legal' });
+  // The portrait is the largest paint: the browser starts it from the head, with the same srcset and sizes as the <img>.
+  const heroSet = srcsetList(hero.image);
+  const head = hero.image ? `<link rel="preload" as="image" href="${esc(hero.image)}"${heroSet ? ` imagesrcset="${heroSet}" imagesizes="${SIZES.bleed}"` : ''} fetchpriority="high">\n` : '';
+  return layout(ctx, 'home', { main, head, bodyClass: 'has-hero', footer: 'legal' });
 }
 
 /** How many videos the home row shows, from the top of content/videos.json (Megan orders them in the admin). */
@@ -222,7 +225,7 @@ export function biography(ctx) {
       <div class="bio__art">
         <figure class="print print--portrait">
           <div class="print__mat stock">
-            <img src="${esc(b.portrait)}"${dims(b.portrait)} alt="${esc(b.portrait_alt)}" fetchpriority="high" decoding="async">
+            <img src="${esc(b.portrait)}"${srcset(b.portrait, SIZES.portrait)}${dims(b.portrait)} alt="${esc(b.portrait_alt)}" fetchpriority="high" decoding="async">
           </div>
           ${b.portrait_credit ? `<figcaption class="caption">${esc(b.portrait_credit)}</figcaption>` : ''}
         </figure>
@@ -345,7 +348,7 @@ export function discography(ctx) {
 
   <section class="solo" aria-label="${esc(d.solo_heading)}">
     <div class="container solo__grid">
-      ${coverPrint(a, { caption: esc(d.solo_heading) })}
+      ${coverPrint(a, { caption: esc(d.solo_heading), sizes: SIZES.soloPrint })}
       <div class="solo__text">
         <h2 data-split>${esc(a.title)}</h2>
         <p class="lead">${esc(a.artists)}</p>
@@ -369,7 +372,7 @@ export function discography(ctx) {
           const [open, close] = realUrl(x.url) ? [`<a class="index__row" href="${esc(x.url)}" target="_blank" rel="noopener">`, '</a>'] : ['<div class="index__row">', '</div>'];
           return `<li data-row>
           ${open}
-            <img src="${esc(x.cover)}" width="300" height="300" alt="" loading="lazy" decoding="async">
+            <img src="${esc(x.cover)}"${srcset(x.cover, SIZES.index)} width="300" height="300" alt="" loading="lazy" decoding="async">
             <span class="index__title">${esc(x.title)}</span>
             <span class="index__sub">${esc(albumCredit(x, r.orchestral_credit))}</span>
           ${close}
@@ -395,7 +398,7 @@ export function gallery(ctx) {
           return `<li class="hang__item" data-row>
           <figure>
             <a class="hang__link" href="${esc(im.src)}" data-lightbox-trigger aria-label="Open larger: ${esc(im.alt)}">
-              <img src="${esc(im.src)}"${dims(im.src)} alt="${esc(im.alt)}" ${i < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+              <img src="${esc(im.src)}"${srcset(im.src, SIZES.hang)}${dims(im.src)} alt="${esc(im.alt)}" ${i < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
             </a>
             ${cap ? `<figcaption class="caption">${cap}</figcaption>` : ''}
           </figure>
@@ -409,7 +412,7 @@ export function gallery(ctx) {
   const afterMain = `
 <dialog class="lightbox" data-lightbox aria-label="Photograph">
   <button class="icon-btn lightbox__close" type="button" data-lightbox-close aria-label="Close">${icon.x(24)}</button>
-  <img data-lightbox-img src="${esc(g.images[0]?.src || '')}"${dims(g.images[0]?.src)} alt="">
+  <img data-lightbox-img src="${esc(g.images[0]?.src || '')}"${dims(g.images[0]?.src)} alt="" loading="lazy" decoding="async">
 </dialog>
 `;
   return layout(ctx, 'gallery', { main, afterMain });

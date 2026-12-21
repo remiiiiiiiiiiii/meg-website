@@ -10,7 +10,7 @@
 //
 // Steps: read every content/*.json (a bad file stops the build and names it),
 // check each against content/schema.json (scripts/validate-content.mjs),
-// render the 11 pages, copy assets/ (and admin/ if present) into dist/ (no hidden files or notes), write robots.txt,
+// render the 11 pages (with WebP copies of every photo they use, scripts/images.mjs), copy assets/ (and admin/ if present) into dist/ (no hidden files or notes), write robots.txt,
 // check every inline script against the Content-Security-Policy in vercel.json (scripts/csp.mjs),
 // write dist/version.json { sha, built, committed } (committed: scripts/commit-date.mjs).
 //
@@ -26,6 +26,8 @@ import { localFiles } from '../api/_lib/content.js';
 import { SITE_ZONE, todayIn } from '../admin/rules.js';
 import { commitDate } from './commit-date.mjs';
 import { inlineScriptProblems, contentHostProblems } from './csp.mjs';
+import { loadSharp, makeVariants, copyVariants } from './images.mjs';
+import { imageRequests, setImageVariants } from '../src/templates/helpers.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -82,6 +84,17 @@ const PAGES = {
   'teaching.html': pages.teaching,
   'video.html': pages.video,
 };
+// Responsive images (scripts/images.mjs): a first render collects the photos the pages ask for, sharp makes their
+// WebP copies (kept in node_modules/.cache between local builds), and the real render fills in srcset. Without
+// sharp the build warns and the pages keep their plain <img src>, so a deploy never fails on it.
+const imageCache = path.join(root, 'node_modules', '.cache', 'meg-images');
+for (const render of Object.values(PAGES)) render(ctx);
+const started = Date.now();
+const { sharp, error: sharpError } = await loadSharp();
+const copies = await makeVariants(imageRequests(), { root, cacheDir: imageCache, sharp });
+if (!sharp) console.warn(`sharp did not load, so the photos have no smaller copies (plain <img src> only): ${sharpError.message}`);
+if (copies.warnings.length) console.warn(`Photos left without smaller copies:\n  ${copies.warnings.join('\n  ')}`);
+setImageVariants(copies.variants);
 for (const [file, render] of Object.entries(PAGES)) {
   fs.writeFileSync(path.join(dist, file), render(ctx));
 }
@@ -109,6 +122,9 @@ if (fs.existsSync(path.join(root, 'admin'))) {
     filter: (src) => /\.(html|css|js|svg|woff2?)$/.test(src) || fs.statSync(src).isDirectory() && !path.basename(src).startsWith('.'),
   });
 }
+
+copyVariants(copies.files, { cacheDir: imageCache, dist });
+if (sharp) console.log(`Images: ${copies.files.length} WebP copies of ${copies.variants.size} photos (${((Date.now() - started) / 1000).toFixed(1)} s)`);
 
 // Crawlers: everything public, but not the editor or its api (both also send X-Robots-Tag: noindex).
 fs.writeFileSync(path.join(dist, 'robots.txt'), 'User-agent: *\nDisallow: /admin\nDisallow: /api/\n');
