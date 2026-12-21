@@ -183,6 +183,7 @@ a:not([class]):hover { text-decoration-thickness: 2px; }
 .footer { border-top: var(--rule-hair) solid var(--color-rule); }
 .footer__row { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-xl); padding-block: var(--space-md); }
 .footer__legal, .footer__place { font-size: var(--text-sm); font-weight: var(--ui-weight); color: var(--color-ink-2); }
+.footer__credit { display: block; margin-top: var(--space-3xs); font-size: var(--text-xs); font-weight: 400; color: var(--color-ink-2); }
 .footer__links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-lg); margin: 0 0 0 auto; padding: 0; list-style: none; }
 .footer__links .link { font-size: var(--text-sm); }
 /* the flute mouse stands on the footer's hairline at the right edge (its feet on the top of the 1px rule, the row

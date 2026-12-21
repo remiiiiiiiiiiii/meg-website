@@ -235,6 +235,14 @@
           "widget": "text"
         },
         {
+          "key": "photo_credit",
+          "type": "string",
+          "label": "Photo credit (optional)",
+          "help": "A small line in the footer of every page, after the copyright. Leave empty to hide it.",
+          "example": "Photo credit: Natalia Segura @Mediative",
+          "widget": "text"
+        },
+        {
           "key": "pages",
           "type": "object",
           "label": "Search and sharing text per page",

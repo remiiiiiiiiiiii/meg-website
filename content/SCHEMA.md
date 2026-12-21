@@ -100,6 +100,7 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 | `footer_blurb` | string | yes | Footer sentence | text | `Australian-born flautist based in Hong Kong. Recitalist, chamber mu...` |  |
 | `footer_bio_link` | string | no | Footer biography link text | text | `Read the full biography` | Link to the biography page under the footer sentence. The biography page itself does not show it. |
 | `copyright_text` | string | yes | Copyright text | text | `Megan Sterling. All rights reserved.` | The year is added automatically in front of it. |
+| `photo_credit` | string | no | Photo credit (optional) | text | `Photo credit: Natalia Segura @Mediative` | A small line in the footer of every page, after the copyright. Leave empty to hide it. |
 | `pages` | object | yes | Search and sharing text per page | group |  | One block per page. Keys are fixed: home, album, biography, schedule, listen, discography, video, gallery, press, teaching, contact. |
 | `pages.home` | object | yes | Home page | group |  |  |
 | `pages.home.title` | string | yes | Browser tab / search title | text | `home` | Shown in the browser tab and on Google. About 60 characters. |
