@@ -196,14 +196,14 @@ strong { font-weight: var(--ui-weight); color: var(--color-ink); }
    area and an equal negative margin gives the space back. The .link lines move up with the padding, so they stay under
    the word. (The rail arrows are left out on touch: see .rail-ctl.) */
 @media (pointer: coarse) {
-  .link { --slop: 10px; --slop-x: 4px; padding: calc(0.12em + var(--slop)) var(--slop-x); margin: calc(-1 * var(--slop)) calc(-1 * var(--slop-x)); }
+  .link { --slop: var(--space-sm); --slop-x: var(--space-2xs); padding: calc(0.12em + var(--slop)) var(--slop-x); margin: calc(-1 * var(--slop)) calc(-1 * var(--slop-x)); }
   .link::before, .link::after { bottom: var(--slop); left: var(--slop-x); right: var(--slop-x); }
-  .facts dd > a { display: inline-block; padding-block: 11px; margin-block: -11px; }
-  .wordmark { padding-block: 11px; margin-block: -11px; }
-  .ending__email a { display: inline-block; padding-block: 10px; margin-block: -10px; }
+  .facts dd > a { display: inline-block; padding-block: var(--space-sm); margin-block: calc(-1 * var(--space-sm)); }
+  .wordmark { padding-block: var(--space-sm); margin-block: calc(-1 * var(--space-sm)); }
+  .ending__email a { display: inline-block; padding-block: var(--space-sm); margin-block: calc(-1 * var(--space-sm)); }
   .inline-links a, .platforms a { display: inline-flex; align-items: center; min-height: 44px; }
   .inline-links, .platforms { row-gap: 0; }
-  .platforms a { padding-inline: 5px; margin-inline: -5px; }
+  .platforms a { padding-inline: var(--space-xs); margin-inline: calc(-1 * var(--space-xs)); }
 }
 
 /* ------------------------------------------------------------ home: one idea per section
