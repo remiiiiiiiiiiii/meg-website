@@ -168,7 +168,7 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 | `intro_lead` | string | yes | Opening sentence | text | `Australian flautist Megan Sterling has enjoyed a distinguished thre...` |  |
 | `intro_continued` | string | yes | Second sentence | text | `Appointed Principal Flute of the Hong Kong Philharmonic Orchestra i...` |  |
 | `intro_link_label` | string | yes | Biography link text | text | `Read the full biography` |  |
-| `intro_image` | image | yes | Photo beside the introduction | image | `assets/img/gallery-12.jpg` | Landscape photo shown next to the short introduction on the home page. |
+| `intro_image` | image | yes | Photo beside the introduction | image | `assets/img/gallery-12.jpg` | Not shown on the home page at the moment: the introduction is text only. Kept so the photo can come back. |
 | `intro_image_alt` | string | yes | Photo description | text | `Megan Sterling with her flute by the windows of a concert hall foyer` | Read aloud by screen readers. Describe what is in the photo. |
 | `album_label` | string | yes | Album card label | text | `Debut album` |  |
 | `album_listen_label` | string | yes | Album card button text | text | `Listen on all platforms` |  |
@@ -324,7 +324,7 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 | `cover` | image | yes | Cover image | image | `assets/img/silver-skies-cover.webp` |  |
 | `cover_alt` | string | yes | Cover description | text | `Silver Skies, debut album by Megan Sterling and Kristian Chong. Cov...` |  |
 | `pitch` | string | yes | Short description (home page card) | text | `Twentieth-century repertoire for flute and piano, ...` |  |
-| `repertoire_summary` | string | no | Repertoire summary line (discography page) | text | `Poulenc, Vine & Gaubert Sonatas · Anne Boyd: Goldfish Through Summe...` |  |
+| `repertoire_summary` | string | no | Repertoire summary line (discography and home pages) | text | `Poulenc, Vine & Gaubert Sonatas · Anne Boyd: Goldfish Through Summe...` | Separate the works with a middle dot (·). Each work shows on its own line, on the discography page and in the Silver Skies panel on the home page. |
 | `listen_label` | string | yes | Listen button text | text | `Listen on all platforms` |  |
 | `listen_url` | link | yes | Listen link | url | `https://bfan.link/silver-skies` | A web address starting with https://, or a page of this site such as contact.html |
 | `buy_label` | string | yes | Buy button text | text | `Purchase CD` |  |

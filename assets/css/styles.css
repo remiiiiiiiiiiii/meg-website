@@ -1,4 +1,4 @@
-/* Hallmark · shape: Landing (home, proposal v8): a full-bleed portrait, then one idea per section in the rhythm picture, calm text, picture (the short biography beside the foyer photograph, the film edge to edge, Silver Skies, a row of videos, the schedule band, the contact block that ends the page), other pages per DESIGN.md · genre: editorial · theme: Atelier (deal manual, refined by request: no new deal) · redesign: restyle v8 proposal (Atelier's palette, type, nav, motion and inner pages kept; the v7 bento becomes a landing page after sooyunkim.com, the sitemap footer becomes one line)
+/* Hallmark · shape: Landing (home, proposal v8): a full-bleed portrait, then one idea per section in the rhythm picture, calm text, picture (the short biography as text, the film edge to edge, Silver Skies, a row of videos, the schedule band, the contact block that ends the page), other pages per DESIGN.md · genre: editorial · theme: Atelier (deal manual, refined by request: no new deal) · redesign: restyle v8 proposal (Atelier's palette, type, nav, motion and inner pages kept; the v7 bento becomes a landing page after sooyunkim.com, the sitemap footer becomes one line)
  * hero: Poster (/), the portrait full-bleed below the nav bar at its own shape, the name quiet in its grey space, Banner (/listen, /discography, /gallery, /press), Stage (/schedule, /teaching), Split (/album, /biography, /contact, /video) · nav: card-stock bar in the flow, pinned copy on scroll up past the portrait · footer: one line, the copyright, the outside links and the flute mouse (home: the copyright and the city, after its contact block) · imagery: photographs, the user's own, true colours, still · signature: the black and white studio portrait edge to edge, then the film edge to edge
  * axes: light/roman-serif/cool · posture: restrained · contrast: pass (body 15.6:1, secondary 8.3:1) · fold: pass · weights: Sentient 200 and 400, Hanken Grotesk 400 and 600 · motion: native scroll, reveals 0.55 to 0.7 s ease-out, one moving thing per screen (the film), nothing scroll-linked · job: hire (book or enquire, then listen) · draw: 671796 · v3.0.0 */
 /* Hallmark · pre-emit critique: P4 H5 E4 S5 R5 V5 · weakest: P, a soloist site argues by showing; the portrait, the film and the record carry the page, each section says one thing, and the email closes it */
@@ -40,10 +40,12 @@
   --radius-control: var(--radius-pill);
   --text-name: clamp(4.5rem, 10.4vw, 9.5rem);
   --shadow-pressed: inset 1px 1px 2px oklch(30% 0.03 55 / 0.14);
-  /* the home page: the name on the portrait, the biography's first sentence, the email at the end */
-  --text-hero: clamp(3rem, 5vw + 0.5rem, 5.25rem);
-  --text-statement: clamp(1.375rem, 0.9vw + 1rem, 1.75rem);
-  --text-email: clamp(1.375rem, 5.2vw, 3.5rem);
+  /* the home page: the name on the portrait, the section heads, the biography's first sentence, the email at the end.
+     Editorial sizes: the name is the one large line; heads sit near 44px, the reading near 16 to 22px. */
+  --text-hero: clamp(2.75rem, 4.4vw + 0.5rem, 4.75rem);
+  --text-home-head: clamp(1.875rem, 1.5vw + 1.375rem, 2.75rem);
+  --text-statement: var(--text-lead);
+  --text-email: clamp(1.25rem, 0.4vw + 1rem, 1.5rem);
 }
 
 /* ------------------------------------------------------------ page */
@@ -183,10 +185,10 @@ a:not([class]):hover { text-decoration-thickness: 2px; }
 .footer__legal, .footer__place { font-size: var(--text-sm); font-weight: var(--ui-weight); color: var(--color-ink-2); }
 .footer__links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-lg); margin: 0 0 0 auto; padding: 0; list-style: none; }
 .footer__links .link { font-size: var(--text-sm); }
-/* the flute mouse stands on the footer's hairline at the right edge, and takes you back to the home page */
-.footer__mouse { position: absolute; right: var(--gutter); bottom: 100%; display: block; width: 72px; line-height: 0; border-radius: 2px; }
+/* the flute mouse stands on the footer's hairline at the right edge (its feet on the top of the 1px rule, the row
+   starts under the rule), 72px on every page, and takes you back to the home page */
+.footer__mouse { position: absolute; right: var(--gutter); bottom: calc(100% + var(--rule-hair)); display: block; width: 72px; line-height: 0; border-radius: 2px; }
 .footer__mouse img { display: block; width: 100%; height: auto; }
-.has-hero .footer__mouse { width: 112px; }
 .footer__mouse:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
 
 @media (pointer: coarse) {
@@ -208,28 +210,39 @@ a:not([class]):hover { text-decoration-thickness: 2px; }
 .hero__name { max-width: none; font-size: var(--text-hero); line-height: 0.95; letter-spacing: -0.03em; }
 .hero__line { margin-top: var(--space-md); font-size: var(--text-lead); font-weight: var(--ui-weight); color: var(--color-ink); }
 
-/* the short biography: the first sentence on the left, the foyer photograph on the right at its own shape */
+/* every home section head at one editorial size, well under the name on the portrait */
+.has-hero main h2 { font-size: var(--text-home-head); line-height: 1.04; }
+
+/* the short biography, a text section: the heading on the left columns, two paragraphs and the link on the right */
 .intro { padding-block: var(--section-gap-s); }
-.intro__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-2xl); align-items: center; }
-.intro__text { grid-column: 1 / span 5; min-width: 0; }
-.intro__lede { margin-top: var(--space-xl); max-width: 30ch; font: var(--display-weight) var(--text-statement)/1.3 var(--font-display); letter-spacing: -0.012em; color: var(--color-ink); }
+.intro__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); align-items: start; }
+.intro__grid > h2 { grid-column: 1 / span 4; }
+.intro__text { grid-column: 7 / -1; min-width: 0; max-width: 62ch; }
+.intro__lede { font: var(--serif-small) var(--text-statement)/1.45 var(--font-display); letter-spacing: -0.006em; color: var(--color-ink); }
+.intro__more { margin-top: var(--space-md); color: var(--color-ink-2); }
 .intro__act { margin-top: var(--space-xl); }
-.intro__photo { grid-column: 7 / -1; position: relative; margin: 0; }
-.intro__photo img { width: 100%; outline: 1px solid var(--color-photo-edge); outline-offset: -1px; }
 
 /* the film, edge to edge at its own 2.39:1 frame, with the pause button on its bottom right */
 .reel { position: relative; }
 .film--bleed { min-height: 20rem; }
 .film--bleed .film__video { position: absolute; inset: 0; }
 
-/* Silver Skies: the sleeve on the left, the title, one line and the listen button on the right */
+/* Silver Skies: the sleeve on the left; on the right the title, the players, a short description, the works,
+   the label line, then the listen button and a quieter text link to the album page */
 .release { padding-block: var(--section-gap-s); }
 .release__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-2xl); align-items: end; }
 .release__cover { grid-column: 1 / span 6; margin: 0; }
 .release__cover img { width: 100%; aspect-ratio: 1; object-fit: cover; outline: 1px solid var(--color-photo-edge); outline-offset: -1px; }
 .release__text { grid-column: 8 / -1; min-width: 0; }
-.release__text h2 { font-size: var(--text-display); line-height: 0.98; }
-.release__note { margin-top: var(--space-md); font-size: var(--text-lead); color: var(--color-ink-2); }
+.release__text { max-width: 52ch; }
+.release__note { margin-top: var(--space-xs); font-size: var(--text-sm); font-weight: var(--ui-weight); color: var(--color-ink-2); }
+.release__body { margin-top: var(--space-xl); }
+.release__artists { font: var(--serif-small) var(--text-lead)/1.4 var(--font-display); color: var(--color-ink); }
+.release__pitch { margin-top: var(--space-sm); color: var(--color-ink-2); }
+.release__works { margin-top: var(--space-lg); }
+.release__works li { font-size: var(--text-sm); }
+.release__works li:last-child { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.release__facts { margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); font-variant-numeric: tabular-nums lining-nums; }
 .release__act { margin-top: var(--space-xl); }
 
 /* a row of videos: stills and titles only, sideways, and one button to the Listen page */
@@ -239,25 +252,25 @@ a:not([class]):hover { text-decoration-thickness: 2px; }
 .watch-row__act { margin-top: var(--space-xl); }
 
 /* the schedule band: one calm paper-2 band, the heading on the left, the next concert or the empty line, one button */
-.band { padding-block: var(--space-4xl); background: var(--color-paper-2); }
+.band { padding-block: var(--space-3xl); background: var(--color-paper-2); }
 .band__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); align-items: start; }
 .band__grid > h2 { grid-column: 1 / span 5; }
 .band__body { grid-column: 7 / -1; display: grid; gap: var(--space-xl); justify-items: start; min-width: 0; }
-.band__empty { max-width: 18ch; font: var(--display-weight) var(--text-display-s)/1.08 var(--font-display); letter-spacing: var(--tracking-statement); color: var(--color-ink); }
+.band__empty { max-width: 40ch; font: var(--serif-small) var(--text-lead)/1.4 var(--font-display); color: var(--color-ink); }
 .band__next { margin: 0; padding: 0; list-style: none; }
 .band__gig { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-xl); align-items: baseline; }
 .band__date { display: grid; gap: var(--space-2xs); }
-.band__day { font: var(--display-weight) var(--text-figure)/0.86 var(--font-display); letter-spacing: -0.04em; color: var(--color-ink); }
+.band__day { font: var(--display-weight) var(--text-home-head)/0.86 var(--font-display); letter-spacing: -0.04em; color: var(--color-ink); }
 .band__month { font-size: var(--text-label); font-weight: var(--ui-weight); color: var(--color-ink); font-variant-numeric: tabular-nums lining-nums; }
 .band__what { display: grid; gap: var(--space-2xs); }
 .band__title { font: var(--serif-small) var(--text-title)/1.2 var(--font-display); color: var(--color-ink); }
 .band__venue { color: var(--color-ink-2); }
 
-/* the end of the page: the heading, the email set large, the outside links and the flute mouse */
+/* the end of the page: the heading, the email as a large link, the outside links; the flute mouse stands on the footer line */
 .ending { padding-block: var(--section-gap-s) var(--space-3xl); }
 .ending__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); align-items: end; }
 .ending__text { grid-column: 1 / span 10; min-width: 0; }
-.ending__email { margin-top: var(--space-xl); font: var(--display-weight) var(--text-email)/1.15 var(--font-display); letter-spacing: -0.02em; }
+.ending__email { margin-top: var(--space-lg); font: var(--serif-small) var(--text-email)/1.3 var(--font-display); letter-spacing: -0.006em; }
 .ending__email a { color: var(--color-ink); text-decoration-color: var(--color-accent); text-decoration-thickness: 1px; text-underline-offset: 0.16em; white-space: nowrap; transition: text-decoration-color var(--dur-hover) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .ending__email a:hover { text-decoration-color: var(--color-ink); text-decoration-thickness: 2px; } }
 .ending__email a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: 1px; }
@@ -552,14 +565,11 @@ html.js-motion [data-hero-aside] { opacity: 0; }
   .hero__photo { aspect-ratio: 3 / 2; }
   .hero__photo > img { height: 100%; min-height: 0; max-height: none; object-position: 74% 0; }
   .hero__inner { position: static; padding-block: var(--space-xl) 0; }
-  .hero__name { font-size: clamp(3rem, 12vw, 5.25rem); }
+  .hero__name { font-size: clamp(2.5rem, 10vw, 4.5rem); }
   /* under 60rem every home section stacks in one column, in the order it is read */
-  .intro__text, .intro__photo, .release__cover, .release__text, .band__grid > h2, .band__body, .ending__text { grid-column: 1 / -1; }
-  .intro__photo { max-width: 40rem; }
+  .intro__grid > h2, .intro__text, .release__cover, .release__text, .band__grid > h2, .band__body, .ending__text { grid-column: 1 / -1; }
   .release__cover { max-width: 28rem; }
   .film--bleed { aspect-ratio: 16 / 9; min-height: 0; }
-  .band { padding-block: var(--space-3xl); }
-  .has-hero .footer__mouse { width: 88px; }
 
   .opening__grid, .opening__text, .record__grid, .essay__grid, .bio__grid, .archive__grid, .audio__grid, .solo__grid, .catalogue__head, .review__grid, .letter__grid, .offer__grid, .enquiry__grid, .watch__grid { grid-template-columns: minmax(0, 1fr); }
   .opening__grid > *, .opening__text > *, .record__grid > *, .essay__grid > *, .bio__grid > *, .archive__grid > *, .audio__grid > *, .solo__grid > *, .catalogue__head > *, .review__grid > *, .letter__grid > *, .offer__grid > *, .enquiry__grid > *, .watch__grid > *, .archive .gigs, .audio .tracks, .audio__note { grid-column: 1 / -1 !important; grid-row: auto !important; }

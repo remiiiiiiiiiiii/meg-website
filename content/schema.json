@@ -793,7 +793,7 @@
           "type": "image",
           "label": "Photo beside the introduction",
           "required": true,
-          "help": "Landscape photo shown next to the short introduction on the home page.",
+          "help": "Not shown on the home page at the moment: the introduction is text only. Kept so the photo can come back.",
           "example": "assets/img/gallery-12.jpg",
           "widget": "image"
         },
@@ -1762,8 +1762,9 @@
         {
           "key": "repertoire_summary",
           "type": "string",
-          "label": "Repertoire summary line (discography page)",
+          "label": "Repertoire summary line (discography and home pages)",
           "required": false,
+          "help": "Separate the works with a middle dot (·). Each work shows on its own line, on the discography page and in the Silver Skies panel on the home page.",
           "example": "Poulenc, Vine & Gaubert Sonatas · Anne Boyd: Goldfish Through Summer Rain · ...",
           "widget": "text"
         },
