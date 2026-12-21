@@ -1,5 +1,5 @@
-// Page shell: <head>, skip link, the card-stock nav bar (in the flow, so it never covers a photograph), the footer and scripts.
-import { esc, label, dotParts, dims, realUrl } from './helpers.mjs';
+// Page shell: <head>, skip link, the card-stock nav bar (in the flow, so it never covers a photograph), the one-line footer and scripts.
+import { esc, dims, realUrl } from './helpers.mjs';
 import { icon } from './icons.mjs';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -30,24 +30,23 @@ const MOTION = ['vendor/gsap.min.js', 'vendor/ScrollTrigger.min.js', 'vendor/Spl
 // everything shows as it would without scripts.
 const BOOT = `<script>(function(d){var c=d.documentElement.classList;c.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){c.add('js-motion');setTimeout(function(){if(!window.__megMotion)c.remove('js-motion');},2500);}})(document);</script>`;
 
-export function layout(ctx, key, { main, afterMain = '', scripts = [], bodyClass = '' }) {
+// The footer is one line: the copyright, then the outside links and the flute mouse. footer: 'legal' (the home page,
+// which ends on its own contact block with the links and the mouse) keeps the copyright and the city only.
+export function layout(ctx, key, { main, afterMain = '', scripts = [], bodyClass = '', footer = 'full' }) {
   const { site } = ctx;
   const seo = site.pages[key];
   const navLinks = site.nav
     .map((n) => `<li><a href="${esc(n.page)}.html"${n.page === key ? ' aria-current="page"' : ''}>${esc(n.label)}</a></li>`)
     .join('\n          ');
-  const footNav = site.nav.map((n) => `<li><a class="link" href="${esc(n.page)}.html">${esc(n.label)}</a></li>`).join('\n            ');
   // Placeholder links (# or empty) are left out until Megan fills them in from the admin.
   const elsewhere = [...(site.socials || []), ...(site.related_links || [])].filter((l) => realUrl(l.url))
     .map((l) => `<li><a class="link" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a></li>`)
-    .join('\n            ');
-  const bioLink = key === 'biography' ? '' : `<a class="link" href="biography.html">${esc(label(site.footer_bio_link))}</a>`;
+    .join('\n      ');
   const og = seo.og_title
     ? `<meta property="og:title" content="${esc(seo.og_title)}">\n<meta property="og:description" content="${esc(seo.og_description)}">\n`
     : '';
   const scriptTags = [...MOTION.map((s) => asset(`assets/js/${s}`)), ...scripts.map(asset), asset('assets/js/main.js')]
     .map((s) => `<script src="${s}" defer></script>`).join('\n');
-  const role = dotParts(site.role).map(esc).join('<br>');
 
   return `<!doctype html>
 <html lang="en">
@@ -91,27 +90,12 @@ ${main}
 </main>
 ${afterMain}
 <footer class="footer">
-  <div class="container">
-    <div class="footer__main">
-      <div class="footer__who">
-        <p class="footer__name">${esc(site.name)}</p>
-        <p class="footer__role">${role}</p>
-        ${bioLink}
-      </div>
-      <nav class="footer__col footer__col--site" aria-label="Site">
-        <ul>
-            ${footNav}
-        </ul>
-      </nav>
-      <div class="footer__col">
-        <ul>
-            ${elsewhere}
-            <li><a class="link" href="mailto:${esc(site.email)}">${esc(site.email)}</a></li>
-        </ul>
-      </div>
-      <img class="footer__mouse" src="assets/img/drawing-2-small.png"${dims('assets/img/drawing-2-small.png')} alt="" loading="lazy" decoding="async">
-    </div>
-    <p class="footer__legal"><span>© <span class="num" data-year>${ctx.year}</span> ${esc(site.copyright_text)}</span> <span>${esc(site.location)}</span></p>
+  <div class="container footer__row">
+    <a class="footer__mouse" href="index.html" aria-label="Back to the home page"><img src="assets/img/drawing-2-small.png"${dims('assets/img/drawing-2-small.png')} alt="" loading="lazy" decoding="async"></a>
+    <p class="footer__legal">© <span class="num" data-year>${ctx.year}</span> ${esc(site.copyright_text)}</p>
+    ${footer === 'legal' ? `<p class="footer__place">${esc(site.location)}</p>` : `${elsewhere ? `<ul class="footer__links">
+      ${elsewhere}
+    </ul>` : ''}`}
   </div>
 </footer>
 

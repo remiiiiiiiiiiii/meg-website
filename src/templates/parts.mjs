@@ -69,12 +69,14 @@ export function photo(src, alt, { cls = '', eager = false, pos = '' } = {}) {
         </figure>`;
 }
 
-export function videoCard(v) {
+/** A video as a card: the still, the title and, unless sub is false (the home row), the subtitle. */
+export function videoCard(v, { sub = true } = {}) {
   return `<li class="clip">
           <a class="clip__link" href="video?id=${esc(v.id)}">
             <span class="clip__thumb"><img src="https://img.youtube.com/vi/${esc(v.id)}/hqdefault.jpg" width="480" height="360" alt="" loading="lazy" decoding="async"><span class="clip__play">${icon.play(20)}</span></span>
             <span class="clip__title">${esc(v.card_title)}</span>
-            <span class="clip__sub">${lines(v.card_subtitle)}</span>
+${sub ? `
+            <span class="clip__sub">${lines(v.card_subtitle)}</span>` : ''}
           </a>
         </li>`;
 }

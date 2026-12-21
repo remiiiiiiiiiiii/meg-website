@@ -1,6 +1,6 @@
 // One render function per page. Each returns a full HTML string.
 // Every text value from content/*.json passes through esc(), md() or mdi(), never raw.
-import { esc, md, mdi, longDate, label, lines, dotParts, out, realUrl, ifReal, assetExists, dims } from './helpers.mjs';
+import { esc, md, mdi, longDate, label, lines, dotParts, out, realUrl, ifReal, assetExists, dims, parts } from './helpers.mjs';
 import { layout } from './layout.mjs';
 import { icon } from './icons.mjs';
 import { concertRow, archiveRow, coverPrint, photo, videoCard, railControls, albumCover, albumCredit, upcoming, past } from './parts.mjs';
@@ -30,13 +30,20 @@ function albumActions(a) {
 }
 
 // ---------------------------------------------------------------- home
+// The landing page, one idea per section in the rhythm of a full-bleed picture, then a calm text section:
+// the portrait, a short biography beside a second photograph, the film edge to edge, Silver Skies,
+// a row of videos, the schedule band, and a contact block that ends the page (no sitemap footer).
+// Every section has one primary action at most.
 export function home(ctx) {
-  const { site, home: h, album: a, concerts: c, teaching: t } = ctx;
+  const { site, home: h, album: a, concerts: c, videos: v, contact: k } = ctx;
   const hero = site.hero;
   const next = upcoming(c.concerts, ctx.today);
-  const nextRows = c.concerts.map((x) => concertRow(x, ctx.today, 'upcoming')).join('\n        ');
-  const recent = past(c.concerts, ctx.today);
-  const recentRows = [...c.concerts].sort((x, y) => y.date.localeCompare(x.date)).map((x) => concertRow(x, ctx.today, 'past')).join('\n        ');
+  const nextRows = [...c.concerts].sort((x, y) => x.date.localeCompare(y.date)).map((x) => nextConcert(x, ctx.today)).join('\n          ');
+  const clips = v.videos.slice(0, HOME_VIDEOS);
+  const albumAction = realUrl(a.listen_url)
+    ? `<a class="btn" href="${esc(a.listen_url)}" target="_blank" rel="noopener">${esc(h.album_listen_label)}</a>`
+    : `<a class="btn" href="album.html">${esc(label(h.album_link_label))}</a>`;
+  const socials = (site.socials || []).filter((l) => realUrl(l.url));
 
   const main = `
   <section class="hero" aria-label="${esc(site.name)}">
@@ -44,108 +51,98 @@ export function home(ctx) {
       <img src="${esc(hero.image)}"${dims(hero.image)} alt="${esc(hero.alt)}" fetchpriority="high" decoding="async">
     </figure>
     <div class="container hero__inner">
-      <div class="hero__text">
-        <h1 class="hero__name" data-split="hero">${esc(hero.title)}</h1>
-        <div class="hero__aside" data-hero-aside>
-          ${hero.subtitle ? `<p class="lead hero__line">${esc(hero.subtitle)}</p>` : ''}
-          <p class="actions">
-            <a class="btn" href="contact.html">${esc(h.hero_enquire_label)}</a>
-            <a class="link" href="album.html">${esc(h.hero_listen_label)}</a>
-          </p>
-        </div>
+      <h1 class="hero__name" data-split="hero">${esc(hero.title)}</h1>
+      ${hero.subtitle ? `<p class="hero__line" data-hero-aside>${esc(hero.subtitle)}</p>` : ''}
+    </div>
+  </section>
+
+  <section class="intro" aria-labelledby="home-bio">
+    <div class="container intro__grid">
+      <div class="intro__text">
+        <h2 id="home-bio" data-split>${esc(ctx.biography.eyebrow)}</h2>
+        <p class="intro__lede" data-rise>${esc(h.intro_lead)}</p>
+        <p class="intro__act" data-rise><a class="link" href="biography.html">${esc(label(h.intro_link_label))}</a></p>
+      </div>
+      ${assetExists(h.intro_image) ? `<figure class="intro__photo" data-rise>
+        <img src="${esc(h.intro_image)}"${dims(h.intro_image)} alt="${esc(h.intro_image_alt)}" loading="lazy" decoding="async">
+      </figure>` : ''}
+    </div>
+  </section>
+
+  <section class="reel" aria-label="${esc(h.listen_label)}">
+    <figure class="film film--bleed" data-loop>
+      <video class="film__video" muted loop playsinline preload="none" poster="${esc(h.listen_poster)}" width="1280" height="536" aria-hidden="true" data-autoplay>
+        <source src="${esc(h.listen_video)}" type="video/mp4">
+      </video>
+      <button class="icon-btn icon-btn--on-film" type="button" data-loop-toggle aria-label="Pause the film">${icon.pause(20)}${icon.play(20)}</button>
+    </figure>
+  </section>
+
+  <section class="release" aria-labelledby="home-album">
+    <div class="container release__grid">
+      <figure class="release__cover" data-rise>
+        <img src="${esc(a.cover)}"${dims(a.cover, { w: 900, h: 900 })} alt="${esc(a.cover_alt)}" loading="lazy" decoding="async">
+      </figure>
+      <div class="release__text">
+        <h2 id="home-album" data-split>${esc(a.title)}</h2>
+        <p class="release__note" data-rise>${esc(h.album_label)}</p>
+        <p class="release__act" data-rise>${albumAction}</p>
       </div>
     </div>
   </section>
 
-  <div class="bento">
-    <div class="container bento__grid">
-  ${tile({ id: 'home-album', heading: a.title, cls: 'tile--album', body: `
-        <div class="tile__split">
-          <figure class="tile__sleeve">
-            <img src="${esc(a.cover)}"${dims(a.cover, { w: 900, h: 900 })} alt="${esc(a.cover_alt)}" loading="lazy" decoding="async">
-            <figcaption class="caption">${esc(h.album_label)}, released ${esc(longDate(a.release_date))}<br>${esc(a.catalogue_number)}, ${esc(a.label)}</figcaption>
-          </figure>
-          <div class="tile__text">
-            <p class="tile__lede">${esc(a.artists)}</p>
-            <p>${esc(a.pitch)}</p>
-          </div>
-        </div>`, actions: `
-          ${ifReal(a.listen_url, `<a class="btn" href="${esc(a.listen_url)}" target="_blank" rel="noopener">${esc(h.album_listen_label)}</a>`)}
-          <a class="link" href="album.html">${esc(label(h.album_link_label))}</a>` })}
-
-  ${tile({ id: 'home-biography', heading: ctx.biography.eyebrow, cls: 'tile--bio', body: `
-        ${photo(h.intro_image, h.intro_image_alt, { cls: 'photo--wide' })}
-        <div class="tile__text">
-          <p class="tile__lede">${esc(h.intro_lead)}</p>
-          <p>${esc(h.intro_continued)}</p>
-        </div>`, actions: `
-          <a class="link" href="biography.html">${esc(label(h.intro_link_label))}</a>` })}
-
-  ${tile({ id: 'home-teaching', heading: t.eyebrow, cls: 'tile--teaching', body: `
-        <p class="tile__lede">${esc(t.intro)}</p>
-        <ul class="rows">
-          ${t.offerings.map((o) => `<li><h3>${esc(o.title)}</h3><p>${esc(o.detail)}</p></li>`).join('\n          ')}
-        </ul>`, actions: `
-          <a class="link" href="teaching.html">${esc(t.heading)}</a>` })}
-
-  ${tile({ id: 'home-schedule', heading: h.schedule_label, cls: 'tile--schedule', scope: 'data-concert-scope', body: `
-        <ul class="gigs gigs--compact" id="concert-list-home" data-limit="3"${next.length ? '' : ' hidden'}>
-        ${nextRows}
-        </ul>
-        <div class="tile__text" data-concert-empty${next.length ? ' hidden' : ''}>
-          <p class="tile__lede">${esc(h.schedule_empty)}</p>
-          ${c.empty_note ? `<p>${mdi(c.empty_note)}</p>` : ''}
-        </div>
-        ${recent.length ? `<div class="tile__sub" data-concert-empty${next.length ? ' hidden' : ''}>
-          <h3>${esc(c.archive_heading)}</h3>
-          <ul class="gigs gigs--compact gigs--past" data-concert-past data-limit="3">
-          ${recentRows}
-          </ul>
-        </div>` : ''}`, actions: `
-          <a class="link" href="schedule.html">${esc(label(h.schedule_link_label))}</a>` })}
-
-  ${tile({ id: 'home-listen', heading: h.listen_label, cls: 'tile--film', body: `
-        <figure class="film" data-loop>
-          <video class="film__video" muted loop playsinline preload="none" poster="${esc(h.listen_poster)}" width="1280" height="536" aria-hidden="true" data-autoplay>
-            <source src="${esc(h.listen_video)}" type="video/mp4">
-          </video>
-          <button class="icon-btn icon-btn--on-film" type="button" data-loop-toggle aria-label="Pause the film">${icon.pause(20)}${icon.play(20)}</button>
-        </figure>`, actions: `
-          <a class="btn" href="listen.html">${esc(label(h.listen_button_label))}</a>` })}
-
-  ${contactTile(ctx)}
+  ${clips.length ? `<section class="watch-row" aria-labelledby="home-listen">
+    <div class="container watch-row__head">
+      <h2 id="home-listen" data-split>${esc(h.listen_label)}</h2>
+      ${railControls('home-films', 'videos')}
     </div>
-  </div>
+    <ul class="rail rail--home" id="home-films" tabindex="0" aria-label="${esc(h.listen_label)}" data-rail data-rise>
+        ${clips.map((x) => videoCard(x, { sub: false })).join('\n        ')}
+    </ul>
+    <div class="container"><p class="watch-row__act"><a class="btn" href="listen.html">${esc(label(h.listen_button_label))}</a></p></div>
+  </section>` : ''}
+
+  <section class="band" aria-labelledby="home-schedule" data-concert-scope>
+    <div class="container band__grid">
+      <h2 id="home-schedule" data-split>${esc(h.schedule_label)}</h2>
+      <div class="band__body" data-rise>
+        <ul class="band__next" id="concert-list-home" data-limit="1"${next.length ? '' : ' hidden'}>
+          ${nextRows}
+        </ul>
+        <p class="band__empty" data-concert-empty${next.length ? ' hidden' : ''}>${esc(h.schedule_empty)}</p>
+        <p class="band__act"><a class="btn" href="schedule.html">${esc(label(h.schedule_link_label))}</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ending" aria-labelledby="home-contact">
+    <div class="container ending__grid">
+      <div class="ending__text">
+        <h2 id="home-contact" data-split>${esc(k.heading)}</h2>
+        <p class="ending__email" data-rise><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></p>
+        ${socials.length ? `<ul class="ending__links" data-rise>
+          ${socials.map((l) => `<li><a class="link" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a></li>`).join('\n          ')}
+        </ul>` : ''}
+      </div>
+    </div>
+  </section>
 `;
-  return layout(ctx, 'home', { main, bodyClass: 'has-hero' });
+  return layout(ctx, 'home', { main, bodyClass: 'has-hero', footer: 'legal' });
 }
+
+/** How many videos the home row shows, from the top of content/videos.json (Megan orders them in the admin). */
+const HOME_VIDEOS = 6;
 
 /**
- * One home tile: a paper-2 well on the 12-column bento grid, the section's name as its heading
- * at the same size and offset in every tile, the content, then the actions on the tile's bottom edge.
- * The tile rises as one unit; nothing inside it moves on its own.
+ * One concert for the home schedule band: the date, the title and the venue, no button of its own
+ * (the band's one action is the schedule). main.js shows the first one dated today or later.
  */
-function tile({ id, heading, body, actions = '', cls = '', scope = '' }) {
-  return `<section class="tile ${cls}" aria-labelledby="${id}" data-rise${scope ? ` ${scope}` : ''}>
-      <h2 class="tile__head" id="${id}">${esc(heading)}</h2>
-      <div class="tile__body">
-        ${body}
-      </div>
-      ${actions ? `<p class="actions tile__actions">${actions}
-      </p>` : ''}
-    </section>`;
-}
-
-/** The last tile: contact details, the job of the site. */
-function contactTile(ctx) {
-  const { site, contact: k } = ctx;
-  return tile({ id: 'home-contact', heading: k.eyebrow, cls: 'tile--contact', body: `
-        <p class="tile__lede"><a class="tile__email" href="mailto:${esc(site.email)}">${esc(site.email)}</a></p>
-        <dl class="facts">
-          <div><dt>${esc(k.bookings_label)}</dt><dd>${esc(k.bookings_text)}</dd></div>
-          <div><dt>${esc(k.based_in_label)}</dt><dd>${esc(site.location)}</dd></div>
-        </dl>`, actions: `
-          <a class="btn" href="contact.html">${esc(ctx.home.hero_enquire_label)}</a>` });
+function nextConcert(x, today) {
+  const { day, month, year } = parts(x.date);
+  return `<li class="band__gig" data-concert-date="${esc(x.date)}"${x.date >= today ? '' : ' hidden'}>
+            <time class="band__date" datetime="${esc(x.date)}"><span class="band__day num">${Number(day)}</span><span class="band__month">${month} ${year}</span></time>
+            <span class="band__what"><span class="band__title">${esc(x.title)}</span><span class="band__venue">${esc(x.venue)}</span></span>
+          </li>`;
 }
 
 // ---------------------------------------------------------------- album
@@ -197,7 +194,8 @@ export function biography(ctx) {
   const b = ctx.biography;
   const html = md(b.body);
   // One section: the portrait alone in the left column, the whole biography in the right,
-  // so the text runs on from the heading instead of waiting below the portrait.
+  // so the text runs on from the heading instead of waiting below the portrait. The heading, the line and
+  // the button are the page's opening (a <header>), the biography text follows it in the same column.
   const main = `
   <section class="bio" aria-label="${esc(b.eyebrow)}">
     <div class="container bio__grid">
@@ -210,9 +208,11 @@ export function biography(ctx) {
         </figure>
       </div>
       <div class="bio__text">
-        <h1 data-split>${esc(b.heading)}</h1>
-        ${b.subheading ? `<p class="lead" data-rise>${esc(b.subheading)}</p>` : ''}
-        <p class="actions" data-rise><a class="btn" href="contact.html">${esc(b.cta_label)}</a></p>
+        <header class="bio__head">
+          <h1 data-split>${esc(b.heading)}</h1>
+          ${b.subheading ? `<p class="lead" data-rise>${esc(b.subheading)}</p>` : ''}
+          <p class="actions" data-rise><a class="btn" href="contact.html">${esc(b.cta_label)}</a></p>
+        </header>
         <div class="prose dropcap bio__body" data-rise>
           ${html}
         </div>
