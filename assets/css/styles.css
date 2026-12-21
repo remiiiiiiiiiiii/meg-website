@@ -626,6 +626,7 @@ html.js-motion [data-hero-aside] { opacity: 0; }
   .hang__wall { columns: 2; }
   .hang__item { margin-bottom: var(--gap-columns); }
   .footer__links { margin-left: 0; }
+  .opening__text > .inline-links { margin-top: 0; } /* the grid gap already parts the links from the lead */
 }
 @media (max-width: 22.5rem) {
   /* the narrowest phones: a little less padding around the nav bar, the form, the prints and the booking card */
