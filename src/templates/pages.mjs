@@ -3,7 +3,7 @@
 import { esc, md, mdi, longDate, label, lines, dotParts, out, realUrl, ifReal, assetExists, dims, parts } from './helpers.mjs';
 import { layout } from './layout.mjs';
 
-// A lighter square cut of a film for phones, served first to small screens when "<name>-phone.mp4" sits beside it.
+// A lighter copy of a film for phones (the same full frame, smaller), served first to small screens when "<name>-phone.mp4" sits beside it.
 const phoneFilm = (src) => {
   const phone = String(src || '').replace(/\.mp4$/i, '-phone.mp4');
   return phone !== src && assetExists(phone) ? `<source src="${esc(phone)}" type="video/mp4" media="(max-width: 40rem)">\n        ` : '';
