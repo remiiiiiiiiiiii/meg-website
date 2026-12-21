@@ -64,7 +64,9 @@ ADMIN_PASSWORD=$(openssl rand -hex 12) node scripts/dev.mjs
 Open http://localhost:3000/admin. Saves go to the local `content/` and `assets/img/uploads/` files
 (`CONTENT_BACKEND=fs`, set by the script), then the site is rebuilt. Undo test edits with `git checkout content assets`.
 The dev server sends the same headers as `vercel.json` (the Content-Security-Policy included), so CSP problems show in
-the browser console here too.
+the browser console here too. It listens on this computer only (127.0.0.1); to try the site on a phone on the same
+Wi-Fi, start it with `HOST=0.0.0.0` and stop it afterwards. It serves only `dist/` and the editor's web files in
+`admin/`, never other files of the repo.
 Tests: `npm test`.
 
 ## How it works
@@ -142,4 +144,29 @@ never deploys. It also warns when the content uses a cover host or form service 
    build prints it) to `script-src`.
 4. Update the expected lists in `tests/csp-public.test.js`, run `npm test`, and load the page on the dev server with
    the console open: it should show no "Content Security Policy" errors.
+
+### Other protections (audit of 21 Dec 2026)
+
+- Every `/api` route but `GET /api/login` (which only says signed in or not) refuses a request without a valid,
+  unexpired session cookie, and every request that changes something needs the `x-requested-with: meg-admin` header
+  and, when the browser sends one, an `Origin` of this site. `tests/security.test.js` runs the matrix.
+- Section names, upload names and file paths in content can never leave `content/` or `assets/`: section names must
+  be keys of the schema, upload names are rebuilt from letters and digits plus a random suffix, and content paths with
+  `..`, `//`, `\`, `%2e` or a leading `/` are refused by the api.
+- Uploads must be a real JPEG, PNG or WebP (first and last bytes checked), at most 4 MB. SVG, HTML and GIF are refused.
+  The site sends `X-Content-Type-Options: nosniff`, so a served photo is never read as a page.
+- Link fields accept only `http(s)`, `mailto:`, `tel:`, a page of this site, `#part` or a file under `assets/`, in the
+  admin, in the api (`api/content.js` runs the same `admin/rules.js` check before saving) and in the build.
+- The build publishes no hidden files (`.DS_Store`) or notes (`*.md`) from `assets/`, and writes `robots.txt`
+  (everything public, not `/admin` or `/api/`). `.env` files are ignored by git.
+- The GitHub token is only used for `api.github.com/repos/<GITHUB_REPO>` contents and git data calls, so Contents:
+  read and write on that one repository is all it needs. It never reaches the browser and is never logged.
+
+### When sterlingflute.com moves off Wix
+
+In the domain's DNS, after pointing it at Vercel, delete every record that still points at Wix or at a service the
+site no longer uses (old `CNAME`s such as `www` to Wix, any record whose target ends in `wixdns.net`, verification
+or parking records for services that are gone). A `CNAME` left pointing at a service where the account is closed can
+be claimed by someone else, who then serves their pages on a sterlingflute.com address. Keep the mail records (`MX`,
+SPF, DKIM, DMARC) if email at the domain stays where it is.
 

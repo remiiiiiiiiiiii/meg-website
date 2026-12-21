@@ -10,7 +10,7 @@
 //
 // Steps: read every content/*.json (a bad file stops the build and names it),
 // check each against content/schema.json (scripts/validate-content.mjs),
-// render the 11 pages, copy assets/ (and admin/ if present) into dist/,
+// render the 11 pages, copy assets/ (and admin/ if present) into dist/ (no hidden files or notes), write robots.txt,
 // check every inline script against the Content-Security-Policy in vercel.json (scripts/csp.mjs),
 // write dist/version.json { sha, built, committed } (committed: scripts/commit-date.mjs).
 //
@@ -99,7 +99,9 @@ const hosts = contentHostProblems(ctx);
 if (hosts.length) console.warn(`Content-Security-Policy in vercel.json would block (add the host there):\n  ${hosts.join('\n  ')}`);
 
 // ---- static files -------------------------------------------------------
-fs.cpSync(path.join(root, 'assets'), path.join(dist, 'assets'), { recursive: true });
+// Hidden files (.DS_Store and the like) and notes (*.md) are not site files, so they are not published.
+const webFile = (src) => !path.basename(src).startsWith('.') && !src.endsWith('.md');
+fs.cpSync(path.join(root, 'assets'), path.join(dist, 'assets'), { recursive: true, filter: webFile });
 // The admin page is served from /admin. Only its web files are copied (not README.md, tests or screenshots).
 if (fs.existsSync(path.join(root, 'admin'))) {
   fs.cpSync(path.join(root, 'admin'), path.join(dist, 'admin'), {
@@ -107,6 +109,9 @@ if (fs.existsSync(path.join(root, 'admin'))) {
     filter: (src) => /\.(html|css|js|svg|woff2?)$/.test(src) || fs.statSync(src).isDirectory() && !path.basename(src).startsWith('.'),
   });
 }
+
+// Crawlers: everything public, but not the editor or its api (both also send X-Robots-Tag: noindex).
+fs.writeFileSync(path.join(dist, 'robots.txt'), 'User-agent: *\nDisallow: /admin\nDisallow: /api/\n');
 
 // `committed` is what the admin compares with a save's own commit date; `built` is kept for people.
 const committed = await commitDate({ cwd: root });
