@@ -591,6 +591,7 @@ html.js-motion [data-hero-aside] { opacity: 0; }
   .watch__description { max-height: none; }
 }
 @media (max-width: 40rem) {
+  .release__cover { max-width: 15rem; } /* on a phone the sleeve is a small square on the text's left edge, not a full-width block */
   .hero__photo { aspect-ratio: 1; } /* on a phone the portrait is square, cropped to Megan from the right */
   .rail.rail--home { grid-auto-columns: max(15rem, 78%); }
   .watch-row__head { flex-wrap: wrap; }

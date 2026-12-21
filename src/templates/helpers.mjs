@@ -135,7 +135,7 @@ export function srcset(rel, sizes, opts) {
 // under 40rem; the container stops at 1440px. Keep these in step with styles.css when a layout changes.
 export const SIZES = {
   bleed: '100vw', // the home portrait, edge to edge
-  homeCover: '(max-width: 40rem) calc(100vw - 32px), (max-width: 60rem) 28rem, (max-width: 90rem) calc(50vw - 80px), 640px', // Silver Skies on home, columns 1 to 6
+  homeCover: '(max-width: 40rem) 15rem, (max-width: 60rem) 28rem, (max-width: 90rem) calc(50vw - 80px), 640px', // Silver Skies on home, columns 1 to 6
   albumPrint: '(max-width: 60rem) min(28rem, calc(100vw - 112px)), (max-width: 90rem) calc(50vw - 144px), 576px', // the matted cover on /album, columns 1 to 6
   soloPrint: '(max-width: 60rem) calc(100vw - 112px), (max-width: 90rem) calc(42vw - 152px), 464px', // the matted cover on /discography, columns 1 to 5
   portrait: '(max-width: 60rem) min(28rem, calc(100vw - 112px)), (max-width: 90rem) calc(33vw - 132px), 352px', // the matted portrait on /biography, columns 1 to 4
