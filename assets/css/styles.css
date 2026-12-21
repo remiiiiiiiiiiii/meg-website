@@ -353,13 +353,10 @@ html:not(.js) .icon-btn--on-film { display: none; }
 
 /* ------------------------------------------------------------ biography */
 .bio { padding: var(--page-top) 0 var(--section-gap); }
-.bio__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto 1fr; column-gap: var(--gap-columns); row-gap: var(--space-xl); align-items: start; }
+.bio__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); align-items: start; }
 .bio__art { grid-column: 1 / span 4; grid-row: 1; }
-.bio__facts { grid-column: 1 / span 4; grid-row: 2; }
-.bio__facts > div { grid-template-columns: minmax(0, 1fr); gap: var(--space-3xs); }
-.bio__facts a { color: var(--color-ink); text-decoration-color: var(--color-accent); overflow-wrap: anywhere; }
 .bio__body p + p { margin-top: var(--space-md); }
-.bio__text { grid-column: 6 / span 7; grid-row: 1 / span 2; }
+.bio__text { grid-column: 6 / span 7; grid-row: 1; }
 .bio__text .lead { margin-top: var(--space-md); font-weight: var(--ui-weight); color: var(--color-muted); }
 .bio__text .actions { margin-top: var(--space-xl); }
 .bio__text .prose { margin-top: var(--space-xl); max-width: 62ch; }
