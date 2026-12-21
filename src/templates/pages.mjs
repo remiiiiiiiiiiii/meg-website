@@ -190,9 +190,8 @@ export function biography(ctx) {
   const k = ctx.contact;
   const a = ctx.album;
   const html = md(b.body);
-  const cut = html.indexOf('</p>') + 4;
-  const first = html.slice(0, cut);
-  const rest = html.slice(cut);
+  // One section: the portrait and the facts in the left column, the whole biography in the right,
+  // so the text runs on from the heading instead of waiting below the portrait.
   const main = `
   <section class="bio" aria-label="${esc(b.eyebrow)}">
     <div class="container bio__grid">
@@ -208,25 +207,18 @@ export function biography(ctx) {
         <h1 data-split>${esc(b.heading)}</h1>
         ${b.subheading ? `<p class="lead" data-rise>${esc(b.subheading)}</p>` : ''}
         <p class="actions" data-rise><a class="btn" href="contact.html">${esc(b.cta_label)}</a></p>
-        <div class="prose dropcap bio__first" data-rise>
-          ${first}
+        <div class="prose dropcap bio__body" data-rise>
+          ${html}
         </div>
       </div>
-    </div>
-  </section>
-  ${rest.trim() ? `<section class="bio-more" aria-label="${esc(b.heading)}, continued">
-    <div class="container bio-more__grid">
-      <dl class="facts bio-more__facts">
+      <dl class="facts bio__facts">
         <div><dt>Position</dt><dd>${esc(site.hero.subtitle)}</dd></div>
         <div><dt>${esc(k.based_in_label || 'Based in')}</dt><dd>${esc(site.location)}</dd></div>
         <div><dt>Debut album</dt><dd><a href="album.html">${esc(a.title)}</a>, ${esc(longDate(a.release_date))}</dd></div>
         <div><dt>${esc(k.direct_label || 'Email')}</dt><dd><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></dd></div>
       </dl>
-      <div class="prose bio-more__body" data-rise>
-        ${rest}
-      </div>
     </div>
-  </section>` : ''}
+  </section>
 `;
   return layout(ctx, 'biography', { main });
 }

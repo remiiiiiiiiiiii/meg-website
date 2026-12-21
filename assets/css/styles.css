@@ -353,19 +353,16 @@ html:not(.js) .icon-btn--on-film { display: none; }
 
 /* ------------------------------------------------------------ biography */
 .bio { padding: var(--page-top) 0 var(--section-gap); }
-.bio__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-2xl); align-items: start; }
-.bio__art { grid-column: 1 / span 4; }
-.bio__text { grid-column: 6 / span 7; }
+.bio__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto 1fr; column-gap: var(--gap-columns); row-gap: var(--space-xl); align-items: start; }
+.bio__art { grid-column: 1 / span 4; grid-row: 1; }
+.bio__facts { grid-column: 1 / span 4; grid-row: 2; }
+.bio__facts > div { grid-template-columns: minmax(0, 1fr); gap: var(--space-3xs); }
+.bio__facts a { color: var(--color-ink); text-decoration-color: var(--color-accent); overflow-wrap: anywhere; }
+.bio__body p + p { margin-top: var(--space-md); }
+.bio__text { grid-column: 6 / span 7; grid-row: 1 / span 2; }
 .bio__text .lead { margin-top: var(--space-md); font-weight: var(--ui-weight); color: var(--color-muted); }
 .bio__text .actions { margin-top: var(--space-xl); }
-.bio__text .prose { margin-top: var(--space-3xl); }
-.bio-more { padding: 0 0 var(--section-gap); }
-.bio-more__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-2xl); align-items: start; }
-.bio-more__facts { grid-column: 1 / span 4; position: sticky; top: var(--space-xl); }
-.bio-more__facts > div { grid-template-columns: minmax(0, 1fr); gap: var(--space-3xs); }
-.bio-more__facts a { color: var(--color-ink); text-decoration-color: var(--color-accent); overflow-wrap: anywhere; }
-.bio-more__body { grid-column: 6 / span 6; }
-.bio-more__body p + p { margin-top: var(--space-md); }
+.bio__text .prose { margin-top: var(--space-xl); max-width: 62ch; }
 
 /* ------------------------------------------------------------ schedule */
 .dates { padding: 0 0 var(--section-gap); }
@@ -609,14 +606,14 @@ html.js-motion [data-hero-aside] { opacity: 0; }
   .tile--album, .tile--film, .tile--teaching, .tile--bio, .tile--schedule, .tile--contact { grid-area: auto; }
   .tile .film { min-height: 0; aspect-ratio: 16 / 9; } /* a stacked tile never needs to grow, so the film sets its own height */
 
-  .opening__grid, .opening__text, .record__grid, .essay__grid, .bio__grid, .bio-more__grid, .archive__grid, .audio__grid, .solo__grid, .catalogue__head, .review__grid, .letter__grid, .offer__grid, .enquiry__grid, .watch__grid { grid-template-columns: minmax(0, 1fr); }
-  .opening__grid > *, .opening__text > *, .record__grid > *, .essay__grid > *, .bio__grid > *, .bio-more__grid > *, .archive__grid > *, .audio__grid > *, .solo__grid > *, .catalogue__head > *, .review__grid > *, .letter__grid > *, .offer__grid > *, .enquiry__grid > *, .watch__grid > *, .archive .gigs, .audio .tracks, .audio__note { grid-column: 1 / -1 !important; grid-row: auto !important; }
+  .opening__grid, .opening__text, .record__grid, .essay__grid, .bio__grid, .archive__grid, .audio__grid, .solo__grid, .catalogue__head, .review__grid, .letter__grid, .offer__grid, .enquiry__grid, .watch__grid { grid-template-columns: minmax(0, 1fr); }
+  .opening__grid > *, .opening__text > *, .record__grid > *, .essay__grid > *, .bio__grid > *, .archive__grid > *, .audio__grid > *, .solo__grid > *, .catalogue__head > *, .review__grid > *, .letter__grid > *, .offer__grid > *, .enquiry__grid > *, .watch__grid > *, .archive .gigs, .audio .tracks, .audio__note { grid-column: 1 / -1 !important; grid-row: auto !important; }
   .footer__who { grid-column: 1 / -1; padding-bottom: 0; }
   .footer__col { grid-column: 7 / span 6; }
   .footer__col--site { grid-column: 1 / span 6; }
   .footer__mouse { grid-column: 1 / -1; }
   .opening__text { row-gap: var(--space-xl); }
-  .record__art, .bio__art, .archive h2, .bio-more__facts { position: static; }
+  .record__art, .bio__art, .archive h2 { position: static; }
   .record__art, .bio__art { max-width: 32rem; }
   .booking { grid-template-columns: minmax(0, 1fr); padding: var(--space-2xl) var(--space-xl) var(--space-xl); }
   .booking .actions { grid-column: 1; grid-row: auto; justify-self: start; margin-top: var(--space-xl); }
