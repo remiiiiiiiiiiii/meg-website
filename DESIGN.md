@@ -18,6 +18,8 @@ v8.1 (21 December 2026, branch `home/tighten`) tightens that landing page on rev
 
 v8.2 (21 December 2026, branch `perf/images`) is a speed pass. The home film keeps its own 2.39:1 shape on tablets and phones too (it was 16:9 under 60rem and square under 40rem), and phones get a smaller copy of the full frame. Every photograph now comes in WebP copies sized to the layout (see Images), so a phone loads the home page's pictures in about a third of the bytes. On phones the Silver Skies sleeve drops from the full width to 15rem.
 
+v8.3 (21 December 2026, branch `design/mobile`) is a phone pass after an audit (`MOBILE-AUDIT.md` in the OS folder, not in git). Desktop at 60rem and up is unchanged. Under 40rem the home film is left out and never loads (Rémi's call: at 163px high it was too small to be worth 0.68 MB), so the phone cut is gone and Silver Skies follows the biography one section gap below. On touch screens every control reaches 44px through invisible hit slop, the rail arrows give way to swiping, and the open menu closes when focus or a tap goes elsewhere. Phone spacing tightens: 40px between a heading and its content, 40px under a rule, 64px above the first heading of a page, 72px inside the schedule band. Long statements drop from 36px to 28px, the gallery hangs in two columns with 16px gaps, the contact card's padding drops to 40 and 32px, the concert date column narrows to 88px, and the footer links sit on the left. No type grew.
+
 ## System
 - Genre: editorial
 - Shape of the first page: a Poster hero, then a landing page of single-idea sections in turn, picture then calm text: Biography beside a photograph, the film edge to edge, Silver Skies, Listen & Watch as a row of videos, the Schedule band on paper-2, and the contact block that ends the page
@@ -65,7 +67,7 @@ Two families, four weights, loaded and nothing else: Sentient 200 and 400 from F
 | Page head (h1) | Sentient 200, -0.028em | `--text-display`, `clamp(3rem, 6.2vw + 0.5rem, 6.25rem)`, 97px at 1440 |
 | Section head (h2) on inner pages | Sentient 200 | `--text-section`, up to 4rem |
 | Every home section head (h2), the Silver Skies title included | Sentient 200, line-height 1.04 | `--text-home-head`, `clamp(1.875rem, 1.5vw + 1.375rem, 2.75rem)`, 44px at 1440, 30px on phones |
-| Press quotes, booking line, teaching lead | Sentient 200 | `--text-display-s`, up to 4rem |
+| Press quotes, booking line, teaching lead | Sentient 200 | `--text-display-s`, up to 4rem; 28px under 40rem |
 | On home: the biography's first sentence, the album's players, the empty schedule line | Sentient 400, line-height 1.4 to 1.45 | `--text-statement` (the home name for `--text-lead`), 21px at 1440, 18px on phones |
 | The home email | Sentient 400, never wrapping | `--text-email`, `clamp(1.25rem, 0.4vw + 1rem, 1.5rem)`, 22px at 1440, 20px on phones |
 | Concert day numerals | Sentient 200, -0.04em | `--text-figure`, up to 5rem, beside the month in Hanken 600 at 14px |
@@ -81,6 +83,7 @@ Every display size stops growing at its 1440 value, so 1920 shows the same type 
 - Page openings start 144px below the nav (96px under 60rem).
 - Openings without a photograph set the h1 on columns 1 to 10 and step the lead across to columns 7 to 12.
 - One column gap everywhere: 32px (16px on phones).
+- On phones (under 40rem) a heading sits 40px over its content and a ruled block starts 40px under its rule; page openings start 64px below the nav; the schedule band has 72px inside it; the home film is left out, so Silver Skies starts right after the biography's bottom gap.
 
 ## Home landing (v8 proposal)
 Every section is `src/templates/pages.mjs` `home()`, in this order, and has one heading and one primary action at most:
@@ -88,7 +91,7 @@ Every section is `src/templates/pages.mjs` `home()`, in this order, and has one 
 | --- | --- | --- |
 | Hero | the portrait (`site.hero.image`) edge to edge at its own 2560:1494 shape, at most the rest of the first screen, cropped from the bottom only; the name (`site.hero.title`) in Sentient 200 at `--text-hero` (71px at 1440) and `site.hero.subtitle` low left in its grey space | none (the nav's Contact) |
 | Biography | a text section, no photograph: `biography.eyebrow` as h2 on columns 1 to 4; on 7 to 12, at most 62ch, `home.intro_lead` in Sentient 400 at `--text-statement`, then `home.intro_continued` in Hanken 400 at 16px | `home.intro_link_label`, a text link |
-| Film | `home.listen_video` with `home.listen_poster`, edge to edge at its own 2.39:1 shape (1280 by 536) at every width, never cropped. Screens up to 40rem play `assets/video/meg-previews-phone.mp4`, the same full frame at 854 by 358 (0.68 MB against 1.8 MB). Muted, looping on screen, the pause button on its bottom right | none |
+| Film | `home.listen_video` with `home.listen_poster`, edge to edge at its own 2.39:1 shape (1280 by 536) on tablets and desktop, never cropped. Muted, looping on screen, the pause button on its bottom right. Under 40rem the section is not shown and the film never loads (main.js only loads and plays a film that has a box); Silver Skies follows the biography one section gap below | none |
 | Silver Skies | `album.cover` on columns 1 to 6 (under 60rem above the text, at most 28rem wide, and on phones at most 15rem, on the text's left edge); on 8 to 12, at most 52ch and bottom-aligned: `album.title` as h2, `home.album_label` in Hanken 600 at 14px, `album.artists` in Sentient 400 at `--text-statement`, `album.pitch` at 16px, `album.repertoire_summary` split at its middle dots into a ruled list at 14px, then one muted line at 14px with `album.label`, `album.catalogue_number` and "released" with `album.release_date` written out | `home.album_listen_label`, the button to `album.listen_url`, and `home.album_link_label`, a text link to the album page (that link becomes the button when the listen address is a placeholder) |
 | Listen & Watch | `home.listen_label`, the first six of `videos.videos` as stills and titles in a sideways rail (3.3 cards at 1440) with previous and next | `home.listen_button_label`, a button to /listen |
 | Schedule | a full-bleed paper-2 band: `home.schedule_label` on columns 1 to 5; on 7 to 12 the next concert (day numeral, month, title, venue) or `home.schedule_empty` in Sentient 400 at `--text-statement`. main.js re-checks the date in the browser | `home.schedule_link_label`, a button to /schedule |
@@ -118,13 +121,14 @@ Fields kept in the content and the admin but no longer on the home page: `home.i
 - Film stills from `img.youtube.com` and Spotify covers are left as they are.
 
 ## Footer
-One line under a 70% hairline, 16px above and below: the copyright (`site.copyright_text`, the year kept current by main.js) on the left; on every page but home, the outside links (`site.socials` and `site.related_links`, placeholders left out) on the right. The flute mouse, 72px wide on every page, stands on the hairline at the right gutter: the bottom of its image is the footer's top edge, and it links to the home page. The home page ends on its own contact block with the links, so its footer line holds the copyright and `site.location` only. `site.footer_blurb`, `site.footer_bio_link` and `site.role` no longer render; the fields stay in the content and the admin. On touch screens the footer links are 44px rows.
+One line under a 70% hairline, 16px above and below: the copyright (`site.copyright_text`, the year kept current by main.js) on the left; on every page but home, the outside links (`site.socials` and `site.related_links`, placeholders left out) on the right. The flute mouse, 72px wide on every page, stands on the hairline at the right gutter: the bottom of its image is the footer's top edge, and it links to the home page. The home page ends on its own contact block with the links, so its footer line holds the copyright and `site.location` only. `site.footer_blurb`, `site.footer_bio_link` and `site.role` no longer render; the fields stay in the content and the admin. On touch screens the footer links have a 44px hit area, and their lines stay under the words.
 
 ## Controls
 - Primary: hairline ink outline, transparent, 3px radius, 48px high, Hanken 600. On fine pointers, hover fills ink with paper text over 160ms `ease`. Press scales to 0.97 in 140ms
 - Secondary: a text link in Hanken 600 with a slate hairline; on hover (fine pointers only) an ink line slides across it from the left in 220ms and back in 180ms
 - Icon buttons: 44px square, hairline rule outline, Lucide icons at stroke 1.5. Over the film the focus ring is card on an ink halo
-- Every hover rule sits in `@media (hover: hover) and (pointer: fine)`, so a tap never leaves a fill behind. On touch screens the small text links in the footer, the platform list and the contact links are 44px rows
+- Every hover rule sits in `@media (hover: hover) and (pointer: fine)`, so a tap never leaves a fill behind
+- On touch screens (`pointer: coarse`) every control is at least 44px: text links, the wordmark and the emails get padding with an equal negative margin, so their look and the layout stay the same; the platform list and the contact links are 44px rows. Links inside a sentence are left as they are. The rail arrows are left out on touch, where the rails swipe and snap with the next card in view
 - Dates, times and catalogue numbers use tabular lining figures
 
 ## Motion
@@ -137,8 +141,8 @@ GSAP 3.15.1 (ScrollTrigger, SplitText), vendored in `assets/js/vendor/`, driven 
 - The portrait `[data-hero-photo]`: a clip-path wipe up from the bottom, 0.8s, the image settling from 1.04 to 1. The line under the name follows after 0.3s
 - Photographs never drift or parallax
 - Pages crossfade with a view transition, 240ms
-- The mobile menu opens from scale 0.95 at its toggle's corner in 220ms and closes in 180ms. The lightbox opens from 0.95 in 220ms with its backdrop fading in, and closes in 180ms on `animationend`. The pinned nav comes down in 220ms and goes up in 180ms. Exits are about a fifth shorter than entrances
-- The home film loads a screen before it arrives, loops only while on screen and pauses only with its button (never on hover, so scrolling past it never freezes it)
+- The mobile menu opens from scale 0.95 at its toggle's corner in 220ms and closes in 180ms. It closes on Escape, on a link, when focus leaves the nav, and on a tap outside it (that tap only closes it). The lightbox opens from 0.95 in 220ms with its backdrop fading in, and closes in 180ms on `animationend`. The pinned nav comes down in 220ms and goes up in 180ms. Exits are about a fifth shorter than entrances
+- The home film loads a screen before it arrives, loops only while on screen and pauses only with its button (never on hover, so scrolling past it never freezes it). Phones never load it
 - A boot script adds `html.js-motion` only when reduced motion is off, and removes it after 2.5s if motion.js never starts. Under reduced motion or with scripts off nothing moves and every word shows
 
 ## Exports

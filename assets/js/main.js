@@ -23,6 +23,17 @@
       if (e.key === "Escape" && nav.classList.contains("is-open")) { setOpen(false); toggle.focus(); }
     });
     nav.querySelectorAll(".nav__menu a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+    // The open menu closes when focus moves out of the nav, and a tap outside it only closes it,
+    // so neither a Tab nor a tap lands on the locked page behind the menu.
+    nav.addEventListener("focusout", (e) => {
+      if (nav.classList.contains("is-open") && e.relatedTarget && !nav.contains(e.relatedTarget)) setOpen(false);
+    });
+    document.addEventListener("click", (e) => {
+      if (!nav.classList.contains("is-open") || nav.contains(e.target)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(false);
+    }, true);
     window.matchMedia("(min-width: 60.0625rem)").addEventListener("change", (e) => { if (e.matches) setOpen(false); });
   }
   if (nav && bar) {
@@ -56,15 +67,17 @@
   }
 
   // ---- A film that loops: plays only on screen, has a pause button. It starts loading before it scrolls into view,
-  // and it does not pause under the pointer, so scrolling past it never freezes the picture.
+  // and it does not pause under the pointer, so scrolling past it never freezes the picture. Phones never show it.
   document.querySelectorAll("[data-loop]").forEach((el) => {
     const v = el.querySelector("video");
     const btn = el.querySelector("[data-loop-toggle]");
     if (!v) return;
     const s = { seen: false, held: reduced };
-    const warm = () => { if (v.preload !== "auto") { v.preload = "auto"; if (v.readyState === 0) v.load(); } };
+    // A film the stylesheet hides (phones, under 40rem) has no box: it never loads and never plays there.
+    const shown = () => el.getClientRects().length > 0;
+    const warm = () => { if (shown() && v.preload !== "auto") { v.preload = "auto"; if (v.readyState === 0) v.load(); } };
     const sync = () => {
-      const run = s.seen && !s.held;
+      const run = s.seen && !s.held && shown();
       if (run) { warm(); if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause();
       el.classList.toggle("is-running", run);
       if (btn) btn.setAttribute("aria-label", s.held ? "Play the film" : "Pause the film");

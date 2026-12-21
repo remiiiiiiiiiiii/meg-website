@@ -3,11 +3,6 @@
 import { esc, md, mdi, longDate, label, lines, dotParts, out, realUrl, ifReal, assetExists, dims, parts, srcset, srcsetList, SIZES } from './helpers.mjs';
 import { layout } from './layout.mjs';
 
-// A lighter copy of a film for phones (the same full frame, smaller), served first to small screens when "<name>-phone.mp4" sits beside it.
-const phoneFilm = (src) => {
-  const phone = String(src || '').replace(/\.mp4$/i, '-phone.mp4');
-  return phone !== src && assetExists(phone) ? `<source src="${esc(phone)}" type="video/mp4" media="(max-width: 40rem)">\n        ` : '';
-};
 import { icon } from './icons.mjs';
 import { concertRow, archiveRow, coverPrint, photo, videoCard, railControls, albumCover, albumCredit, upcoming, past } from './parts.mjs';
 
@@ -82,7 +77,7 @@ export function home(ctx) {
   <section class="reel" aria-label="${esc(h.listen_label)}">
     <figure class="film film--bleed" data-loop>
       <video class="film__video" muted loop playsinline preload="none" poster="${esc(h.listen_poster)}" width="1280" height="536" aria-hidden="true" data-autoplay>
-        ${phoneFilm(h.listen_video)}<source src="${esc(h.listen_video)}" type="video/mp4">
+        <source src="${esc(h.listen_video)}" type="video/mp4">
       </video>
       <button class="icon-btn icon-btn--on-film" type="button" data-loop-toggle aria-label="Pause the film">${icon.pause(20)}${icon.play(20)}</button>
     </figure>
