@@ -140,7 +140,7 @@ export const SIZES = {
   soloPrint: '(max-width: 60rem) calc(100vw - 112px), (max-width: 90rem) calc(42vw - 152px), 464px', // the matted cover on /discography, columns 1 to 5
   portrait: '(max-width: 60rem) min(28rem, calc(100vw - 112px)), (max-width: 90rem) calc(33vw - 132px), 352px', // the matted portrait on /biography, columns 1 to 4
   aside: '(max-width: 40rem) calc(100vw - 32px), (max-width: 60rem) calc(100vw - 48px), (max-width: 90rem) calc(42vw - 75px), 528px', // the photograph beside an opening, columns 8 to 12
-  hang: '(max-width: 22.5rem) calc(50vw - 24px), (max-width: 40rem) calc(33vw - 21px), (max-width: 60rem) calc(33vw - 37px), (max-width: 90rem) calc(25vw - 56px), 304px', // the gallery columns
+  hang: '(max-width: 40rem) calc(50vw - 24px), (max-width: 60rem) calc(33vw - 37px), (max-width: 90rem) calc(25vw - 56px), 304px', // the gallery columns
   sleeve: '(max-width: 60rem) max(9rem, 38vw), max(11rem, 14vw)', // album sleeves in a rail
   index: '64px', // the small covers in the orchestral list
   mouse: '72px', // the flute mouse on the footer line

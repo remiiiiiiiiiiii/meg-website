@@ -194,7 +194,7 @@ strong { font-weight: var(--ui-weight); color: var(--color-ink); }
 
 /* On touch screens the small controls reach 44px without changing their look or the layout: padding grows the hit
    area and an equal negative margin gives the space back. The .link lines move up with the padding, so they stay under
-   the word. Rails swipe and snap natively with the next card in view, so their arrow buttons are left out. */
+   the word. (The rail arrows are left out on touch: see .rail-ctl.) */
 @media (pointer: coarse) {
   .link { --slop: 10px; --slop-x: 4px; padding: calc(0.12em + var(--slop)) var(--slop-x); margin: calc(-1 * var(--slop)) calc(-1 * var(--slop-x)); }
   .link::before, .link::after { bottom: var(--slop); left: var(--slop-x); right: var(--slop-x); }
@@ -204,7 +204,6 @@ strong { font-weight: var(--ui-weight); color: var(--color-ink); }
   .inline-links a, .platforms a { display: inline-flex; align-items: center; min-height: 44px; }
   .inline-links, .platforms { row-gap: 0; }
   .platforms a { padding-inline: 5px; margin-inline: -5px; }
-  .rail-ctl { display: none; }
 }
 
 /* ------------------------------------------------------------ home: one idea per section
@@ -396,6 +395,7 @@ html:not(.js) .icon-btn--on-film { display: none; }
 .sleeves__intro { margin-top: var(--space-md); max-width: 60ch; }
 .rail-ctl { display: flex; gap: var(--space-xs); flex-shrink: 0; }
 html:not(.js) .rail-ctl { display: none; }
+@media (pointer: coarse) { .rail-ctl { display: none; } } /* touch swipes the rail, and the next card shows at its edge */
 .rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(17rem, 24%); gap: var(--gap-columns); margin: 0; padding: 0 0 var(--space-md); list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding-inline: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter))); scroll-padding-inline: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter))); scrollbar-width: thin; }
 .rail > * { scroll-snap-align: start; min-width: 0; }
 .rail:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
@@ -598,6 +598,9 @@ html.js-motion [data-hero-aside] { opacity: 0; }
   .rail { grid-auto-columns: minmax(15rem, 70%); }
   .rail--sleeves { grid-auto-columns: minmax(9rem, 42%); }
   .watch__description { max-height: none; }
+  .letter { padding-top: 0; } /* the opening above already ends on its section gap */
+  .index__title { align-self: end; } /* a one-line title stays with its orchestra, not spread across the cover's height */
+  .index__sub { align-self: start; }
 }
 @media (max-width: 40rem) {
   /* on a phone the film would be a 163px strip: the section goes, and Silver Skies follows the biography one gap below */
@@ -607,9 +610,25 @@ html.js-motion [data-hero-aside] { opacity: 0; }
   .hero__photo { aspect-ratio: 1; } /* on a phone the portrait is square, cropped to Megan from the right */
   .rail.rail--home { grid-auto-columns: max(15rem, 78%); }
   .watch-row__head { flex-wrap: wrap; }
+
+  /* phone spacing: a column needs less distance than a desktop row. Headings sit 40px over their content, ruled
+     blocks start 40px under the rule, the page opening starts 64px under the nav */
+  :root { --page-top: var(--space-2xl); --text-display-s: 1.75rem; }
+  .opening__grid, .release__grid, .record__grid, .essay__grid, .solo__grid, .review__grid, .offer__grid, .enquiry__grid, .letter__grid { row-gap: var(--space-xl); }
+  .essay { padding-block: var(--section-gap-s); }
+  .essay__grid, .review__grid { padding-top: var(--space-xl); }
+  .watch-row__head, .films__head, .sleeves__head, .catalogue__head { margin-bottom: var(--space-xl); }
+  .films__head, .sleeves__head { flex-direction: column; align-items: flex-start; gap: var(--space-md); }
+  .band { padding-block: var(--section-gap-s); }
+  .booking__head { font-size: var(--text-display-s); }
+  .gig, .archive .gig { grid-template-columns: 5.5rem minmax(0, 1fr); }
+  .letterpress { padding: var(--space-xl) calc(var(--space-lg) + var(--space-xs)); }
+  .hang__wall { columns: 2; }
+  .hang__item { margin-bottom: var(--gap-columns); }
+  .footer__links { margin-left: 0; }
 }
 @media (max-width: 22.5rem) {
-  /* too narrow for the browse button and the pause button side by side on the film: the button moves below it */
+  /* the narrowest phones: a little less padding around the nav bar, the form, the prints and the booking card */
   .nav { padding-inline: var(--space-xs); }
   .nav__bar { padding: 0 var(--space-sm); }
   .hero__photo { aspect-ratio: 1 / 1; }
@@ -617,14 +636,8 @@ html.js-motion [data-hero-aside] { opacity: 0; }
   .letterpress { padding: var(--space-xl) var(--space-lg); }
   .print__mat { padding: var(--space-lg) var(--space-lg) 0; }
   .print--portrait .print__mat { padding-bottom: var(--space-lg); }
-  .films__head, .sleeves__head { flex-direction: column; align-items: flex-start; }
   .facts > div { grid-template-columns: minmax(0, 1fr); gap: var(--space-3xs); }
   .booking { padding: var(--space-xl) var(--space-lg); }
-  .booking__head { font-size: var(--text-2xl); }
-  .gig, .archive .gig { grid-template-columns: 5.5rem minmax(0, 1fr); }
-  .hang__wall { columns: 2; column-gap: var(--space-sm); }
-  .hang__item { margin-bottom: var(--space-lg); }
-  .footer__links { margin-left: 0; }
 }
 
 /* ------------------------------------------------------------ reduced motion: everything ends at once */
