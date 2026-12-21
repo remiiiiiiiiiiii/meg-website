@@ -1,5 +1,5 @@
 // Page shell: <head>, skip link, the card-stock nav bar (in the flow, so it never covers a photograph), the one-line footer and scripts.
-import { esc, dims, realUrl } from './helpers.mjs';
+import { esc, dims, realUrl, srcset, SIZES } from './helpers.mjs';
 import { icon } from './icons.mjs';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -32,7 +32,7 @@ const BOOT = `<script>(function(d){var c=d.documentElement.classList;c.add('js')
 
 // The footer is one line: the copyright, then the outside links and the flute mouse. footer: 'legal' (the home page,
 // which ends on its own contact block with the links and the mouse) keeps the copyright and the city only.
-export function layout(ctx, key, { main, afterMain = '', scripts = [], bodyClass = '', footer = 'full' }) {
+export function layout(ctx, key, { main, afterMain = '', scripts = [], bodyClass = '', footer = 'full', head = '' }) {
   const { site } = ctx;
   const seo = site.pages[key];
   const navLinks = site.nav
@@ -59,7 +59,7 @@ ${og}${BOOT}
 <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-${FONTS.map((f) => `<link href="${f}" rel="stylesheet">`).join('\n')}
+${head}${FONTS.map((f) => `<link href="${f}" rel="stylesheet">`).join('\n')}
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="stylesheet" href="${asset('assets/css/styles.css')}">
 </head>
@@ -91,7 +91,7 @@ ${main}
 ${afterMain}
 <footer class="footer">
   <div class="container footer__row">
-    <a class="footer__mouse" href="index.html" aria-label="Back to the home page"><img src="assets/img/drawing-2-small.png"${dims('assets/img/drawing-2-small.png')} alt="" loading="lazy" decoding="async"></a>
+    <a class="footer__mouse" href="index.html" aria-label="Back to the home page"><img src="assets/img/drawing-2-small.png"${srcset('assets/img/drawing-2-small.png', SIZES.mouse, { widths: [80, 160, 240] })}${dims('assets/img/drawing-2-small.png')} alt="" loading="lazy" decoding="async"></a>
     <p class="footer__legal">© <span class="num" data-year>${ctx.year}</span> ${esc(site.copyright_text)}${site.photo_credit ? `<span class="footer__credit">${esc(site.photo_credit)}</span>` : ''}</p>
     ${footer === 'legal' ? `<p class="footer__place">${esc(site.location)}</p>` : `${elsewhere ? `<ul class="footer__links">
       ${elsewhere}

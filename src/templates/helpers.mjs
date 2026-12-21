@@ -2,6 +2,7 @@
 // The same copy of marked that admin/rules.js checks Markdown with, so both read a text the same way.
 import { Marked } from '../../admin/vendor/marked.esm.js';
 import { safeHref } from '../../admin/rules.js';
+import { WIDTHS } from '../../scripts/images.mjs';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 /** Escape plain text for HTML text or attribute values. */
@@ -103,3 +104,44 @@ export function dims(rel, fallback = { w: 1200, h: 800 }) {
   const s = imageSize(rel) || fallback;
   return ` width="${s.w}" height="${s.h}"`;
 }
+
+// ---- responsive images (scripts/images.mjs makes the WebP copies at build time)
+// The build renders every page twice: the first pass records which photos are asked for and at which widths, the
+// second fills in srcset from the copies that were made. With no copies (sharp missing, a remote cover, a photo
+// that is not in the repo) srcset() returns '' and the <img> keeps its plain src.
+const imageAsks = new Map();
+let imageCopies = new Map();
+/** Photos asked for so far: Map of 'assets/img/...' -> widths. */
+export const imageRequests = () => imageAsks;
+/** Give the templates the copies the build made: Map of 'assets/img/...' -> [{ w, url }]. */
+export function setImageVariants(map) { imageCopies = map || new Map(); }
+/** The srcset value for a local photo ('a-480.h.webp 480w, ...'), or '' when there are no copies. */
+export function srcsetList(rel, { widths = WIDTHS } = {}) {
+  if (!rel || /^https?:/.test(rel)) return '';
+  const asked = imageAsks.get(rel) || [];
+  imageAsks.set(rel, [...new Set([...asked, ...widths])].sort((a, b) => a - b));
+  const list = imageCopies.get(rel);
+  return list && list.length ? list.map((v) => `${esc(v.url)} ${v.w}w`).join(', ') : '';
+}
+/**
+ * ' srcset="..." sizes="..."' for a local photo, or '' when there are no copies.
+ * sizes is the width the photo takes in the layout at each screen width (DESIGN.md, Images).
+ */
+export function srcset(rel, sizes, opts) {
+  const list = srcsetList(rel, opts);
+  return list ? ` srcset="${list}" sizes="${esc(sizes)}"` : '';
+}
+// The width each kind of photo takes on the page, for sizes. The gutters are 64px, 24px under 60rem and 16px
+// under 40rem; the container stops at 1440px. Keep these in step with styles.css when a layout changes.
+export const SIZES = {
+  bleed: '100vw', // the home portrait, edge to edge
+  homeCover: '(max-width: 40rem) calc(100vw - 32px), (max-width: 60rem) 28rem, (max-width: 90rem) calc(50vw - 80px), 640px', // Silver Skies on home, columns 1 to 6
+  albumPrint: '(max-width: 60rem) min(28rem, calc(100vw - 112px)), (max-width: 90rem) calc(50vw - 144px), 576px', // the matted cover on /album, columns 1 to 6
+  soloPrint: '(max-width: 60rem) calc(100vw - 112px), (max-width: 90rem) calc(42vw - 152px), 464px', // the matted cover on /discography, columns 1 to 5
+  portrait: '(max-width: 60rem) min(28rem, calc(100vw - 112px)), (max-width: 90rem) calc(33vw - 132px), 352px', // the matted portrait on /biography, columns 1 to 4
+  aside: '(max-width: 40rem) calc(100vw - 32px), (max-width: 60rem) calc(100vw - 48px), (max-width: 90rem) calc(42vw - 75px), 528px', // the photograph beside an opening, columns 8 to 12
+  hang: '(max-width: 22.5rem) calc(50vw - 24px), (max-width: 40rem) calc(33vw - 21px), (max-width: 60rem) calc(33vw - 37px), (max-width: 90rem) calc(25vw - 56px), 304px', // the gallery columns
+  sleeve: '(max-width: 60rem) max(9rem, 38vw), max(11rem, 14vw)', // album sleeves in a rail
+  index: '64px', // the small covers in the orchestral list
+  mouse: '72px', // the flute mouse on the footer line
+};

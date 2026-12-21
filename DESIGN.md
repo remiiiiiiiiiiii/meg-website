@@ -16,7 +16,7 @@ v8 (21 December 2026, a proposal on branch `proposal/landing-simple`, not merged
 
 v8.1 (21 December 2026, branch `home/tighten`) tightens that landing page on review ("too little text", "some things are too big as if it was a website for someone visually impaired", "remove the photo in the biography section", the footer mouse and the email "smaller", "a link to the silver skies page"). The home section heads drop from 62px (Silver Skies 97px) to one size, `--text-home-head`, 44px at 1440 and 30px on phones. The biography sentence drops from 28px Sentient 200 to 21px Sentient 400, the empty schedule line from 61px to 21px, the email from 56px to 22px, the name on the portrait from 80px to 71px. The biography becomes a text section without the foyer photograph and gains its second paragraph. The Silver Skies panel gains the players, the short description, the works, the label line and a text link to the album page. The home footer mouse is 72px like every other page.
 
-v8.2 (21 December 2026, branch `perf/images`) is a speed pass. The home film keeps its own 2.39:1 shape on tablets and phones too (it was 16:9 under 60rem and square under 40rem), and phones get a smaller copy of the full frame.
+v8.2 (21 December 2026, branch `perf/images`) is a speed pass. The home film keeps its own 2.39:1 shape on tablets and phones too (it was 16:9 under 60rem and square under 40rem), and phones get a smaller copy of the full frame. Every photograph now comes in WebP copies sized to the layout (see Images), so a phone loads the home page's pictures in about a third of the bytes.
 
 ## System
 - Genre: editorial
@@ -109,6 +109,13 @@ Fields kept in the content and the admin but no longer on the home page: `home.i
 - `/schedule`, `/teaching`: Stage. A heading beside a photograph, then ruled rows. With no upcoming dates the schedule shows a booking card, then "Recent performances"; the home band says "No upcoming concerts at this time." with one button to the schedule. main.js re-checks every date against today in the browser
 - `/listen`, `/discography`, `/gallery`, `/press`: Banner. A heading and a lead, then the list, rail, hang or reviews
 - `/gallery`: photographs at their natural shapes down CSS columns, 4 at desktop, 3 under 60rem, 2 under 40rem, each item `break-inside: avoid`
+
+## Images
+- The build (`scripts/images.mjs`, sharp) makes WebP copies of every local photograph a page uses, Megan's uploads included: 480, 800, 1200, 1600 and 2400 px wide, never wider than the original, quality 76. The names carry a hash of the photo's bytes (`gallery-04-800.81adc2ce.webp`). The original stays as the `src`.
+- Each `<img>` lists its copies in `srcset` with `sizes` set to its width in the layout. The widths live in `SIZES` in `src/templates/helpers.mjs`: the portrait 100vw, the home sleeve on columns 1 to 6, the gallery's four, three and two columns, the opening photograph on columns 8 to 12, the matted prints, the sleeves and the 64px index covers. Change them there when a layout changes.
+- The flute mouse has copies at 80, 160 and 240 px for its 72px, with its transparency kept.
+- The home portrait is the largest paint: `fetchpriority="high"`, never lazy, and preloaded from the head of the home page with the same `srcset` and `sizes`. Every picture below the first screen is `loading="lazy"`, the gallery lightbox's picture too.
+- Film stills from `img.youtube.com` and Spotify covers are left as they are.
 
 ## Footer
 One line under a 70% hairline, 16px above and below: the copyright (`site.copyright_text`, the year kept current by main.js) on the left; on every page but home, the outside links (`site.socials` and `site.related_links`, placeholders left out) on the right. The flute mouse, 72px wide on every page, stands on the hairline at the right gutter: the bottom of its image is the footer's top edge, and it links to the home page. The home page ends on its own contact block with the links, so its footer line holds the copyright and `site.location` only. `site.footer_blurb`, `site.footer_bio_link` and `site.role` no longer render; the fields stay in the content and the admin. On touch screens the footer links are 44px rows.

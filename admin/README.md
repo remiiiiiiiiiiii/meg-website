@@ -97,6 +97,10 @@ Tests: `npm test`.
   the site, Fontshare and Google Fonts, fonts from their two file hosts, images from the site, `https:` and `blob:`.
   If the admin ever loads something from a new place (another font service, say), add it there or it will be blocked.
 - Photos are shrunk in the browser (2400 px longest side, JPEG 0.85) and must be JPEG, PNG or WebP under 4 MB.
+- On every build, `scripts/images.mjs` (sharp) makes WebP copies of each photo the pages use, uploads included, at
+  480, 800, 1200, 1600 and 2400 px wide (never wider than the photo), and the pages list them in `srcset`. Each copy's
+  name has a hash of the photo's bytes, so a replaced photo is never served from an old cache. The original file stays
+  on the site and is what the admin previews show. If sharp cannot load, the build warns and the pages use the originals.
 - `tokens.css` and `base.css` here are this admin's own copy of the Hallmark Atelier tokens. It does not use the public CSS.
 - Audio and video files cannot be uploaded in the admin (they are too large for the 4.5 MB limit of a Vercel function). Add them to the repo and give Megan the path.
 

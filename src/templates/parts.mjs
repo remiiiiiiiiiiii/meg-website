@@ -1,5 +1,5 @@
 // Fragments used on more than one page.
-import { esc, mdi, parts, label, lines, out, dims, realUrl } from './helpers.mjs';
+import { esc, mdi, parts, label, lines, out, dims, realUrl, srcset, SIZES } from './helpers.mjs';
 import { icon } from './icons.mjs';
 
 const MONTHS_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -49,10 +49,10 @@ export function archiveRow(x) {
 }
 
 /** The album cover as a matted print on cotton stock, the edition pencilled beneath. */
-export function coverPrint(a, { eager = false, caption = '' } = {}) {
+export function coverPrint(a, { eager = false, caption = '', sizes = SIZES.albumPrint } = {}) {
   return `<figure class="print">
           <div class="print__mat stock">
-            <img src="${esc(a.cover)}"${dims(a.cover, { w: 900, h: 900 })} alt="${esc(a.cover_alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+            <img src="${esc(a.cover)}"${srcset(a.cover, sizes)}${dims(a.cover, { w: 900, h: 900 })} alt="${esc(a.cover_alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
             <p class="print__edition"><span class="print__run">${esc(a.catalogue_number)}</span><span>${esc(a.label)}</span></p>
           </div>
           ${caption ? `<figcaption class="caption">${caption}</figcaption>` : ''}
@@ -63,9 +63,9 @@ export function coverPrint(a, { eager = false, caption = '' } = {}) {
  * A photograph in the theme's frame, still: nothing moves with the scroll.
  * Photographs show their true colours: no filter, overlay, tint or blend on any of them.
  */
-export function photo(src, alt, { cls = '', eager = false, pos = '' } = {}) {
+export function photo(src, alt, { cls = '', eager = false, pos = '', sizes = SIZES.aside } = {}) {
   return `<figure class="photo ${cls}">
-          <img src="${esc(src)}"${dims(src)} alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"${pos ? ` style="object-position:${pos}"` : ''}>
+          <img src="${esc(src)}"${srcset(src, sizes)}${dims(src)} alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"${pos ? ` style="object-position:${pos}"` : ''}>
         </figure>`;
 }
 
@@ -99,7 +99,7 @@ export function albumCover(x, credit) {
     : ['<div class="sleeve__link">', '</div>'];
   return `<li class="sleeve">
           ${open}
-            <img src="${esc(x.cover)}" width="300" height="300" alt="" loading="lazy" decoding="async">
+            <img src="${esc(x.cover)}"${srcset(x.cover, SIZES.sleeve)} width="300" height="300" alt="" loading="lazy" decoding="async">
             <span class="sleeve__title">${esc(x.title)}</span>
             <span class="sleeve__sub">${esc(albumCredit(x, credit))}</span>
           ${close}
