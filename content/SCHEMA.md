@@ -82,12 +82,12 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 | `instrument` | string | yes | Instrument line | text | `Flute` | Small word under the name in the header. |
 | `role` | string | yes | Role line | text | `Principal Flute · Hong Kong Philharmonic` | Shown in the footer under the name. |
 | `location` | string | yes | Based in | text | `Hong Kong` | Shown in the footer and on the contact page. |
-| `email` | email | yes | Contact email | email | `hello@sterlingflute.com` | Shown on the contact page as a mailto link. The old site marked this address as a placeholder to confirm. |
+| `email` | email | yes | Contact email | email | `megflutesterling@gmail.com` | Shown on the contact page as a mailto link. |
 | `hero` | object | yes | Home page hero photo | group |  | The large photo at the top of the home page and the text on top of it. |
 | `hero.image` | image | yes | Photo | image | `assets/img/meg-hero.jpg` | Wide landscape photo, at least 2000 px wide. The name sits on the left third, so a photo with calm space on the left works best. |
 | `hero.alt` | string | yes | Photo description | text | `Megan Sterling performing on flute` | Read aloud by screen readers. Describe what is in the photo. |
 | `hero.title` | string | yes | Big text on the photo | text | `Megan Sterling` |  |
-| `hero.subtitle` | string | no | Line under the name | text | `Principal Flute of the Hong Kong Philharmonic since 2002.` | One short sentence under the big name, twelve words or fewer. |
+| `hero.subtitle` | string | no | Line under the name | text | `Flute` | A short line under the big name, twelve words or fewer. |
 | `nav[]` | list | yes | Menu | list |  | The links in the top menu and the footer, in this order. Drag to reorder. Row label: `label`. At least 1. |
 | `nav[].label` | string | yes | Menu word | text | `Biography` |  |
 | `nav[].page` | select (album, biography, schedule, listen, gallery, press, teaching, contact, discography) | yes | Goes to page | select | `biography` |  |

@@ -64,8 +64,8 @@
           "type": "email",
           "label": "Contact email",
           "required": true,
-          "help": "Shown on the contact page as a mailto link. The old site marked this address as a placeholder to confirm.",
-          "example": "hello@sterlingflute.com",
+          "help": "Shown on the contact page as a mailto link.",
+          "example": "megflutesterling@gmail.com",
           "widget": "email"
         },
         {
@@ -106,9 +106,9 @@
               "type": "string",
               "label": "Line under the name",
               "required": false,
-              "example": "Principal Flute of the Hong Kong Philharmonic since 2002.",
+              "example": "Flute",
               "widget": "text",
-              "help": "One short sentence under the big name, twelve words or fewer."
+              "help": "A short line under the big name, twelve words or fewer."
             }
           ],
           "widget": "group"
