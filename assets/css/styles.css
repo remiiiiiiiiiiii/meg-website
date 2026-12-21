@@ -223,7 +223,7 @@ a:not([class]):hover { text-decoration-thickness: 2px; }
 .intro__more { margin-top: var(--space-md); color: var(--color-ink-2); }
 .intro__act { margin-top: var(--space-xl); }
 
-/* the film, edge to edge at its own 2.39:1 frame (1280 by 536) at every width, never cropped, with the pause button on its bottom right */
+/* the film, edge to edge at its own 2.39:1 frame (1280 by 536) on tablets and desktop, never cropped, with the pause button on its bottom right; phones leave it out */
 .reel { position: relative; }
 .film--bleed .film__video { position: absolute; inset: 0; }
 
@@ -591,6 +591,9 @@ html.js-motion [data-hero-aside] { opacity: 0; }
   .watch__description { max-height: none; }
 }
 @media (max-width: 40rem) {
+  /* on a phone the film would be a 163px strip: the section goes, and Silver Skies follows the biography one gap below */
+  .reel { display: none; }
+  .reel + .release { padding-top: 0; }
   .release__cover { max-width: 15rem; } /* on a phone the sleeve is a small square on the text's left edge, not a full-width block */
   .hero__photo { aspect-ratio: 1; } /* on a phone the portrait is square, cropped to Megan from the right */
   .rail.rail--home { grid-auto-columns: max(15rem, 78%); }

@@ -56,15 +56,17 @@
   }
 
   // ---- A film that loops: plays only on screen, has a pause button. It starts loading before it scrolls into view,
-  // and it does not pause under the pointer, so scrolling past it never freezes the picture.
+  // and it does not pause under the pointer, so scrolling past it never freezes the picture. Phones never show it.
   document.querySelectorAll("[data-loop]").forEach((el) => {
     const v = el.querySelector("video");
     const btn = el.querySelector("[data-loop-toggle]");
     if (!v) return;
     const s = { seen: false, held: reduced };
-    const warm = () => { if (v.preload !== "auto") { v.preload = "auto"; if (v.readyState === 0) v.load(); } };
+    // A film the stylesheet hides (phones, under 40rem) has no box: it never loads and never plays there.
+    const shown = () => el.getClientRects().length > 0;
+    const warm = () => { if (shown() && v.preload !== "auto") { v.preload = "auto"; if (v.readyState === 0) v.load(); } };
     const sync = () => {
-      const run = s.seen && !s.held;
+      const run = s.seen && !s.held && shown();
       if (run) { warm(); if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause();
       el.classList.toggle("is-running", run);
       if (btn) btn.setAttribute("aria-label", s.held ? "Play the film" : "Pause the film");
