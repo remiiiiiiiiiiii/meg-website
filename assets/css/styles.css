@@ -2,8 +2,10 @@
  * hero: Poster (/), the portrait full-bleed below the nav bar, Banner (/listen, /discography, /gallery, /press), Stage (/schedule, /teaching), Split (/album, /biography, /contact, /video) · nav: card-stock bar in the flow, pinned copy on scroll up past the portrait · footer: one compact row on the grid, the flute mouse standing on the last rule · imagery: photographs, the user's own, true colours, still · signature: the black and white studio portrait full-bleed, the name set huge in Sentient 200 in its grey space
  * axes: light/roman-serif/cool · posture: restrained · contrast: pass (body 15.6:1, secondary 8.3:1) · fold: pass · weights: Sentient 200 and 400, Hanken Grotesk 400 and 600 · motion: native scroll, reveals 0.55 to 0.7 s ease-out, home tiles rise whole 50 ms apart, nothing scroll-linked · job: hire (book or enquire, then listen) · draw: 671796 · v3.0.0 */
 /* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: P, a soloist site argues by showing; the argument is the portrait and the record first, the enquiry one click away on every page */
-/* Hallmark · answered F15 · the home bento has its own gutter, one 40px gap both ways at 1440 (32px at tablet, 24px on phones), so tiles read as separate; inside the tiles and on every other page the column gap stays 32px */
-/* Hallmark · waive 59 · / · the brief asked for less space below the header: 104px between the poster hero and the bento at 1440, the tiles' own wells and hairline edges carry the separation */
+/* Hallmark · answered F15 · the home bento has its own gutter, one 24px gap both ways at 1440 (20px at tablet, 16px on phones), so tiles read as separate without an edge; inside the tiles and on every other page the column gap stays 32px */
+/* Hallmark · waive 78 · / · the v7 brief asked for every tile head a step smaller so more of the bento shows per screen: 36px tile names under the 150px hero name; they name tiles, not page sections, and the tiles' fill carries the grouping */
+/* Hallmark · answered F4 · / · the browse button and the pause button sit on the moving film, where an outline would vanish, so both take the card fill; the page's primary action stays the outlined Enquire in the hero */
+/* Hallmark · waive 59 · / · the brief asked for less space below the header: 104px between the poster hero and the bento at 1440, the tiles' own paper-2 wells carry the separation */
 /* Hallmark · swap: hero Corridor to Poster · the material is one superb landscape portrait with calm grey space on the left, and a centred column would hide it */
 /* Hallmark · answered F19 · four weights, by request: Sentient 200 for display and 400 for small serif, Hanken Grotesk 400 for reading and 600 for labels and controls; the extremes are 200 beside 600 */
 /* Hallmark · waive 83 · /listen, /video · the pictures are album sleeves and film stills: the catalogue is the content */
@@ -11,6 +13,7 @@
 /* Hallmark · answered F20 · /gallery · photographs flow down four columns at their natural shapes, so no row leaves a hole; the wall fills as Megan adds pictures in the admin */
 /* Hallmark · dismissed 25 · the short measures are pull quotes set in Sentient 200 at 36px and up, display statements rather than reading text */
 /* Hallmark · dismissed 19 · "All rights reserved" is Megan's own copyright_text from the admin, kept as written */
+/* Hallmark · dropped home.listen_pitch from the Listen & Watch tile · v7 brief: the film should fill its tile; the heading and the browse button name what it holds, and the field stays in the content, the schema and the admin */
 /* Hallmark · dropped home.closing_quote and home.quote_link_label from home · the brief removed the quote section; both fields stay in the content, the schema and the admin, and the review lives on /press */
 /* Hallmark · dropped the smooth-scroll library and the [data-drift] photo parallax · the brief: scrolling felt slow and unnatural; native scroll, and photographs stay still */
 /* Hallmark · dropped site.footer_blurb from the footer · the brief removed the statement line; the field stays in content and the admin */
@@ -42,10 +45,10 @@
   /* the home bento: the space above, between and below the tiles, and inside every tile */
   --bento-pad-top: 104px;
   --bento-pad-bottom: var(--section-gap-s);
-  --bento-gap: 40px;
-  --tile-pad: 48px;
-  --tile-head-gap: var(--space-xl);
-  --text-tile: clamp(2rem, 1.6vw + 1.5rem, 3rem);
+  --bento-gap: 24px;
+  --tile-pad: 32px;
+  --tile-head-gap: var(--space-lg);
+  --text-tile: clamp(1.75rem, 1.1vw + 1.25rem, 2.25rem);
 }
 
 /* ------------------------------------------------------------ page */
@@ -214,16 +217,18 @@ a:not([class]):hover { text-decoration-thickness: 2px; }
 /* ------------------------------------------------------------ home: the bento below the hero
    Six tiles on one 12-column grid, a mosaic: the tiles differ in width and height, every edge sits on a grid
    line, one gap runs between them both ways, and the outline is a clean rectangle. Every tile is a paper-2 well
-   with a hairline edge, the same padding, its name as the same heading, the actions on its bottom edge. */
+   with no edge, the same padding, its name as the same heading, the actions on its bottom edge. v7 sets all of
+   it a step tighter, so the whole bento reads in under two screens at 1440. */
 .bento { padding-block: var(--bento-pad-top) var(--bento-pad-bottom); }
 .bento__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--bento-gap); align-items: stretch; }
-.tile { display: flex; flex-direction: column; min-width: 0; padding: var(--tile-pad); background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule-soft); }
+.tile { display: flex; flex-direction: column; min-width: 0; padding: var(--tile-pad); background: var(--color-paper-2); }
 .tile--album { grid-area: album; } .tile--bio { grid-area: bio; } .tile--film { grid-area: film; }
 .tile--schedule { grid-area: sched; } .tile--teaching { grid-area: teach; } .tile--contact { grid-area: contact; }
 /* Desktop: Silver Skies and the Biography share the top band; below, four tiles interlock on staggered seams.
    With no upcoming concerts the Schedule (the empty line and three recent rows) is the tall tile on the right;
-   with upcoming concerts it is short, so it moves above the film and Teaching takes the right. The film grows
-   from its own 2.39:1 frame to take up what is left, so the bottom edge stays straight in both states. */
+   with upcoming concerts it is short, so it moves to the left above Teaching, and the film takes the tall slot
+   on the right beside them, above Contact. The film fills its whole tile below a slim heading band, so the
+   bottom edge stays straight in both states. */
 .bento__grid {
   grid-template-areas:
     "album album album album album album album album bio     bio     bio     bio"
@@ -234,30 +239,46 @@ a:not([class]):hover { text-decoration-thickness: 2px; }
 .bento__grid:has(#concert-list-home:not([hidden])) {
   grid-template-areas:
     "album album album album album album album album bio     bio     bio     bio"
-    "sched sched sched sched sched sched sched teach   teach   teach   teach   teach"
-    "film  film  film  film  film  film  film  teach   teach   teach   teach   teach"
-    "film  film  film  film  film  film  film  contact contact contact contact contact";
+    "sched sched sched sched sched sched sched film    film    film    film    film"
+    "teach teach teach teach teach teach teach film    film    film    film    film"
+    "teach teach teach teach teach teach teach contact contact contact contact contact";
 }
-.tile--album .tile__split { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.tile--album .tile__split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 .tile__head { max-width: none; font-size: var(--text-tile); line-height: 1; }
-.tile__body { flex: 1 0 auto; display: flex; flex-direction: column; gap: var(--space-lg); margin-top: var(--tile-head-gap); min-width: 0; }
-.tile__actions { min-height: 48px; margin-top: var(--space-xl); }
-.tile__text > * + * { margin-top: var(--space-md); }
-.tile__split { display: grid; column-gap: var(--space-xl); row-gap: var(--space-lg); align-items: start; }
+.tile__body { flex: 1 0 auto; display: flex; flex-direction: column; gap: var(--space-md); margin-top: var(--tile-head-gap); min-width: 0; font-size: var(--text-ui); line-height: 1.55; }
+.tile__actions { min-height: 48px; margin-top: var(--space-lg); }
+.tile__text > * + * { margin-top: var(--space-sm); }
+.tile__split { display: grid; column-gap: var(--space-lg); row-gap: var(--space-md); align-items: start; }
 .tile__sleeve { margin: 0; }
 .tile__sleeve img { width: 100%; aspect-ratio: 1; object-fit: cover; outline: 1px solid var(--color-photo-edge); outline-offset: -1px; }
-.tile__sleeve .caption { margin-top: var(--space-sm); }
-.tile__lede { font: var(--display-weight) var(--text-xl)/1.3 var(--font-display); letter-spacing: -0.01em; color: var(--color-ink); max-width: 30ch; }
-.tile__email { font-size: clamp(1.125rem, 5.4vw, var(--text-xl)); color: var(--color-ink); text-decoration-color: var(--color-accent); white-space: nowrap; }
-.tile__sub h3 { margin-bottom: var(--space-md); font-size: var(--text-title); }
+.tile__sleeve .caption { margin-top: var(--space-xs); }
+.tile__lede { font: var(--display-weight) var(--text-lg)/1.3 var(--font-display); letter-spacing: -0.01em; color: var(--color-ink); max-width: 34ch; }
+.tile__email { font-size: clamp(1.125rem, 5.4vw, var(--text-lg)); color: var(--color-ink); text-decoration-color: var(--color-accent); white-space: nowrap; }
+.tile__sub h3 { margin-bottom: var(--space-sm); font-size: var(--text-lg); }
 .tile p a:not([class]) { color: var(--color-ink); text-decoration-color: var(--color-accent); }
+.tile .facts > div { padding: var(--space-sm) 0; }
 .tile .facts > div:first-child { border-top-color: var(--color-ink); }
-/* the two pictures that may grow: the film and the foyer photograph start from the film's own 2.39:1 frame and
-   grow to fill their tile, so a tile taller than its words fills with picture, never with an empty band above the
-   actions. The photograph keeps Megan's face in frame at its widest crop. */
-.tile .film { flex: 1 0 auto; aspect-ratio: 1280 / 536; }
+.tile .facts dt { font-size: var(--text-ui); }
+.tile .rows li { padding: var(--space-sm) 0; }
+.tile .rows h3 { font-size: var(--text-lg); }
+.tile .gigs--compact .gig { padding: var(--space-sm) 0; }
+.tile .gigs--compact .gig__day { font-size: var(--text-xl); }
+.tile .gigs--compact .gig__title, .tile .gigs--compact .gig__venue { font-size: var(--text-ui); }
+/* the foyer photograph may grow: it starts from a 2.39:1 frame and grows to fill its tile, so a tile taller than
+   its words fills with picture, never with an empty band above the actions. It keeps Megan's face in frame. */
 .tile--bio .photo--wide { flex: 1 0 auto; aspect-ratio: 1280 / 536; }
 .tile--bio .photo--wide > img { object-position: 50% 25%; }
+/* Listen & Watch: the heading alone in a slim band at the top, at the same offset as every other tile;
+   below it the film runs to the tile's left, right and bottom edges and fills whatever height the grid gives it
+   (object-fit: cover, cropped from the centre). The browse button sits on the film's bottom left on its own card
+   fill, the pause button on its bottom right, so neither needs a scrim over the picture. */
+.tile--film { position: relative; padding-bottom: 0; }
+.tile .film { flex: 1 0 auto; min-height: 15rem; margin-inline: calc(-1 * var(--tile-pad)); aspect-ratio: auto; }
+.tile .film__video { position: absolute; inset: 0; }
+.tile--film .tile__actions { position: absolute; left: var(--space-md); bottom: var(--space-md); z-index: var(--z-raised); min-height: 0; margin: 0; }
+.tile--film .btn { min-height: 44px; border-color: transparent; background: var(--color-card); }
+@media (hover: hover) and (pointer: fine) { .tile--film .btn:hover { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-paper); } }
+.tile--film .btn:focus-visible { outline: 2px solid var(--color-card); outline-offset: 2px; box-shadow: 0 0 0 6px var(--color-ink); }
 .rows { margin: 0; padding: 0; list-style: none; border-top: var(--rule-head) solid var(--color-ink); }
 .rows li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--gap-columns); align-items: baseline; padding: var(--space-lg) 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
 .rows h3 { font-size: var(--text-title); }
@@ -531,7 +552,7 @@ html.js-motion [data-hero-aside] { opacity: 0; }
 
 /* ------------------------------------------------------------ tablet and phone */
 @media (max-width: 85rem) {
-  :root { --tile-pad: 40px; }
+  :root { --tile-pad: 28px; }
   /* small desktop and tablet: Silver Skies and the Biography each take the full width, then the same four tiles
      interlock on two columns of six, with the same swap when concerts are coming up */
   .bento__grid {
@@ -546,16 +567,16 @@ html.js-motion [data-hero-aside] { opacity: 0; }
     grid-template-areas:
       "album album album album album album album   album   album   album   album   album"
       "bio   bio   bio   bio   bio   bio   bio     bio     bio     bio     bio     bio"
-      "sched sched sched sched sched sched teach   teach   teach   teach   teach   teach"
-      "film  film  film  film  film  film  teach   teach   teach   teach   teach   teach"
-      "film  film  film  film  film  film  contact contact contact contact contact contact";
+      "sched sched sched sched sched sched film    film    film    film    film    film"
+      "teach teach teach teach teach teach film    film    film    film    film    film"
+      "teach teach teach teach teach teach contact contact contact contact contact contact";
   }
-  .tile--album .tile__split, .tile--bio .tile__body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .tile--bio .tile__body { display: grid; column-gap: var(--space-xl); align-content: start; }
+  .tile--album .tile__split, .tile--bio .tile__body { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .tile--bio .tile__body { display: grid; column-gap: var(--space-lg); align-content: start; }
   .tile--bio .photo--wide { aspect-ratio: 3 / 2; }
 }
 @media (max-width: 75rem) {
-  :root { --bento-gap: 32px; --bento-pad-top: 88px; --bento-pad-bottom: 120px; }
+  :root { --bento-gap: 20px; --bento-pad-top: 88px; --bento-pad-bottom: 120px; }
   .nav__links { gap: var(--space-md); }
 }
 @media (max-width: 60rem) {
@@ -586,7 +607,7 @@ html.js-motion [data-hero-aside] { opacity: 0; }
   :root { --bento-pad-top: 72px; --bento-pad-bottom: 96px; }
   .bento__grid, .bento__grid:has(#concert-list-home:not([hidden])) { grid-template-columns: minmax(0, 1fr); grid-template-areas: none; }
   .tile--album, .tile--film, .tile--teaching, .tile--bio, .tile--schedule, .tile--contact { grid-area: auto; }
-  .tile .film { aspect-ratio: 16 / 9; } /* a stacked tile never needs to grow, so the film takes its usual 16:9 */
+  .tile .film { min-height: 0; aspect-ratio: 16 / 9; } /* a stacked tile never needs to grow, so the film sets its own height */
 
   .opening__grid, .opening__text, .record__grid, .essay__grid, .bio__grid, .bio-more__grid, .archive__grid, .audio__grid, .solo__grid, .catalogue__head, .review__grid, .letter__grid, .offer__grid, .enquiry__grid, .watch__grid { grid-template-columns: minmax(0, 1fr); }
   .opening__grid > *, .opening__text > *, .record__grid > *, .essay__grid > *, .bio__grid > *, .bio-more__grid > *, .archive__grid > *, .audio__grid > *, .solo__grid > *, .catalogue__head > *, .review__grid > *, .letter__grid > *, .offer__grid > *, .enquiry__grid > *, .watch__grid > *, .archive .gigs, .audio .tracks, .audio__note { grid-column: 1 / -1 !important; grid-row: auto !important; }
@@ -613,10 +634,18 @@ html.js-motion [data-hero-aside] { opacity: 0; }
   .watch__description { max-height: none; }
 }
 @media (max-width: 40rem) {
-  :root { --bento-gap: 24px; --bento-pad-top: 56px; --bento-pad-bottom: 72px; --tile-pad: 24px; --tile-head-gap: var(--space-lg); }
+  :root { --bento-gap: 16px; --bento-pad-top: 56px; --bento-pad-bottom: 72px; --tile-pad: 20px; --tile-head-gap: var(--space-md); }
+  .tile .film { aspect-ratio: 1; } /* on a phone the film is square, the frame cropped from its centre */
+}
+@media (max-width: 22.5rem) {
+  /* too narrow for the browse button and the pause button side by side on the film: the button moves below it */
+  .tile--film { padding-bottom: var(--tile-pad); }
+  .tile--film .tile__actions { position: static; margin-top: var(--space-md); }
+  .tile--film .btn { border-color: var(--color-ink); background: transparent; }
+  .tile--film .btn:focus-visible { outline-color: var(--color-focus); box-shadow: none; }
   .tile--album .tile__split, .tile--bio .tile__body { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-lg); }
   .tile--bio .photo--wide { aspect-ratio: 16 / 9; }
-  .tile__sleeve { max-width: 20rem; }
+  .tile__sleeve { max-width: 15rem; }
   .nav { padding-inline: var(--space-xs); }
   .nav__bar { padding: 0 var(--space-sm); }
   .hero__photo { aspect-ratio: 1 / 1; }

@@ -34,7 +34,7 @@
 .icon-btn:hover { background: var(--color-paper-3); color: var(--color-ink); }
 .icon-btn:disabled { color: var(--color-rule); cursor: not-allowed; background: transparent; }
 /* Chip remove buttons keep the full 44px target; the chip pulls its padding in so it stays compact. */
-.icon-btn.small { width: var(--hit); min-height: var(--hit); margin-block: -4px; }
+.icon-btn.small { width: var(--hit); min-height: var(--hit); margin-block: calc(-1 * var(--space-2xs)); }
 
 .skip-link { position: absolute; left: var(--space-sm); top: -100px; z-index: var(--z-toast); padding: var(--space-xs) var(--space-md); border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-paper); text-decoration: none; }
 .skip-link:focus { top: var(--space-sm); }
