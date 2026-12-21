@@ -365,21 +365,22 @@ Generated from `content/schema.json` by `npm run schema`. Edit the JSON, then re
 | `audio[].detail` | string | no | Detail | text | `solo flute` |  |
 | `audio[].file` | file | yes | MP3 file | file | `assets/audio/boyd-goldfish.mp3` | Upload an MP3. The three files named in the current content are not in the repository yet. |
 | `orchestral_eyebrow` | string | yes | Catalogue small heading | text | `Discography` | Names this part of the page for screen readers and search. Not shown as visible text in the current design. |
-| `orchestral_heading` | string | yes | Catalogue heading | text | `Hong Kong Philharmonic` |  |
+| `orchestral_heading` | string | yes | Catalogue heading | text | `Orchestral recordings` |  |
 | `orchestral_intro` | string | yes | Catalogue intro | text | `Megan Sterling has served as Principal Flute of the Hong Kong Philh...` |  |
-| `orchestral_credit` | string | yes | Line under every album | text | `Hong Kong Philharmonic` |  |
-| `orchestral[]` | list | yes | Hong Kong Philharmonic albums | list |  | Each links to the album on Spotify. Row label: `title`. |
+| `orchestral_credit` | string | yes | Line under every album | text | `Hong Kong Philharmonic` | The orchestra named under each album. An album with its own orchestra filled in shows that instead. |
+| `orchestral[]` | list | yes | Orchestral albums | list |  | Each links to the album on Spotify. Row label: `title`. |
 | `orchestral[].title` | string | yes | Album title | text | `Wagner: Das Rheingold, WWV 86A` |  |
 | `orchestral[].url` | link | yes | Spotify link | url | `https://open.spotify.com/album/4bAwWtfPPeQ6R9sEi1I2gS` | A web address starting with https://, or a page of this site such as contact.html |
 | `orchestral[].cover` | image, https:// allowed | yes | Cover image | image | `https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e020a3cf1090...` | Currently hot-linked from Spotify. An uploaded image path also works. |
-| `discography_link_label` | string | yes | Link to the discography page | text | `See the full discography` | Shown on the Listen page under the Hong Kong Philharmonic albums. |
+| `orchestral[].credit` | string | no | Orchestra | text | `New Zealand Symphony Orchestra` | Leave empty when it is the orchestra in Line under every album. Fill it in when this album is by another orchestra. |
+| `discography_link_label` | string | yes | Link to the discography page | text | `See the full discography` | Shown on the Listen page under the orchestral albums. |
 | `discography_page` | object | yes | Discography page text | group |  | The older stand-alone Discography page (not in the menu). |
 | `discography_page.eyebrow` | string | yes | Small heading | text | `Discography` | Names this part of the page for screen readers and search. Not shown as visible text in the current design. |
 | `discography_page.heading` | string | yes | Page heading | text | `Recordings` |  |
 | `discography_page.intro` | string | yes | Intro | text | `A complete archive of recordings featuring Megan Sterling: ...` |  |
 | `discography_page.solo_heading` | string | yes | Solo section heading | text | `Solo recordings` |  |
 | `discography_page.solo_eyebrow` | string | yes | Solo album small heading | text | `Debut album · 2026` | Names this part of the page for screen readers and search. Not shown as visible text in the current design. |
-| `discography_page.orchestral_heading` | string | yes | Orchestra section heading | text | `Hong Kong Philharmonic Orchestra` |  |
+| `discography_page.orchestral_heading` | string | yes | Orchestra section heading | text | `Orchestral recordings` |  |
 | `discography_page.orchestral_intro` | string | yes | Orchestra section intro | text | `Megan Sterling has served as Principal Flute ...` |  |
 
 ## videos.json

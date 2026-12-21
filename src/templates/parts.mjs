@@ -85,6 +85,11 @@ export const railControls = (id, name) => `<div class="rail-ctl" data-rail-ctl="
           <button class="icon-btn" type="button" data-rail-next aria-label="Next ${esc(name)}">${icon.chevronRight(20)}</button>
         </div>`;
 
+/** The orchestra named under an album: its own credit, else the line shared by every album. */
+export function albumCredit(x, fallback) {
+  return (x.credit || '').trim() || fallback || '';
+}
+
 /** An album cover; it links out only when its address is real (not # or empty). */
 export function albumCover(x, credit) {
   const [open, close] = realUrl(x.url)
@@ -94,7 +99,7 @@ export function albumCover(x, credit) {
           ${open}
             <img src="${esc(x.cover)}" width="300" height="300" alt="" loading="lazy" decoding="async">
             <span class="sleeve__title">${esc(x.title)}</span>
-            <span class="sleeve__sub">${esc(credit)}</span>
+            <span class="sleeve__sub">${esc(albumCredit(x, credit))}</span>
           ${close}
         </li>`;
 }

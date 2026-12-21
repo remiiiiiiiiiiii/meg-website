@@ -2069,7 +2069,7 @@
           "type": "string",
           "label": "Catalogue heading",
           "required": true,
-          "example": "Hong Kong Philharmonic",
+          "example": "Orchestral recordings",
           "widget": "text"
         },
         {
@@ -2077,7 +2077,7 @@
           "type": "string",
           "label": "Catalogue intro",
           "required": true,
-          "example": "Megan Sterling has served as Principal Flute of the Hong Kong Philharmonic since 2002. ...",
+          "example": "Megan Sterling has served as Principal Flute of the Hong Kong Philharmonic since 2002. Below is a selection of orchestral recordings she has played on. ...",
           "widget": "text"
         },
         {
@@ -2085,13 +2085,14 @@
           "type": "string",
           "label": "Line under every album",
           "required": true,
+          "help": "The orchestra named under each album. An album with its own orchestra filled in shows that instead.",
           "example": "Hong Kong Philharmonic",
           "widget": "text"
         },
         {
           "key": "orchestral",
           "type": "list",
-          "label": "Hong Kong Philharmonic albums",
+          "label": "Orchestral albums",
           "required": true,
           "help": "Each links to the album on Spotify.",
           "fields": [
@@ -2121,6 +2122,15 @@
               "example": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e020a3cf109074fbab2a0de2800",
               "allowRemote": true,
               "widget": "image"
+            },
+            {
+              "key": "credit",
+              "type": "string",
+              "label": "Orchestra",
+              "required": false,
+              "help": "Leave empty when it is the orchestra in Line under every album. Fill it in when this album is by another orchestra.",
+              "example": "New Zealand Symphony Orchestra",
+              "widget": "text"
             }
           ],
           "itemLabel": "title",
@@ -2131,7 +2141,7 @@
           "type": "string",
           "label": "Link to the discography page",
           "required": true,
-          "help": "Shown on the Listen page under the Hong Kong Philharmonic albums.",
+          "help": "Shown on the Listen page under the orchestral albums.",
           "example": "See the full discography",
           "widget": "text"
         },
@@ -2189,7 +2199,7 @@
               "type": "string",
               "label": "Orchestra section heading",
               "required": true,
-              "example": "Hong Kong Philharmonic Orchestra",
+              "example": "Orchestral recordings",
               "widget": "text"
             },
             {

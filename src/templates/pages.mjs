@@ -3,7 +3,7 @@
 import { esc, md, mdi, longDate, label, lines, dotParts, out, realUrl, ifReal, assetExists, dims } from './helpers.mjs';
 import { layout } from './layout.mjs';
 import { icon } from './icons.mjs';
-import { concertRow, archiveRow, coverPrint, photo, videoCard, railControls, albumCover, upcoming, past } from './parts.mjs';
+import { concertRow, archiveRow, coverPrint, photo, videoCard, railControls, albumCover, albumCredit, upcoming, past } from './parts.mjs';
 
 /** Page opening: the h1, one line, and optionally a photograph beside them. */
 const opening = ({ heading, intro, introHtml = '', aside = '', extra = '', name = '' }) => `
@@ -351,7 +351,7 @@ export function discography(ctx) {
           ${open}
             <img src="${esc(x.cover)}" width="300" height="300" alt="" loading="lazy" decoding="async">
             <span class="index__title">${esc(x.title)}</span>
-            <span class="index__sub">${esc(r.orchestral_credit)}</span>
+            <span class="index__sub">${esc(albumCredit(x, r.orchestral_credit))}</span>
           ${close}
         </li>`;
         }).join('\n        ')}
