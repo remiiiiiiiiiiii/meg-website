@@ -71,7 +71,7 @@ export function home(ctx) {
           <a class="link" href="biography.html">${esc(label(h.intro_link_label))}</a>` })}
 
   ${tile({ id: 'home-teaching', heading: t.eyebrow, cls: 'tile--teaching', body: `
-        <p class="lead">${esc(t.intro)}</p>
+        <p class="tile__lede">${esc(t.intro)}</p>
         <ul class="rows">
           ${t.offerings.map((o) => `<li><h3>${esc(o.title)}</h3><p>${esc(o.detail)}</p></li>`).join('\n          ')}
         </ul>`, actions: `
@@ -99,8 +99,7 @@ export function home(ctx) {
             <source src="${esc(h.listen_video)}" type="video/mp4">
           </video>
           <button class="icon-btn icon-btn--on-film" type="button" data-loop-toggle aria-label="Pause the film">${icon.pause(20)}${icon.play(20)}</button>
-        </figure>
-        <p class="lead">${esc(h.listen_pitch)}</p>`, actions: `
+        </figure>`, actions: `
           <a class="btn" href="listen.html">${esc(label(h.listen_button_label))}</a>` })}
 
   ${contactTile(ctx)}
