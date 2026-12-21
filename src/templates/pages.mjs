@@ -324,7 +324,7 @@ export function listen(ctx) {
     <div class="container"><p class="sleeves__more"><a class="link" href="discography.html">${esc(r.discography_link_label)}</a></p></div>
   </section>
 `;
-  return layout(ctx, 'listen', { main, scripts: playable.length ? ['assets/js/audio.js?v=21'] : [] });
+  return layout(ctx, 'listen', { main, scripts: playable.length ? ['assets/js/audio.js'] : [] });
 }
 
 // ---------------------------------------------------------------- discography
@@ -560,5 +560,5 @@ export function video(ctx) {
 
 <script>window.MEG_VIDEOS = ${data};</script>
 `;
-  return layout(ctx, 'video', { main, scripts: ['assets/js/video.js?v=21'] });
+  return layout(ctx, 'video', { main, scripts: ['assets/js/video.js'] });
 }

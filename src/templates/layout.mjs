@@ -1,9 +1,21 @@
 // Page shell: <head>, skip link, the card-stock nav bar (in the flow, so it never covers a photograph), the footer and scripts.
 import { esc, label, dotParts, dims } from './helpers.mjs';
 import { icon } from './icons.mjs';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 
-const CSS_V = 72;
-const JS_V = 43;
+// Cache-busting version for a file under the site root: the first 10 hex characters of its
+// SHA-256. Vercel serves assets with a one-year immutable cache, so a hand-kept number that
+// is not bumped leaves browsers on the old file. A content hash changes whenever the file does.
+const ROOT = new URL('../../', import.meta.url);
+const versions = new Map();
+export function asset(rel) {
+  if (!versions.has(rel)) {
+    const hash = createHash('sha256').update(readFileSync(new URL(rel, ROOT))).digest('hex').slice(0, 10);
+    versions.set(rel, `${rel}?v=${hash}`);
+  }
+  return versions.get(rel);
+}
 // Sentient (Fontshare, Indian Type Foundry) for heads at 200 and 400, Hanken Grotesk (Google Fonts) at 400 and 600.
 const FONTS = [
   'https://api.fontshare.com/v2/css?f[]=sentient@200,400&display=swap',
@@ -11,7 +23,7 @@ const FONTS = [
 ];
 // Motion libraries, vendored from npm (assets/js/vendor/README.md). motion.js does nothing under
 // reduced motion, and every page reads in full without any of them.
-const MOTION = ['vendor/gsap.min.js', 'vendor/ScrollTrigger.min.js', 'vendor/SplitText.min.js', `motion.js?v=${JS_V}`];
+const MOTION = ['vendor/gsap.min.js', 'vendor/ScrollTrigger.min.js', 'vendor/SplitText.min.js', 'motion.js'];
 
 // Runs before first paint. "js" means scripts run; "js-motion" allows the hidden start states the
 // motion script animates from. If motion.js has not started within 2.5 s the class comes off and
@@ -32,7 +44,7 @@ export function layout(ctx, key, { main, afterMain = '', scripts = [], bodyClass
   const og = seo.og_title
     ? `<meta property="og:title" content="${esc(seo.og_title)}">\n<meta property="og:description" content="${esc(seo.og_description)}">\n`
     : '';
-  const scriptTags = [...MOTION.map((s) => `assets/js/${s}`), ...scripts, `assets/js/main.js?v=${JS_V}`]
+  const scriptTags = [...MOTION.map((s) => asset(`assets/js/${s}`)), ...scripts.map(asset), asset('assets/js/main.js')]
     .map((s) => `<script src="${s}" defer></script>`).join('\n');
   const role = dotParts(site.role).map(esc).join('<br>');
 
@@ -49,7 +61,7 @@ ${og}${BOOT}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 ${FONTS.map((f) => `<link href="${f}" rel="stylesheet">`).join('\n')}
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
-<link rel="stylesheet" href="assets/css/styles.css?v=${CSS_V}">
+<link rel="stylesheet" href="${asset('assets/css/styles.css')}">
 </head>
 <body class="page-${esc(key)}${bodyClass ? ' ' + bodyClass : ''}">
 

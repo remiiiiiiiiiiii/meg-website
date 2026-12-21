@@ -52,8 +52,8 @@ The site's reference time zone is Hong Kong (`Asia/Hong_Kong`, where Megan lives
 `admin/rules.js`. A concert counts as coming up until the end of its date in Hong Kong, the same in three places: the
 admin's Coming up and Already happened lists, the build (which leaves past concerts out of the HTML) and
 `assets/js/main.js` (which hides concerts that passed since the build, for visitors in any zone). Concerts are compared
-by date only, not by start time. To change the zone, change `SITE_ZONE` and the zone written in `assets/js/main.js`,
-then bump `JS_V` in `src/templates/layout.mjs`.
+by date only, not by start time. To change the zone, change `SITE_ZONE` and the zone written in `assets/js/main.js`.
+The build versions every stylesheet and script link by a hash of the file, so browsers fetch the new file.
 
 ## Try it on your computer
 
