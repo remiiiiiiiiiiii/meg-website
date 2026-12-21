@@ -179,12 +179,15 @@ a:not([class]):hover { text-decoration-thickness: 2px; }
    The copyright on the left; on every page but home, the outside links and the flute mouse on the right.
    The home page ends on its own contact block, so its footer keeps the copyright and the city only. */
 .footer { border-top: var(--rule-hair) solid var(--color-rule); }
-.footer__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-xl); padding-block: var(--space-md); }
+.footer__row { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-xl); padding-block: var(--space-md); }
 .footer__legal, .footer__place { font-size: var(--text-sm); font-weight: var(--ui-weight); color: var(--color-ink-2); }
 .footer__links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-lg); margin: 0 0 0 auto; padding: 0; list-style: none; }
-.footer__links + .footer__mouse { margin-left: 0; }
 .footer__links .link { font-size: var(--text-sm); }
-.footer__mouse { display: block; width: 48px; height: 48px; margin: 0 0 0 auto; }
+/* the flute mouse stands on the footer's hairline at the right edge, and takes you back to the home page */
+.footer__mouse { position: absolute; right: var(--gutter); bottom: 100%; display: block; width: 72px; line-height: 0; border-radius: 2px; }
+.footer__mouse img { display: block; width: 100%; height: auto; }
+.has-hero .footer__mouse { width: 112px; }
+.footer__mouse:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
 
 @media (pointer: coarse) {
   .footer__links, .ending__links { row-gap: 0; }
@@ -259,7 +262,6 @@ a:not([class]):hover { text-decoration-thickness: 2px; }
 @media (hover: hover) and (pointer: fine) { .ending__email a:hover { text-decoration-color: var(--color-ink); text-decoration-thickness: 2px; } }
 .ending__email a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: 1px; }
 .ending__links { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-xl); margin: var(--space-xl) 0 0; padding: 0; list-style: none; }
-.ending__mouse { grid-column: 11 / -1; justify-self: end; display: block; width: 112px; height: 112px; margin: 0; }
 
 
 .film { position: relative; margin: 0; aspect-ratio: 1280 / 536; overflow: hidden; background: var(--color-ink); }
@@ -557,7 +559,7 @@ html.js-motion [data-hero-aside] { opacity: 0; }
   .release__cover { max-width: 28rem; }
   .film--bleed { aspect-ratio: 16 / 9; min-height: 0; }
   .band { padding-block: var(--space-3xl); }
-  .ending__mouse { grid-column: 1 / -1; justify-self: start; width: 88px; height: 88px; }
+  .has-hero .footer__mouse { width: 88px; }
 
   .opening__grid, .opening__text, .record__grid, .essay__grid, .bio__grid, .archive__grid, .audio__grid, .solo__grid, .catalogue__head, .review__grid, .letter__grid, .offer__grid, .enquiry__grid, .watch__grid { grid-template-columns: minmax(0, 1fr); }
   .opening__grid > *, .opening__text > *, .record__grid > *, .essay__grid > *, .bio__grid > *, .archive__grid > *, .audio__grid > *, .solo__grid > *, .catalogue__head > *, .review__grid > *, .letter__grid > *, .offer__grid > *, .enquiry__grid > *, .watch__grid > *, .archive .gigs, .audio .tracks, .audio__note { grid-column: 1 / -1 !important; grid-row: auto !important; }

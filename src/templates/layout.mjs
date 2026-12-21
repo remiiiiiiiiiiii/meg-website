@@ -91,11 +91,11 @@ ${main}
 ${afterMain}
 <footer class="footer">
   <div class="container footer__row">
+    <a class="footer__mouse" href="index.html" aria-label="Back to the home page"><img src="assets/img/drawing-2-small.png"${dims('assets/img/drawing-2-small.png')} alt="" loading="lazy" decoding="async"></a>
     <p class="footer__legal">© <span class="num" data-year>${ctx.year}</span> ${esc(site.copyright_text)}</p>
     ${footer === 'legal' ? `<p class="footer__place">${esc(site.location)}</p>` : `${elsewhere ? `<ul class="footer__links">
       ${elsewhere}
-    </ul>` : ''}
-    <img class="footer__mouse" src="assets/img/drawing-2-small.png"${dims('assets/img/drawing-2-small.png')} alt="" loading="lazy" decoding="async">`}
+    </ul>` : ''}`}
   </div>
 </footer>
 

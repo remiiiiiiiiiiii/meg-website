@@ -124,7 +124,6 @@ export function home(ctx) {
           ${socials.map((l) => `<li><a class="link" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a></li>`).join('\n          ')}
         </ul>` : ''}
       </div>
-      <img class="ending__mouse" src="assets/img/drawing-2-small.png"${dims('assets/img/drawing-2-small.png')} alt="" loading="lazy" decoding="async">
     </div>
   </section>
 `;
